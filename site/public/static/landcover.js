@@ -5,6 +5,7 @@
   const BUILT = new Set(['residential', 'commercial', 'industrial', 'retail', 'garages', 'railway', 'bus_station', 'quarry', 'dam', 'school', 'university', 'college', 'kindergarten', 'hospital', 'stadium']);
   const SHRUB = new Set(['heath', 'scrub', 'shrubbery', 'fell', 'tundra']);
   const PLACES = new Set(['city', 'town', 'suburb', 'village', 'hamlet']);
+  const ROADS = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary']);
   // Cover classes: 0 cannot burn, 1 grassland, 2 arable land, 3 heath / scrub / bog, 5 forest.
   // The second number is the paint order: later classes overwrite earlier ones.
   function classify(layer, properties) {
@@ -119,9 +120,10 @@
       if ((range.x1 - range.x0 + 1) * (range.y1 - range.y0 + 1) <= limit || zoom === 0) return range;
     }
   }
-  // One decoded tile → land-cover areas (closed rings in lon/lat, with class and paint order) and named places.
+  // One decoded tile → land-cover areas (closed rings in lon/lat, with class and paint order), named places
+  // and main traffic routes.
   function tileCover(bytes, zoom, x, y) {
-    const layers = decodeTile(bytes, ['landcover', 'landuse', 'water', 'place']), areas = [], places = [];
+    const layers = decodeTile(bytes, ['landcover', 'landuse', 'water', 'place', 'transportation', 'transportation_name']), areas = [], places = [], routes = [];
     for (const [name, layer] of Object.entries(layers)) {
       const convert = point => lonLat(x + point[0] / layer.extent, y + point[1] / layer.extent, zoom);
       for (const feature of layer.features) {
@@ -132,11 +134,19 @@
           }
           continue;
         }
+        if (name === 'transportation' || name === 'transportation_name') {
+          // Numbered or named main roads (from the label layer) and railways, as lines in lon/lat.
+          const kind = feature.properties.class, lines = feature.type === 2 ? feature.lines.filter(line => line.length >= 2).map(line => line.map(convert)) : [];
+          const label = name === 'transportation_name' && ROADS.has(kind) ? feature.properties.ref || (kind === 'tertiary' ? null : feature.properties['name:de'] || feature.properties.name) : null;
+          if (lines.length && label) routes.push({name: String(label).replace(/\s+/g, ' ').slice(0, 40), kind: 'road', lines});
+          else if (lines.length && name === 'transportation' && kind === 'rail' && !feature.properties.brunnel) routes.push({name: 'Bahnstrecke', kind: 'rail', lines});
+          continue;
+        }
         const kind = feature.type === 3 ? classify(name, feature.properties) : null;
         if (kind) areas.push({cover: kind[0], rank: kind[1], lines: feature.lines.filter(line => line.length >= 4).map(line => line.map(convert))});
       }
     }
-    return {areas, places};
+    return {areas, places, routes};
   }
   const api = {classify, decodeTile, tileXY, lonLat, tileRange, tileCover};
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.IgnisLandCover = api;

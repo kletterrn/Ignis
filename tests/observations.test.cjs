@@ -21,3 +21,22 @@ test('industrial context is gray and cannot receive a fire icon even at high con
   assert.equal(high.type,'circle');assert.ok(JSON.stringify(high.filter).includes('industrial'));
   assert.ok(!JSON.stringify(style).includes('fire-emoji'));
 });
+
+test('automatic model runs start from the most significant hint outside industrial context',()=>{
+  const {assessObservations,mostSignificant}=require('../static/verification.js');
+  const base={latitude:52,longitude:13,satellite:'N21',sensor:'VIIRS',confidence:'n',frp:5,detected_at:'2026-07-01 12:00 UTC'};
+  const strongIndustrial={...base,latitude:52.2,confidence:'h',frp:400,context_kind:'industrial'};
+  const weak={...base,latitude:51,confidence:'l',frp:90};
+  const nominal={...base,latitude:51.5,frp:12};
+  const newer={...nominal,latitude:51.6,detected_at:'2026-07-01 13:00 UTC'};
+  const high={...base,latitude:50,confidence:'h',frp:3};
+  assert.equal(mostSignificant([]),null);
+  assert.equal(mostSignificant([strongIndustrial]),null);
+  assert.equal(mostSignificant([strongIndustrial,weak,nominal]),nominal);
+  assert.equal(mostSignificant([nominal,newer]),newer);
+  assert.equal(mostSignificant([weak,nominal,high]),high);
+  // Agreement between two satellites outranks a single high-confidence, high-power hint.
+  const pair=assessObservations([{...base,latitude:53},{...base,latitude:53.003,satellite:'N20'},{...high,frp:300}]);
+  assert.equal(mostSignificant(pair).verification,'Cross-satellite support');
+  assert.equal(mostSignificant([{...base,latitude:NaN}]),null);
+});

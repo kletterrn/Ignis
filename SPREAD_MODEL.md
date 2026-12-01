@@ -59,6 +59,109 @@ spotting possible, attack at the head ineffective) follows the US fire
 characteristics chart of Andrews & Rothermel (1982) and is shown as an
 orientation value, not a German tactical standard.
 
+## Operations view
+
+"Einsatzlage" is the default display. It answers the questions a briefing
+asks of a spread projection; everything in it is model output for the
+unsuppressed scenario, not an observation and not a tactical instruction.
+
+- **Active edge by flame length.** The base scenario's active edge is drawn as
+  a band coloured in four steps: under 1.2 m, 1.2-2.4 m, 2.4-3.4 m, above
+  3.4 m or crown fire. The flame length comes from the speed at which the
+  edge passes each cell (`behaviour` in `static/spread.js`): the slope of the
+  arrival-time field gives the speed normal to the edge, capped at the head
+  rate of that cell and hour, and Byram's intensity for that speed gives the
+  flame length. Head, flanks and rear therefore differ, as they do in
+  BehavePlus's flanking and backing outputs. The steps follow the US fire
+  characteristics chart (hand tools / engines and water / hard to hold / no
+  direct attack at the head). They are not validated for German conditions,
+  and they rate flame length only: a fast grass head with low flames is still
+  dangerous, which is why the head speed is shown next to them. Edges where
+  the fire has stopped (water, built-up land, wet hours) are not drawn as
+  active. The unfavourable scenario is a plain amber edge over a light wash.
+- **Readout on the map.** Model clock time, the wind of that hour with an
+  arrow pointing where it blows to (it follows map rotation), head speed for
+  both scenarios, the approximate length of the active base edge and the next
+  key moment with the time remaining.
+- **Situation at the chosen moment.** Below the slider: length of the active
+  edge per flame-length step as text and as a bar, head speed, weather and
+  fine-fuel moisture of the hour, and a table of places, numbered main roads
+  and railways with the time remaining until the earliest modelled arrival in
+  both scenarios. The same targets carry a countdown label on the map and
+  change colour once reached.
+- **Key moments.** A list to jump to: the wind turning by 30 degrees or more
+  or changing by 10 km/h or more (hourly forecast steps), the first time more
+  than 4 % of the base edge exceeds 1.2 m and 2.4 m flame length, the first
+  crown fire in the unfavourable scenario, and the earliest arrival at up to
+  five places and four routes.
+- **Limits of these numbers.** Edge lengths count open cell sides scaled by
+  pi/4 and are approximations (exact for a circle, up to about a fifth off
+  for a straight front). Near the ignition point and at one-cell-wide fronts
+  the speed estimate is coarse. For the unfavourable scenario, which is an
+  envelope of three wind directions, behaviour is evaluated for the central
+  direction. Places are a radius around the mapped centre point; roads and
+  railways come from the map's label layer, only numbered or named main roads
+  are listed, and none of them stops the model fire. Arrival times exclude
+  spotting and fire-fighting.
+- The terrain stays at true scale in this view, the camera does not move on
+  its own, and playback takes about 24 seconds so the key moments can be read.
+  Choosing a key moment moves the model time there in a short eased sweep.
+
+## How the picture is drawn
+
+Both displays are computed per pixel on the graphics card (WebGL 2), at
+1024 x 1024 pixels over the part of the grid the fire reaches. Arrival time,
+edge speed and flame length are read through a cubic B-spline over 4 x 4
+cells, the edge is blended over about one and a half pixels, the active band
+fades into the burned area, and the colours of neighbouring flame-length steps
+blend over about 0.25 m. Time rings are rounded for drawing (each vertex moved
+a quarter of the way towards each neighbour, three passes). The result has no
+grid steps and stays smooth when the map is enlarged.
+
+This smoothing is a drawing choice. It can move a drawn edge by up to about
+half a grid cell, and it rounds corners the grid model computes as angular.
+Every number in the panel, the table and the GeoJSON export comes from the
+unsmoothed grid. Browsers without WebGL 2 get the same picture painted on the
+processor at 384 x 384 pixels (`paint`, `paintFront` in `static/spread.js`).
+
+## Playback, 3D view and automatic mode
+
+- **Time slider and playback.** Every result can be scrubbed or played from the
+  start to the horizon (about 14 seconds, continuous; 12 calm steps when the
+  browser asks for reduced motion). In the display "Feuerbild" the fire is painted per pixel from the
+  interpolated arrival times (`paint` in `static/spread.js`): a pale-to-red
+  glowing front, dark translucent burned area behind it for the base scenario,
+  and a light amber wash for the unfavourable scenario. White lines mark the
+  time steps of the table. The label gives the clock time and both areas.
+- **Flames and smoke** (display "Feuerbild mit Flammen und Rauch"). Particles drawn on a canvas above the map. Two things come
+  from the model: flames stand on the cells that burn at the shown minute
+  (`timeline` / `burning` in `static/spread.js`), and smoke drifts in the
+  direction of the model wind of that hour, flatter and farther in strong wind.
+  Everything else is illustration: the size and height of flames, the density,
+  rise and reach of the smoke. There is no smoke-dispersion calculation and no
+  statement about visibility or air quality.
+- **3D view.** "3D-Ansicht" switches the map to terrain, tilts the camera to
+  70° and looks along the main direction of spread. The fire picture lies on
+  the terrain; flames and smoke rise above it. For this view only, the relief
+  is **exaggerated twofold**, shaded and given a hazy horizon, and during
+  playback the camera sweeps slowly around the fire and pulls back as it grows
+  (until the user moves the map). Exaggeration and camera sweep apply to the
+  two "Feuerbild" displays only. The exaggeration is stated in the legend and
+  the terrain note; areas and distances are unaffected. Choosing "3D-Gelände"
+  in the map's own selector keeps the 1:1 relief.
+- **What the picture is not.** The width and glow of the front are a drawing
+  choice (at least three grid cells at the mean head speed and 6 % of the
+  horizon). They are not a modelled flame height, flame depth or burn-out time.
+- **Automatic mode** ("Automatisch für Wärmehinweise", on by default, stored in
+  the browser). Selecting a thermal observation outside industrial context
+  models it immediately. After each feed update the most significant such
+  observation is modelled in the background without moving the map, unless the
+  user has chosen a start themselves. The order is: support from a second
+  satellite, source confidence, radiative power, recency
+  (`mostSignificant` in `static/verification.js`). This is a ranking of
+  unverified hints, not a detection of wildfire, and only one observation is
+  modelled at a time.
+
 ## Not modelled
 
 - Fire-fighting of any kind, including fire breaks created during the incident.
@@ -94,11 +197,27 @@ when it reaches the dashboard. The modelled spread from such a point is a
   wind shift, runs faster upslope, stops at closed barriers including diagonal
   ones, waits through wet or snow-covered hours, and applies crown fire only
   above the threshold in the listed stands.
+- Behaviour at the edge: in uniform fuel and steady wind the head cell
+  reproduces the analytical head rate and flame length within 5 %, the flank
+  lies within 50 % of the analytical flanking rate and at less than half the
+  head's flame length, no cell exceeds the head rate, and crown fire is
+  flagged only where the threshold is met. The active edge of a circular fire
+  measures within 10 % of its circumference, and an edge stopped at water is
+  not counted or drawn as active. The earliest arrival along a road matches
+  the arrival time of the cell it crosses. Ring smoothing removes every sharp
+  turn from a staircase ring and keeps each vertex within 1.5 cells. The
+  shader itself has no automated test; it was compared by eye with the
+  processor-painted picture, which is tested.
 - Isochrone polygons are closed, correctly oriented and match the counted cell
   area within 8 %; land-cover polygons with holes rasterize correctly; the
   vector-tile reader is tested against hand-encoded tiles.
 - Browser runs on 1 December 2026 with real terrain, real land cover and both
-  forecast and custom weather, from all three kinds of starting assumption.
+  forecast and custom weather, from all three kinds of starting assumption,
+  including playback, the fire picture on 3D terrain and automatic selection
+  from synthetic observations. The operations view was exercised near Jüterbog
+  with custom weather, with a run that does not spread, and with a forecast
+  altered in the test browser to turn and freshen the wind after two hours
+  (real December weather offered no spread and no wind change to show).
 
 Run the checks with `node --test tests/*.test.cjs`.
 

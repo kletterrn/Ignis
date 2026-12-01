@@ -19,7 +19,7 @@ function geometry(rings,type){
   if(type===1)return [9,zigzag(rings[0][0][0]),zigzag(rings[0][0][1])];
   let cursor=[0,0];const out=[];
   // Coordinates are deltas from the previous ring's last vertex.
-  for(const points of rings){out.push(...ring(points.map(p=>[p[0]-cursor[0],p[1]-cursor[1]])).commands);cursor=points.at(-1);}
+  for(const points of rings){out.push(...ring(points.map(p=>[p[0]-cursor[0],p[1]-cursor[1]]),type===3).commands);cursor=points.at(-1);}
   return out;
 }
 function layer(name,features){
@@ -34,12 +34,15 @@ const tile=Uint8Array.from([
   ...layer('landcover',[{type:3,properties:{class:'wood',subclass:'forest'},rings:[square(0,0,4096,4096),square(1024,1024,2048,2048)]},{type:3,properties:{class:'farmland',subclass:'farmland'},rings:[square(3000,3000,4000,4000)]}]),
   ...layer('water',[{type:3,properties:{class:'lake'},rings:[square(2560,512,3072,1024)]}]),
   ...layer('place',[{type:1,properties:{class:'village',name:'Beispieldorf'},rings:[[[2048,3072]]]},{type:1,properties:{class:'locality',name:'Flur'},rings:[[[100,100]]]},{type:1,properties:{class:'town',name:'Pufferstadt'},rings:[[[-40,100]]]}]),
-  ...layer('building',[{type:3,properties:{},rings:[square(1,1,5,5)]}])
+  ...layer('building',[{type:3,properties:{},rings:[square(1,1,5,5)]}]),
+  ...layer('transportation',[{type:2,properties:{class:'rail'},rings:[[[0,500],[4096,500]]]},{type:2,properties:{class:'primary'},rings:[[[0,2048],[4096,2048]]]}]),
+  ...layer('transportation_name',[{type:2,properties:{class:'primary',ref:'B 102',name:'Hauptstra\u00dfe'},rings:[[[0,2048],[2048,2048],[4096,2048]]]},{type:2,properties:{class:'tertiary',name:'Dorfstra\u00dfe'},rings:[[[0,100],[100,100]]]},{type:2,properties:{class:'minor',name:'Waldweg',ref:'W 1'},rings:[[[0,300],[100,300]]]}])
 ]);
 
 test('vector tile reader decodes layers, properties and closed polygon rings',()=>{
   const layers=cover.decodeTile(tile);
-  assert.deepEqual(Object.keys(layers).sort(),['building','landcover','place','water']);
+  assert.deepEqual(Object.keys(layers).sort(),['building','landcover','place','transportation','transportation_name','water']);
+  assert.deepEqual(layers.transportation_name.features[0].lines,[[[0,2048],[2048,2048],[4096,2048]]]);
   const forest=layers.landcover.features[0];
   assert.equal(layers.landcover.extent,4096);assert.equal(forest.type,3);
   assert.deepEqual(forest.properties,{class:'wood',subclass:'forest'});
@@ -72,6 +75,10 @@ test('tile cover is georeferenced and rasterizes with holes, water on top and na
   const data=cover.tileCover(tile,zoom,x,y);
   assert.equal(data.areas.length,3);
   assert.deepEqual(data.places.map(p=>[p.name,p.kind]),[['Beispieldorf','village']]);
+  // Numbered main roads and railways are kept as lines; unnumbered local roads and minor ways are not.
+  assert.deepEqual(data.routes.map(r=>[r.name,r.kind,r.lines[0].length]).sort(),[['B 102','road',3],['Bahnstrecke','rail',2]]);
+  const road=data.routes.find(r=>r.kind==='road').lines[0];
+  assert.ok(Math.abs(road[0][0]-west)<1e-9&&Math.abs(road[2][0]-east)<1e-9&&Math.abs(road[1][1]-cover.lonLat(x,y+.5,zoom)[1])<1e-9);
   assert.ok(Math.abs(data.places[0].lon-(west+east)/2)<1e-9&&data.places[0].lat<(south+north)/2);
   const grid=spread.createGrid((south+north)/2,(west+east)/2,1200,30),classes=new Uint8Array(grid.size).fill(1);
   for(const area of data.areas.sort((a,b)=>a.rank-b.rank))spread.rasterize(grid,classes,area.lines,area.cover);

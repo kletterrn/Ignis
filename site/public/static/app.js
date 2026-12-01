@@ -139,7 +139,7 @@ function selectObservation(o) {
   const evidence=element('div','verification-evidence');
   evidence.append(element('strong','',industrial(o)?'Industriekontext · keine Brandbestätigung':verificationLabel(o.verification)),element('p','',o.verification_detail||'Kein zusätzlicher Abgleich verfügbar.'),element('p','','Kein bestätigter Waldbrand. Prüfe offizielle Meldungen. Das Satellitenbild ist kein Livebild.'));
   content.append(evidence);
-  window.IgnisForecast?.offerObservation(content,o);
+  window.IgnisForecast?.offerObservation(content,o);window.IgnisForecast?.observationSelected(o);
   popup=new maplibregl.Popup({offset:12,maxWidth:'320px'}).setLngLat(coordinates).setDOMContent(content).addTo(map);
 }
 function render() {
@@ -201,7 +201,7 @@ async function refresh() {
     for(const source of selectedSources) $('status-'+source).textContent='Nicht verfügbar';
     $('network-summary').textContent=`0 / ${selectedSources.size} verbunden`;
   } finally {
-    if(id===requestId){$('refresh').disabled=false;$('connection-label').textContent=feedStatus==='connected'?'NASA FIRMS verbunden':feedStatus==='partial'?'Einige Satelliten nicht verfügbar':feedStatus==='configuration_missing'?'Satellitendaten noch nicht eingerichtet':'Satellitendaten nicht verfügbar';$('connection-dot').className=feedStatus==='connected'?'connected':'';render();}
+    if(id===requestId){$('refresh').disabled=false;$('connection-label').textContent=feedStatus==='connected'?'NASA FIRMS verbunden':feedStatus==='partial'?'Einige Satelliten nicht verfügbar':feedStatus==='configuration_missing'?'Satellitendaten noch nicht eingerichtet':'Satellitendaten nicht verfügbar';$('connection-dot').className=feedStatus==='connected'?'connected':'';render();window.IgnisForecast?.observationsUpdated(observations);}
   }
 }
 $('refresh').addEventListener('click',refresh);

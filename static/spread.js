@@ -236,6 +236,210 @@
     const close = ring => { const out = ring.map(([col, row]) => grid.lonLat(col, row).map(v => Math.round(v * 1e6) / 1e6)); out.push([...out[0]]); return out; };
     return outers.map(outer => [close(outer.ring), ...outer.holes.map(close)]);
   }
+  // Colour stops [[u, r, g, b, alpha], ...] as 256 RGBA entries spread evenly from the first stop to the last.
+  function colourRamp(stops) {
+    const first = stops[0][0], span = stops.at(-1)[0] - first, colours = new Uint8ClampedArray(1024);
+    for (let k = 0; k < 256; k++) {
+      const u = first + span * k / 255;
+      let s = 0;
+      while (s < stops.length - 2 && u > stops[s + 1][0]) s++;
+      const a = stops[s], b = stops[s + 1], f = Math.min(1, Math.max(0, (u - a[0]) / (b[0] - a[0])));
+      for (let c = 0; c < 3; c++) colours[k * 4 + c] = a[c + 1] + (b[c + 1] - a[c + 1]) * f;
+      colours[k * 4 + 3] = 255 * (a[4] + (b[4] - a[4]) * f);
+    }
+    return {first, span, colours};
+  }
+  // Rounds a closed ring for display (the first point is repeated at the end): each pass moves every
+  // vertex a quarter of the way towards each neighbour, which turns grid steps into even curves. Small
+  // rings are returned unchanged. For drawing only: areas and exports use the unsmoothed ring.
+  function smoothRing(ring, passes = 3) {
+    if (ring.length < 9) return ring;
+    let points = ring.slice(0, -1);
+    for (let pass = 0; pass < passes; pass++) {
+      const count = points.length;
+      points = points.map((point, k) => { const a = points[(k + count - 1) % count], b = points[(k + 1) % count]; return [(a[0] + 2 * point[0] + b[0]) / 4, (a[1] + 2 * point[1] + b[1]) / 4]; });
+    }
+    points.push([...points[0]]);
+    return points;
+  }
+  // Smooth picture of the fire at one moment: size × size RGBA pixels, north up, over the grid's
+  // extent. Arrival times are interpolated between cell centres, so the edge moves continuously.
+  // style.stops = [[u, r, g, b, alpha], ...] over u = minutes since the fire arrived / style.glow;
+  // before the first stop a pixel is transparent, after the last it keeps the last colour.
+  // style.window = [x0, y0, x1, y1] in cell coordinates limits the picture to part of the grid
+  // (default: the whole grid, [-.5, -.5, nx - .5, ny - .5]).
+  function paint(grid, arrival, minutes, size, style, out) {
+    const pixels = out || new Uint8ClampedArray(size * size * 4), {nx, ny} = grid, {first, span, colours: ramp} = colourRamp(style.stops);
+    const [x0, y0, x1, y1] = style.window || [-.5, -.5, nx - .5, ny - .5];
+    for (let py = 0; py < size; py++) {
+      const fy = y1 - (py + .5) / size * (y1 - y0), j0 = Math.floor(fy), ty = fy - j0;
+      for (let px = 0; px < size; px++) {
+        const fx = x0 + (px + .5) / size * (x1 - x0), i0 = Math.floor(fx), tx = fx - i0, at = (py * size + px) * 4;
+        let sum = 0, weight = 0;
+        for (let corner = 0; corner < 4; corner++) {
+          const i = i0 + (corner & 1), j = j0 + (corner >> 1);
+          if (i < 0 || j < 0 || i >= nx || j >= ny) continue;
+          const value = arrival[j * nx + i];
+          if (value === Infinity) continue;
+          const w = (corner & 1 ? tx : 1 - tx) * (corner >> 1 ? ty : 1 - ty);
+          sum += w * value; weight += w;
+        }
+        const u = weight >= .5 ? (minutes - sum / weight) / style.glow : -Infinity;
+        if (u < first) { pixels[at + 3] = 0; continue; }
+        const k = Math.min(255, Math.round((u - first) / span * 255)) * 4;
+        pixels[at] = ramp[k]; pixels[at + 1] = ramp[k + 1]; pixels[at + 2] = ramp[k + 2];
+        // Fade out towards cells the fire never reaches (water, built-up land, beyond the horizon).
+        pixels[at + 3] = ramp[k + 3] * Math.min(1, (weight - .5) / .25);
+      }
+    }
+    return pixels;
+  }
+  // Fire behaviour where the front passed each cell, from the front's own speed there (the slope of
+  // the arrival-time field): flanks and rear burn slower and lower than the head. Takes the
+  // simulation input and an arrival field (also an envelope of several runs). Returns per cell the
+  // rate in m/min, the surface flame length in m, a crown-fire flag and the attack class 1-4 by
+  // flame length (0 = not reached or cannot burn; crown fire counts as class 4).
+  function behaviour(input, arrival) {
+    const {grid, fuel, hours} = input, {nx, ny, cell} = grid, size = grid.size;
+    const tan = input.tan || new Float32Array(size), upslope = input.upslope || new Float32Array(size);
+    const sheltered = input.shelteredFactor ?? .2, crown = input.crown || null, crownLimit = crown ? fire.crownThreshold(crown.canopyBaseM, crown.foliarMoisture) : Infinity;
+    const rate = new Float32Array(size), flame = new Float32Array(size), crowned = new Uint8Array(size), klass = new Uint8Array(size), cache = new Map();
+    const lookup = (h, model) => {
+      let item = cache.get(h * 256 + model);
+      if (!item) {
+        const hour = hours[h], wind20 = fire.wind20ft(hour.wind), bed = fire.fuelBed(model, hour.moisture);
+        item = {bed, pw: fire.windFactor(bed, wind20 * fire.windAdjustment(bed, sheltered)), windTo: ((hour.windFrom + 180) % 360) * RAD, crownRate: crown && crown.models.includes(model) ? fire.crownRate(hour.moisture, wind20) : 0};
+        cache.set(h * 256 + model, item);
+      }
+      return item;
+    };
+    // Change of arrival time per cell along one axis; untimed neighbours (unburnable, never reached) are left out.
+    const slope = (before, here, after) => before < Infinity && after < Infinity ? (after - before) / 2 : after < Infinity ? after - here : before < Infinity ? here - before : 0;
+    for (let index = 0; index < size; index++) {
+      const time = arrival[index];
+      if (!(time < Infinity) || !fuel[index]) continue;
+      klass[index] = 1;
+      const h = Math.min(hours.length - 1, Math.floor(time / 60));
+      if (hours[h].blocked) continue;
+      const item = lookup(h, fuel[index]);
+      if (!(item.bed.r0 > 0)) continue;
+      const i = index % nx, j = (index - i) / nx;
+      const head = fire.combine(item.bed, item.pw, item.windTo, item.bed.slopeK * tan[index] * tan[index], upslope[index]).ros;
+      const crowning = item.crownRate > head && fire.intensity(item.bed, head).kwPerM >= crownLimit;
+      const gradient = Math.hypot(slope(i > 0 ? arrival[index - 1] : Infinity, time, i < nx - 1 ? arrival[index + 1] : Infinity), slope(j > 0 ? arrival[index - nx] : Infinity, time, j < ny - 1 ? arrival[index + nx] : Infinity));
+      const limit = (crowning ? item.crownRate : head) / fire.FT_PER_M, speed = gradient > 0 ? Math.min(limit, cell / gradient) : limit;
+      const surface = fire.intensity(item.bed, Math.min(speed * fire.FT_PER_M, head));
+      rate[index] = speed; flame[index] = surface.flameM;
+      if (crowning && surface.kwPerM >= crownLimit) { crowned[index] = 1; klass[index] = 4; }
+      else klass[index] = fire.suppressionClass(surface.flameM);
+    }
+    return {rate, flame, crowned, klass};
+  }
+  // Operational picture at one moment: the active edge as a band `style.bandM` metres deep, coloured
+  // by attack class, over a plain burned area. Colours are [r, g, b, alpha]; style.classes is indexed
+  // by class (a single entry colours the whole edge), style.burned fills behind the edge and
+  // style.casing (optional) outlines it over `style.casingM` metres ahead. Edges are blended over one
+  // pixel, measured in metres behind the front, so they stay smooth when the map enlarges the picture.
+  // style.window limits the picture to part of the grid, as in `paint`.
+  function paintFront(grid, arrival, behaviourOf, minutes, size, style, out) {
+    const pixels = out || new Uint8ClampedArray(size * size * 4), {nx, ny} = grid, {rate, klass} = behaviourOf, classes = style.classes, last = classes.length - 1, burned = style.burned;
+    const [x0, y0, x1, y1] = style.window || [-.5, -.5, nx - .5, ny - .5];
+    const px = Math.max(x1 - x0, y1 - y0) * grid.cell / size, band = Math.max(style.bandM, 2.5 * px), casing = style.casing ? Math.max(style.casingM || 0, 1.2 * px) : 0, outline = style.casing || [0, 0, 0, 0];
+    const unit = value => value < 0 ? 0 : value > 1 ? 1 : value;
+    for (let py = 0; py < size; py++) {
+      const fy = y1 - (py + .5) / size * (y1 - y0), j0 = Math.floor(fy), ty = fy - j0;
+      for (let col = 0; col < size; col++) {
+        const fx = x0 + (col + .5) / size * (x1 - x0), i0 = Math.floor(fx), tx = fx - i0, at = (py * size + col) * 4;
+        let sum = 0, speed = 0, weight = 0, r = 0, g = 0, b = 0, a = 0;
+        for (let corner = 0; corner < 4; corner++) {
+          const i = i0 + (corner & 1), j = j0 + (corner >> 1);
+          if (i < 0 || j < 0 || i >= nx || j >= ny) continue;
+          const cell = j * nx + i, value = arrival[cell];
+          if (value === Infinity) continue;
+          const w = (corner & 1 ? tx : 1 - tx) * (corner >> 1 ? ty : 1 - ty), colour = classes[klass[cell] < last ? klass[cell] : last];
+          sum += w * value; speed += w * rate[cell]; weight += w;
+          r += w * colour[0]; g += w * colour[1]; b += w * colour[2]; a += w * colour[3];
+        }
+        pixels[at + 3] = 0;
+        if (weight < .5) continue;
+        // Metres behind the front (negative: ahead of it). A front that does not move has no band.
+        const since = minutes - sum / weight, metres = speed > 1e-6 * weight ? since * speed / weight : since >= 0 ? Infinity : -Infinity;
+        if (metres < -casing - px) continue;
+        const behind = unit(metres / px + .5), spent = metres === Infinity ? 1 : unit((metres - band) / px + .5), fresh = (1 - spent) / weight;
+        const inner = behind * (a * fresh + burned[3] * spent), outer = casing ? (1 - behind) * unit((metres + casing) / px + .5) * outline[3] : 0, alpha = inner + outer;
+        if (!(alpha > 0)) continue;
+        pixels[at] = ((r * fresh + burned[0] * spent) * inner + outline[0] * outer) / alpha;
+        pixels[at + 1] = ((g * fresh + burned[1] * spent) * inner + outline[1] * outer) / alpha;
+        pixels[at + 2] = ((b * fresh + burned[2] * spent) * inner + outline[2] * outer) / alpha;
+        // Fade out towards cells the fire never reaches (water, built-up land, beyond the horizon).
+        pixels[at + 3] = 255 * alpha * Math.min(1, (weight - .5) / .25);
+      }
+    }
+    return pixels;
+  }
+  // Active fire edge at each of `times` (minutes): approximate length in metres per attack class
+  // (index 1-4) and the fastest front speed. A burned cell counts while a neighbour is still to burn;
+  // edges towards unburnable land, and fronts that have stopped, are not active. The length counts
+  // open cell sides, scaled by pi/4 (exact for a circle, within about a fifth for straight fronts).
+  function frontProfile(grid, arrival, behaviourOf, times) {
+    const {nx, ny, cell} = grid, {rate, klass} = behaviourOf, side = cell * Math.PI / 4;
+    return times.map(minutes => {
+      const lengthM = [0, 0, 0, 0, 0];
+      let headRate = 0, totalM = 0;
+      const open = index => { const value = arrival[index]; return value > minutes && value < Infinity ? 1 : 0; };
+      for (let index = 0; index < arrival.length; index++) {
+        if (!(arrival[index] <= minutes) || !klass[index]) continue;
+        const i = index % nx, j = (index - i) / nx;
+        const sides = (i > 0 ? open(index - 1) : 0) + (i < nx - 1 ? open(index + 1) : 0) + (j > 0 ? open(index - nx) : 0) + (j < ny - 1 ? open(index + nx) : 0);
+        if (!sides) continue;
+        lengthM[klass[index]] += sides * side; totalM += sides * side;
+        if (rate[index] > headRate) headRate = rate[index];
+      }
+      return {minutes, lengthM, totalM, headRate};
+    });
+  }
+  // Earliest modelled arrival along lines of [lon, lat] points (a road, a railway), with the place
+  // where the fire first reaches them. Points outside the grid are ignored.
+  function earliestAlong(grid, arrival, lines) {
+    let best = Infinity, where = null;
+    const probe = (lon, lat) => {
+      const i = Math.round(grid.col(lon)), j = Math.round(grid.row(lat));
+      if (i < 0 || j < 0 || i >= grid.nx || j >= grid.ny) return;
+      const value = arrival[j * grid.nx + i];
+      if (value < best) { best = value; where = [lon, lat]; }
+    };
+    for (const line of lines) for (let k = 0; k < line.length; k++) {
+      probe(line[k][0], line[k][1]);
+      if (k + 1 === line.length) break;
+      const next = line[k + 1], steps = Math.min(4000, Math.ceil(Math.hypot(grid.col(next[0]) - grid.col(line[k][0]), grid.row(next[1]) - grid.row(line[k][1])) * 2));
+      for (let n = 1; n < steps; n++) probe(line[k][0] + (next[0] - line[k][0]) * n / steps, line[k][1] + (next[1] - line[k][1]) * n / steps);
+    }
+    return {minutes: best, where};
+  }
+  // Window of the grid that holds every cell reached by `levelMin`, with a margin of `margin` cells and
+  // a shorter side of at least `ratio` times the longer one: [x0, y0, x1, y1] in cell coordinates.
+  function reachedWindow(grid, arrival, levelMin, margin = 3, ratio = .4) {
+    const {nx, ny} = grid;
+    let i0 = nx, j0 = ny, i1 = -1, j1 = -1;
+    for (let k = 0; k < arrival.length; k++) if (arrival[k] <= levelMin) { const i = k % nx, j = (k - i) / nx; if (i < i0) i0 = i; if (i > i1) i1 = i; if (j < j0) j0 = j; if (j > j1) j1 = j; }
+    if (i1 < 0) return [-.5, -.5, nx - .5, ny - .5];
+    const widen = (low, high, least, limit) => { const extra = Math.max(0, least - (high - low)) / 2; return [Math.max(-.5, low - extra), Math.min(limit - .5, high + extra)]; };
+    const width = i1 - i0 + 2 * margin + 1, height = j1 - j0 + 2 * margin + 1;
+    const [x0, x1] = widen(i0 - margin - .5, i1 + margin + .5, ratio * height, nx), [y0, y1] = widen(j0 - margin - .5, j1 + margin + .5, ratio * width, ny);
+    return [x0, y0, x1, y1];
+  }
+  // Cells in order of arrival, to look up quickly which cells burn at a given moment.
+  function timeline(arrival) {
+    const order = [];
+    for (let k = 0; k < arrival.length; k++) if (arrival[k] < Infinity) order.push(k);
+    order.sort((a, b) => arrival[a] - arrival[b]);
+    return {cells: Int32Array.from(order), times: Float64Array.from(order, k => arrival[k])};
+  }
+  // Range [from, to) of timeline entries the fire reached during the `windowMin` minutes up to `minutes`.
+  function burning(line, minutes, windowMin) {
+    const count = accept => { let low = 0, high = line.times.length; while (low < high) { const mid = (low + high) >> 1; if (accept(line.times[mid])) low = mid + 1; else high = mid; } return low; };
+    return [count(time => time < minutes - windowMin), count(time => time <= minutes)];
+  }
   // Burned cell area and farthest reach from the origin for one time threshold.
   function summary(grid, arrival, levelMin, originLon, originLat) {
     const oi = grid.col(originLon), oj = grid.row(originLat);
@@ -253,6 +457,6 @@
     for (const index of cellsInCircle(grid, lon, lat, radiusM)) if (arrival[index] < best) best = arrival[index];
     return best;
   }
-  const api = {createGrid, rasterize, cellsInCircle, terrain, simulate, envelope, isochrone, summary, earliestNear};
+  const api = {createGrid, rasterize, cellsInCircle, terrain, simulate, envelope, isochrone, paint, colourRamp, smoothRing, behaviour, paintFront, frontProfile, earliestAlong, reachedWindow, timeline, burning, summary, earliestNear};
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.IgnisSpread = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -116,3 +116,132 @@ test('land-cover polygons rasterize with holes and scenario envelopes take the e
   assert.ok(spread.earliestNear(grid,merged,lon,lat,60)<=merged[cellOf(grid,(grid.nx-1)/2+10,(grid.ny-1)/2)]);
   assert.throws(()=>spread.simulate({...base,ignition:[]}));assert.throws(()=>spread.createGrid(95,0,100,10));
 });
+
+test('the fire picture is transparent ahead of the front, bright at it and dark behind it',()=>{
+  const grid=spread.createGrid(52,13,1000,20),fuel=uniform(grid,1),mid=(grid.nx-1)/2;
+  for(let j=0;j<grid.ny;j++)fuel[cellOf(grid,mid+30,j)]=0;
+  const run=spread.simulate({grid,fuel,ignition:[centre(grid)],hours:[hour(8,270),hour(8,270),hour(8,270)],horizonMin:120});
+  const size=grid.nx*2,style={glow:10,stops:[[-.2,255,240,170,0],[0,255,246,200,1],[1,150,32,16,.8],[3,38,24,20,.6]]};
+  const pixels=spread.paint(grid,run.arrival,60,size,style);
+  assert.equal(pixels.length,size*size*4);
+  // Pixel over the centre of cell (i, j): rows run north to south.
+  const at=(i,j)=>{const k=((size-1-(2*j+1))*size+2*i+1)*4;return [...pixels.slice(k,k+4)];};
+  const east=i=>run.arrival[cellOf(grid,i,mid)],head=Array.from({length:grid.nx-mid},(_,k)=>mid+k).findLast(i=>east(i)<=60);
+  const ahead=at(head+3,mid),front=at(head-1,mid),behind=at(mid,mid);
+  assert.equal(ahead[3],0,'nothing is drawn where the fire has not arrived');
+  assert.ok(front[3]>200&&front[0]>200&&front[1]>120,`front glows: ${front}`);
+  assert.ok(behind[3]>140&&behind[3]<170&&behind[0]<60,`burned area is dark and translucent: ${behind}`);
+  // The edge moves continuously between cell centres as time advances.
+  const edge=minutes=>{const row=spread.paint(grid,run.arrival,minutes,size,style);let last=0;for(let px=0;px<size;px++)if(row[((size-1-(2*mid+1))*size+px)*4+3]>0)last=px;return last;};
+  const positions=[60,61,62,63,64].map(edge);
+  assert.ok(positions.every((p,k)=>k===0||p>=positions[k-1])&&positions[4]>positions[0]&&new Set(positions).size>=3,String(positions));
+  // Unburnable land stays clear even after the fire has passed around it, and a supplied buffer is reused.
+  assert.deepEqual([...spread.paint(grid,run.arrival,60,size,{...style,window:[-.5,-.5,grid.nx-.5,grid.ny-.5]})],[...pixels]);
+  const late=spread.paint(grid,run.arrival,120,size,style,pixels);
+  assert.equal(late,pixels);
+  assert.equal(late[((size-1-(2*mid+1))*size+2*(mid+30)+1)*4+3],0);
+  assert.ok(spread.paint(grid,new Float64Array(grid.size).fill(Infinity),60,8,style).every(v=>v===0));
+});
+
+test('the timeline finds the cells burning at a moment, which is where flames and smoke are drawn',()=>{
+  const grid=spread.createGrid(52,13,800,20),run=spread.simulate({grid,fuel:uniform(grid,1),ignition:[centre(grid)],hours:[hour(8,270),hour(8,270)],horizonMin:90});
+  const line=spread.timeline(run.arrival);
+  assert.equal(line.cells.length,[...run.arrival].filter(v=>v<Infinity).length);
+  assert.ok(line.times.every((v,k)=>k===0||v>=line.times[k-1])&&line.cells[0]===centre(grid));
+  const [from,to]=spread.burning(line,60,10),expected=[...run.arrival].filter(v=>v>=50&&v<=60).length;
+  assert.equal(to-from,expected);assert.ok(expected>3);
+  for(let k=from;k<to;k++)assert.ok(run.arrival[line.cells[k]]>=50&&run.arrival[line.cells[k]]<=60);
+  // At the start only the ignition burns; before it nothing does; an unburned landscape has no timeline.
+  assert.deepEqual(spread.burning(line,0,10),[0,1]);
+  assert.deepEqual(spread.burning(line,-5,2),[0,0]);
+  assert.equal(spread.timeline(new Float64Array(9).fill(Infinity)).cells.length,0);
+});
+
+test('behaviour at the front follows the local front speed: head, flank and rear differ',()=>{
+  const grid=spread.createGrid(52,13,1500,20),bed=fire.fuelBed(1,dry),mid=(grid.nx-1)/2;
+  const input={grid,fuel:uniform(grid,1),ignition:[centre(grid)],hours:[hour(25,270),hour(25,270)],horizonMin:45};
+  const run=spread.simulate(input),at=spread.behaviour(input,run.arrival);
+  const head=fire.spreadVector(bed,fire.wind20ft(25)*fire.windAdjustment(bed,.2),Math.PI/2,0,0),ros=head.ros/fire.FT_PER_M;
+  const burned=k=>run.arrival[k]<=45,east=Array.from({length:grid.nx},(_,i)=>i).findLast(i=>burned(cellOf(grid,i,mid))),north=Array.from({length:grid.ny},(_,j)=>j).findLast(j=>burned(cellOf(grid,mid,j)));
+  const tip=cellOf(grid,east-2,mid),flank=cellOf(grid,mid,north-1);
+  assert.ok(Math.abs(at.rate[tip]/ros-1)<.05,`head ${at.rate[tip]} vs ${ros} m/min`);
+  assert.ok(Math.abs(at.flame[tip]/fire.intensity(bed,head.ros).flameM-1)<.05);
+  assert.equal(at.klass[tip],2);assert.equal(fire.suppressionClass(at.flame[tip]),2);
+  // The flank moves at roughly the analytical flanking rate and stays in the lowest class.
+  const sideways=fire.directional(ros,head.eccentricity,Math.PI/2);
+  assert.ok(at.rate[flank]>.5*sideways&&at.rate[flank]<1.5*sideways,`flank ${at.rate[flank]} vs ${sideways} m/min`);
+  assert.ok(at.flame[flank]<.5*at.flame[tip]);assert.equal(at.klass[flank],1);
+  // No cell moves faster than the head, cells never reached carry no class, and crown fire is flagged as class 4.
+  assert.ok(at.rate.every(v=>v<=ros*1.001));
+  assert.equal(at.klass[cellOf(grid,2,2)],0);assert.equal(at.rate[cellOf(grid,2,2)],0);
+  const pine={...input,fuel:uniform(grid,10),hours:[hour(45,270),hour(45,270)],crown:{models:[10],canopyBaseM:2,foliarMoisture:100},shelteredFactor:.3};
+  const crownRun=spread.simulate(pine),crownAt=spread.behaviour(pine,crownRun.arrival);
+  assert.ok(crownRun.crownFire);
+  const reached=[...crownRun.arrival.keys()].filter(k=>crownRun.arrival[k]<=45);
+  assert.ok(reached.some(k=>crownAt.crowned[k]===1&&crownAt.klass[k]===4)&&reached.some(k=>!crownAt.crowned[k]));
+});
+
+test('the operations picture colours the active edge by attack class and the profile measures it',()=>{
+  const grid=spread.createGrid(52,13,600,10),mid=(grid.nx-1)/2,bed=fire.fuelBed(1,dry),radius=bed.r0/fire.FT_PER_M*60;
+  const fuel=uniform(grid,1);
+  // A pond east of the ignition: the fire stops there, so that edge is not part of the active front.
+  for(let j=mid-12;j<=mid+12;j++)for(let i=mid+4;i<=mid+40;i++)fuel[cellOf(grid,i,j)]=0;
+  const input={grid,fuel,ignition:[centre(grid)],hours:[hour(0,270),hour(0,270)],horizonMin:60};
+  const run=spread.simulate(input),at=spread.behaviour(input,run.arrival);
+  const [early,late]=spread.frontProfile(grid,run.arrival,at,[20,60]);
+  const open=spread.frontProfile(grid,spread.simulate({...input,fuel:uniform(grid,1)}).arrival,spread.behaviour({...input,fuel:uniform(grid,1)},spread.simulate({...input,fuel:uniform(grid,1)}).arrival),[60])[0];
+  assert.ok(Math.abs(open.totalM/(2*Math.PI*radius)-1)<.1,`edge ${open.totalM} m vs circle ${2*Math.PI*radius} m`);
+  assert.ok(late.totalM<.9*open.totalM&&late.totalM>early.totalM,'the edge along the pond does not count');
+  assert.equal(late.lengthM[1],late.totalM);assert.ok(Math.abs(late.headRate-bed.r0/fire.FT_PER_M)<.05);
+  assert.equal(spread.frontProfile(grid,run.arrival,at,[-1])[0].totalM,0);
+  const size=2*grid.nx,style={bandM:30,classes:[[0,0,0,0],[255,230,92,1],[255,150,40,1]],burned:[38,32,30,.5],casing:[20,20,20,.6],casingM:6};
+  const pixels=spread.paintFront(grid,run.arrival,at,60,size,style),pick=(i,j)=>{const k=((size-1-(2*j+1))*size+2*i+1)*4;return [...pixels.slice(k,k+4)];};
+  const west=Array.from({length:grid.nx},(_,i)=>i).find(i=>run.arrival[cellOf(grid,i,mid)]<=60);
+  assert.deepEqual(pick(west+1,mid),[255,230,92,255]);      // active edge, class 1
+  const rim=pick(west,mid)[3]+pick(west-1,mid)[3];assert.ok(rim>0,'the edge is blended, with a dark outline ahead of it');
+  assert.deepEqual(pick(mid-2,mid),[38,32,30,128]);          // burned behind the edge
+  assert.equal(pick(west-4,mid)[3],0);                       // not reached
+  assert.deepEqual(pick(mid+3,mid).slice(0,3),[38,32,30]);   // stopped at the pond: burned, not an active edge
+  assert.equal(pick(mid+20,mid)[3],0);                       // the pond itself stays clear
+  // A window shows part of the grid: at the same scale the same cells get the same colours.
+  const part=[west-4.5,mid-20.5,west+35.5,mid+19.5],zoomed=spread.paintFront(grid,run.arrival,at,60,80,{...style,window:part});
+  const inWindow=(i,j)=>{const k=((79-(2*(j-part[1]-.5)+1))*80+2*(i-part[0]-.5)+1)*4;return [...zoomed.slice(k,k+4)];};
+  for(const [i,j] of [[west+1,mid],[mid-2,mid],[west,mid],[mid+3,mid],[mid,mid+5]])assert.deepEqual(inWindow(i,j),pick(i,j));
+  // The window of reached cells keeps a margin, stays inside the grid and is never a thin sliver.
+  const reached=[...run.arrival.keys()].filter(k=>run.arrival[k]<=60),columns=reached.map(k=>k%grid.nx),rows=reached.map(k=>(k-k%grid.nx)/grid.nx);
+  const tight=spread.reachedWindow(grid,run.arrival,60,3,0);
+  assert.deepEqual(tight,[Math.min(...columns)-3.5,Math.min(...rows)-3.5,Math.max(...columns)+3.5,Math.max(...rows)+3.5]);
+  const wide=spread.reachedWindow(grid,run.arrival,60,3,1);
+  assert.ok(Math.abs((wide[2]-wide[0])-(wide[3]-wide[1]))<1e-9&&wide[0]<=tight[0]&&wide[2]>=tight[2]&&wide[1]===tight[1],String(wide));
+  const whole=spread.reachedWindow(grid,run.arrival,60,500,0);assert.deepEqual(whole,[-.5,-.5,grid.nx-.5,grid.ny-.5]);
+  assert.deepEqual(spread.reachedWindow(grid,new Float64Array(grid.size).fill(Infinity),60),[-.5,-.5,grid.nx-.5,grid.ny-.5]);
+  assert.deepEqual([...spread.paintFront(grid,run.arrival,at,60,size,{...style,window:[-.5,-.5,grid.nx-.5,grid.ny-.5]})],[...pixels]);
+  const reused=spread.paintFront(grid,run.arrival,at,30,size,{...style,classes:[[9,9,9,1]]},pixels);
+  assert.equal(reused,pixels);assert.ok(reused.some((v,k)=>k%4===0&&v===9));
+});
+
+test('the earliest arrival along a road gives the time and the place where the fire reaches it',()=>{
+  const grid=spread.createGrid(52,13,800,20),run=spread.simulate({grid,fuel:uniform(grid,1),ignition:[centre(grid)],hours:[hour(10,270),hour(10,270)],horizonMin:90});
+  const mid=(grid.nx-1)/2,[lon]=grid.lonLat(mid+15,mid),[,south]=grid.lonLat(mid,2),[,north]=grid.lonLat(mid,grid.ny-3);
+  const hit=spread.earliestAlong(grid,run.arrival,[[[lon,south],[lon,north]]]);
+  assert.ok(Math.abs(hit.minutes-run.arrival[cellOf(grid,mid+15,mid)])<1e-9);
+  assert.ok(Math.abs(grid.row(hit.where[1])-mid)<=1&&Math.abs(grid.col(hit.where[0])-(mid+15))<1e-6);
+  const [far]=grid.lonLat(grid.nx+50,mid);
+  assert.deepEqual(spread.earliestAlong(grid,run.arrival,[[[far,south],[far,north]]]),{minutes:Infinity,where:null});
+});
+
+test('display helpers: the colour ramp follows its stops and ring smoothing rounds grid steps',()=>{
+  const ramp=spread.colourRamp([[-1,0,0,0,0],[0,200,100,0,1],[3,0,0,0,.5]]);
+  assert.equal(ramp.first,-1);assert.equal(ramp.span,4);assert.equal(ramp.colours.length,1024);
+  assert.deepEqual([...ramp.colours.slice(0,4)],[0,0,0,0]);assert.deepEqual([...ramp.colours.slice(1020)],[0,0,0,128]);
+  const quarter=Math.round(255/4)*4;assert.ok(Math.abs(ramp.colours[quarter]-200)<=4&&ramp.colours[quarter+3]>=250);
+  // A staircase ring becomes smooth: no turn sharper than a few degrees remains, the ring stays closed and near its place.
+  const stairs=[[0,0]];for(const [first,second] of [[[1,0],[0,1]],[[0,1],[-1,0]],[[-1,0],[0,-1]],[[0,-1],[1,0]]])for(let k=0;k<12;k++)for(const [dx,dy] of [first,second]){const last=stairs.at(-1);stairs.push([last[0]+dx,last[1]+dy]);}
+  assert.deepEqual(stairs.at(-1),[0,0]);assert.equal(stairs.length,97);
+  const round=spread.smoothRing(stairs,4),turn=(ring,k)=>{const n=ring.length-1,a=ring[(k+n-1)%n],b=ring[k],c=ring[(k+1)%n];let d=Math.atan2(c[1]-b[1],c[0]-b[0])-Math.atan2(b[1]-a[1],b[0]-a[0]);d=Math.abs((d+3*Math.PI)%(2*Math.PI)-Math.PI);return d*180/Math.PI;};
+  const sharp=ring=>Array.from({length:ring.length-1},(_,k)=>turn(ring,k)).filter(d=>d>60).length;
+  assert.equal(round.length,stairs.length);assert.deepEqual(round[0],round.at(-1));
+  assert.ok(sharp(stairs)>=90&&sharp(round)===0,`${sharp(stairs)} sharp turns before, ${sharp(round)} after`);
+  assert.ok(round.every((p,k)=>Math.hypot(p[0]-stairs[k][0],p[1]-stairs[k][1])<1.5));
+  const small=[[0,0],[1,0],[1,1],[0,1],[0,0]];assert.equal(spread.smoothRing(small),small);
+});

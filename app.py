@@ -4,6 +4,7 @@ import io
 import os
 import secrets
 import threading
+import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlparse
@@ -320,7 +321,19 @@ def sensor_artifact(key,artifact):
     path=Path(app.config['DATA_DIR'])/'measurements'/result['id']/allowed[artifact]
     return send_file(path,as_attachment=artifact!='preview')
 
+def collect_periodically(minutes):
+    """Keep the local dashboard current without the operator pressing 'collect'."""
+    while True:
+        if collection_lock.acquire(blocking=False):
+            try: collect(store,os.getenv("FIRMS_MAP_KEY",""),os.getenv("FIRMS_AREA",AREA))
+            except Exception as exc: app.logger.error("Scheduled collection failed: %s",type(exc).__name__)
+            finally: collection_lock.release()
+        time.sleep(minutes*60)
+
 if __name__=="__main__":
     from services.camera import CameraWorker
     worker=CameraWorker(store,Path(app.config["DATA_DIR"])/"evidence")
+    # IGNIS_COLLECT_MINUTES=0 turns the local schedule off; cloud collection is unaffected.
+    interval=float(os.getenv("IGNIS_COLLECT_MINUTES","15"))
+    if interval>0: threading.Thread(target=collect_periodically,args=(max(5,interval),),daemon=True).start()
     app.run(host="127.0.0.1",port=int(os.getenv("PORT","8000")),debug=False)
