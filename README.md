@@ -56,6 +56,16 @@ Flächen werden in EPSG:3035 berechnet. Verbrannte Fläche, Umrissfläche einsch
 
 **Besucher der öffentlichen Seite brauchen keinen Schlüssel und keine Anmeldung.** Die Wärmehinweise holt der Cloud-Collector mit dem einen Projektschlüssel aus dem GitHub-Secret `FIRMS_MAP_KEY`; die Seite liest nur die gesammelten Daten. Wetter, Gelände und Landbedeckung für das Ausbreitungsmodell kommen aus offenen Diensten ohne Schlüssel. Die folgenden Angaben betreffen Betreiber und lokale Installationen. Vor einer Veröffentlichung zeigt `uv run python -m scripts.preview_pages` die Pages-Fassung lokal mit den öffentlichen Live-Daten (`http://127.0.0.1:8010`).
 
+### Betreiber-Checkliste für die öffentliche Seite
+
+Stand 1.12.2026: alle Einträge sind vorhanden, die Collector-Läufe waren erfolgreich. Die Liste dient der Kontrolle und dem Schlüsselwechsel.
+
+1. **NASA-Schlüssel (nur der Betreiber):** kostenlosen MAP_KEY unter <https://firms.modaps.eosdis.nasa.gov/api/map_key/> anfordern (eine E-Mail-Adresse genügt). Dann im Terminal `gh secret set FIRMS_MAP_KEY --repo kletterrn/Ignis` ausführen und den Schlüssel in die Eingabeaufforderung einfügen. Den Schlüssel nie in eine Datei des Repositorys, einen Commit, ein Issue, eine URL oder einen Chat schreiben.
+2. **Übergabe an den Datendienst:** Secret `IGNIS_COLLECTOR_TOKEN` (derselbe Wert wie im Sites-Dienst) und Variable `IGNIS_SITE_URL` müssen gesetzt sein: `gh secret list --repo kletterrn/Ignis` und `gh variable list --repo kletterrn/Ignis` zeigen die Namen, nie die Werte.
+3. **Probe:** `gh workflow run collect.yml --repo kletterrn/Ignis`, nach etwa zwei Minuten `gh run list --repo kletterrn/Ignis --workflow collect.yml --limit 3`. Danach zeigt die Seite nach „Aktualisieren“ den neuen Abruf als aktuell.
+4. **Datendienst unter `site/`:** Für Besucher ist keine Neuveröffentlichung nötig; die Seite leitet den Feedstatus selbst aus den Quelleneinträgen ab. Die Änderungen in `site/lib/api.ts` und `site/lib/validation.ts` (Status „veraltet“ schon in der Antwort, Felder `last_success_at`, `generated_at`, `stale_after_minutes`, mit denen das Alter nach der Serveruhr statt nach der Geräteuhr gerechnet wird) wirken erst nach einer Veröffentlichung des Sites-Projekts aus `site/.openai/hosting.json` durch den Kontoinhaber: vorher `uv run python -m scripts.prepare_site`, in `site/` dann `npm ci` und `npm run build`.
+5. **Takt:** GitHub startet den Collector nur alle paar Stunden; siehe [Erfassungstakt](#erfassungstakt) für die Möglichkeiten.
+
 - `FIRMS_MAP_KEY`: frisch ausgestellter [NASA-FIRMS-Schlüssel](https://firms.modaps.eosdis.nasa.gov/api/map_key/). Der früher öffentliche Schlüssel wurde lokal entfernt. Seine Sperrung muss beim Anbieter erfolgen; Git-Historie wurde nicht umgeschrieben.
 - `CDSE_CLIENT_ID`, `CDSE_CLIENT_SECRET`: Copernicus Sentinel-Hub OAuth-Client. Ohne diese Werte funktionieren Szenensuche und lokale Rasterimporte; Szenendownload bleibt unkonfiguriert.
 - `IGNIS_SITE_URL`, `IGNIS_OPERATOR_TOKEN`: lokale Veröffentlichung. Niemals in Git einchecken.
