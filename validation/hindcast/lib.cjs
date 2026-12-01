@@ -1,0 +1,261 @@
+/* Hindcast harness: runs the dashboard's own spread-model code (static/firemodel.js, spread.js,
+   landcover.js, scenarios.js) in Node for a past fire and compares the result with the mapped
+   burn scar. Inputs: reanalysis weather (Open-Meteo archive), Terrarium elevation tiles,
+   OpenFreeMap land cover (today's map, not the map of the fire year) and EFFIS burnt-area
+   perimeters. See README.md in this folder for what the comparison can and cannot show. */
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+const zlib = require('node:zlib');
+const fire = require('../../static/firemodel.js');
+const spread = require('../../static/spread.js');
+const landcover = require('../../static/landcover.js');
+const scenarios = require('../../static/scenarios.js');
+
+const ROOT = path.resolve(__dirname, '..', '..');
+const CACHE = process.env.IGNIS_HINDCAST_CACHE || path.join(ROOT, 'data', 'hindcast-cache');
+const INPUTS = path.join(__dirname, 'inputs');
+const RAD = Math.PI / 180, HOUR = 3600000;
+const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+const OFFLINE = process.env.IGNIS_HINDCAST_OFFLINE === '1';
+
+// ---- downloads, cached on disk ----------------------------------------------------------------
+async function download(url, binary) {
+  if (OFFLINE) throw new Error('Offline and not cached: ' + url);
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const response = await fetch(url, {signal: AbortSignal.timeout(90000)});
+      if (response.status === 204 || response.status === 404) return null;
+      if (!response.ok) throw new Error(`HTTP ${response.status} for ${url}`);
+      return binary ? Buffer.from(await response.arrayBuffer()) : await response.text();
+    } catch (error) {
+      if (attempt === 2) throw error;
+      await new Promise(resolve => setTimeout(resolve, 1500 * (attempt + 1)));
+    }
+  }
+}
+// Empty files mark tiles the provider does not have (HTTP 204 / 404).
+async function cachedFile(file, url, binary) {
+  if (fs.existsSync(file)) return binary ? fs.readFileSync(file) : fs.readFileSync(file, 'utf8');
+  const body = await download(url, binary);
+  fs.mkdirSync(path.dirname(file), {recursive: true});
+  fs.writeFileSync(file, body ?? '');
+  return body ?? (binary ? Buffer.alloc(0) : '');
+}
+
+// ---- elevation: Terrarium PNG tiles (8-bit RGB or RGBA, not interlaced) ------------------------
+function decodePng(buffer) {
+  if (buffer.readUInt32BE(0) !== 0x89504e47) throw new Error('Not a PNG file');
+  let offset = 8, width = 0, height = 0, channels = 0;
+  const parts = [];
+  while (offset < buffer.length) {
+    const length = buffer.readUInt32BE(offset), type = buffer.toString('latin1', offset + 4, offset + 8), data = buffer.subarray(offset + 8, offset + 8 + length);
+    if (type === 'IHDR') {
+      width = data.readUInt32BE(0); height = data.readUInt32BE(4);
+      if (data[8] !== 8 || (data[9] !== 2 && data[9] !== 6) || data[12] !== 0) throw new Error('Unsupported PNG layout');
+      channels = data[9] === 2 ? 3 : 4;
+    } else if (type === 'IDAT') parts.push(data);
+    offset += 12 + length;
+  }
+  const raw = zlib.inflateSync(Buffer.concat(parts)), stride = width * channels, pixels = new Uint8Array(height * stride);
+  for (let y = 0; y < height; y++) {
+    const filter = raw[y * (stride + 1)], line = y * (stride + 1) + 1, out = y * stride;
+    for (let x = 0; x < stride; x++) {
+      const left = x >= channels ? pixels[out + x - channels] : 0, up = y ? pixels[out + x - stride] : 0, corner = y && x >= channels ? pixels[out + x - stride - channels] : 0;
+      let predicted = 0;
+      if (filter === 1) predicted = left;
+      else if (filter === 2) predicted = up;
+      else if (filter === 3) predicted = (left + up) >> 1;
+      else if (filter === 4) { const p = left + up - corner, a = Math.abs(p - left), b = Math.abs(p - up), c = Math.abs(p - corner); predicted = a <= b && a <= c ? left : b <= c ? up : corner; }
+      pixels[out + x] = (raw[line + x] + predicted) & 255;
+    }
+  }
+  return {width, height, channels, pixels};
+}
+const tileXY = (lon, lat, zoom) => { const k = 2 ** zoom, r = lat * RAD; return [(lon + 180) / 360 * k, (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * k]; };
+const elevationTiles = new Map();
+// Same tile choice and nearest-pixel sampling as loadElevation in static/forecast.js.
+async function loadElevation(grid) {
+  const [west, south, east, north] = grid.bounds();
+  let zoom = clamp(Math.ceil(Math.log2(156543.03 * Math.cos(grid.lat * RAD) / grid.cell)), 8, 13), range;
+  for (;; zoom--) {
+    const [x0, y0] = tileXY(west, north, zoom), [x1, y1] = tileXY(east, south, zoom);
+    range = [Math.floor(x0), Math.floor(y0), Math.floor(x1), Math.floor(y1)];
+    if ((range[2] - range[0] + 1) * (range[3] - range[1] + 1) <= 30 || zoom === 8) break;
+  }
+  const tile = async (x, y) => {
+    const key = `${zoom}/${x}/${y}`;
+    if (!elevationTiles.has(key)) elevationTiles.set(key, decodePng(await cachedFile(path.join(CACHE, 'terrarium', zoom + '', x + '', y + '.png'), `https://elevation-tiles-prod.s3.amazonaws.com/terrarium/${key}.png`, true)));
+    return elevationTiles.get(key);
+  };
+  for (let x = range[0]; x <= range[2]; x++) for (let y = range[1]; y <= range[3]; y++) await tile(x, y);
+  const elevation = new Float32Array(grid.size);
+  for (let j = 0; j < grid.ny; j++) for (let i = 0; i < grid.nx; i++) {
+    const [lon, lat] = grid.lonLat(i, j), [x, y] = tileXY(lon, lat, zoom), tx = Math.floor(x), ty = Math.floor(y), data = await tile(tx, ty);
+    const offset = (Math.min(255, Math.floor((y - ty) * 256)) * 256 + Math.min(255, Math.floor((x - tx) * 256))) * data.channels;
+    elevation[j * grid.nx + i] = data.pixels[offset] * 256 + data.pixels[offset + 1] + data.pixels[offset + 2] / 256 - 32768;
+  }
+  return elevation;
+}
+
+// ---- land cover: OpenFreeMap vector tiles, as in the browser -----------------------------------
+// The tile set is dated; the first run stores its address so later runs use the same map version.
+async function coverTemplate() {
+  const file = path.join(CACHE, 'openfreemap', 'template.txt');
+  if (fs.existsSync(file)) return fs.readFileSync(file, 'utf8').trim();
+  const url = JSON.parse(await download('https://tiles.openfreemap.org/planet')).tiles?.[0];
+  if (typeof url !== 'string' || !url.startsWith('https://tiles.openfreemap.org/')) throw new Error('Unexpected OpenFreeMap tile address');
+  fs.mkdirSync(path.dirname(file), {recursive: true});
+  fs.writeFileSync(file, url);
+  return url;
+}
+const coverTiles = new Map();
+async function loadCover(grid) {
+  const range = landcover.tileRange(grid.bounds()), url = await coverTemplate(), version = url.replace(/[^a-z0-9]+/gi, '_').slice(-60), parts = [];
+  for (let x = range.x0; x <= range.x1; x++) for (let y = range.y0; y <= range.y1; y++) {
+    const key = `${range.zoom}/${x}/${y}`;
+    if (!coverTiles.has(key)) {
+      const bytes = await cachedFile(path.join(CACHE, 'openfreemap', version, range.zoom + '', x + '', y + '.pbf'), url.replace('{z}', range.zoom).replace('{x}', x).replace('{y}', y), true);
+      coverTiles.set(key, bytes.length ? landcover.tileCover(new Uint8Array(bytes), range.zoom, x, y) : {areas: [], places: [], routes: []});
+    }
+    parts.push(coverTiles.get(key));
+  }
+  return {areas: parts.flatMap(part => part.areas).sort((a, b) => a.rank - b.rank), places: parts.flatMap(part => part.places), routes: parts.flatMap(part => part.routes)};
+}
+
+// ---- weather: Open-Meteo historical archive (reanalysis), hourly, UTC ---------------------------
+const day = ms => new Date(ms).toISOString().slice(0, 10);
+async function loadWeather(fireCase, startMs, horizonHours) {
+  const file = path.join(INPUTS, `weather-${fireCase.id}.json`);
+  const from = day(startMs - 4 * 24 * HOUR), to = day(startMs + (horizonHours + 30) * HOUR);
+  let data = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null;
+  if (!data || data.requested.from > from || data.requested.to < to || data.requested.latitude !== fireCase.weatherAt[1] || data.requested.longitude !== fireCase.weatherAt[0]) {
+    const url = `https://archive-api.open-meteo.com/v1/archive?latitude=${fireCase.weatherAt[1]}&longitude=${fireCase.weatherAt[0]}&start_date=${from}&end_date=${to}&hourly=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m,wind_direction_10m,wind_gusts_10m&timezone=UTC&wind_speed_unit=kmh`;
+    const body = JSON.parse(await download(url));
+    data = {source: 'Open-Meteo historical weather API (reanalysis; https://open-meteo.com/en/docs/historical-weather-api), CC BY 4.0', requested: {latitude: fireCase.weatherAt[1], longitude: fireCase.weatherAt[0], from, to}, gridPoint: {latitude: body.latitude, longitude: body.longitude, elevation: body.elevation}, hourly: body.hourly};
+    fs.mkdirSync(INPUTS, {recursive: true});
+    fs.writeFileSync(file, JSON.stringify(data));
+  }
+  const hourly = data.hourly;
+  return hourly.time.map((time, k) => ({time: Date.parse(time + ':00Z'), temp: hourly.temperature_2m[k], humidity: hourly.relative_humidity_2m[k], rain: hourly.precipitation[k], wind: hourly.wind_speed_10m[k], windFrom: hourly.wind_direction_10m[k], gust: hourly.wind_gusts_10m?.[k]}));
+}
+
+// ---- burn scar: EFFIS burnt-area perimeters ----------------------------------------------------
+async function loadPerimeter(fireCase) {
+  const file = path.join(INPUTS, `perimeter-${fireCase.id}.geojson`);
+  if (fs.existsSync(file)) return JSON.parse(fs.readFileSync(file, 'utf8'));
+  const [lon, lat] = fireCase.effis.near, box = [lon - .35, lat - .25, lon + .35, lat + .25].map(v => v.toFixed(4)).join(',');
+  const url = `https://maps.effis.emergency.copernicus.eu/effis?service=WFS&version=1.1.0&request=GetFeature&typename=ms:modis.ba.poly.${fireCase.effis.year}&bbox=${box}&outputFormat=geojson`;
+  const body = JSON.parse(await cachedFile(path.join(CACHE, 'effis', `${fireCase.effis.year}_${box.replace(/[^0-9]+/g, '_')}.json`), url));
+  const features = body.features.filter(feature => fireCase.effis.ids.includes(String(feature.properties.id)));
+  if (features.length !== fireCase.effis.ids.length) throw new Error(`EFFIS perimeter not found for ${fireCase.id}`);
+  const keep = ['id', 'FIREDATE', 'FINALDATE', 'LASTUPDATE', 'COUNTRY', 'PROVINCE', 'COMMUNE', 'AREA_HA', 'BROADLEA', 'CONIFER', 'MIXED', 'TRANSIT', 'OTHERNATLC', 'AGRIAREAS'];
+  const collection = {type: 'FeatureCollection', source: `EFFIS burnt areas, layer modis.ba.poly.${fireCase.effis.year} (© European Union, European Forest Fire Information System; https://forest-fire.emergency.copernicus.eu/)`,
+    features: features.map(feature => ({type: 'Feature', properties: Object.fromEntries(keep.filter(key => key in feature.properties).map(key => [key, feature.properties[key]])), geometry: feature.geometry}))};
+  fs.mkdirSync(INPUTS, {recursive: true});
+  fs.writeFileSync(file, JSON.stringify(collection));
+  return collection;
+}
+// All rings of a FeatureCollection of polygons (outer rings and holes; even-odd fill handles both).
+function ringsOf(collection) {
+  return collection.features.flatMap(feature => feature.geometry.type === 'Polygon' ? feature.geometry.coordinates : feature.geometry.coordinates.flat());
+}
+
+// ---- comparison --------------------------------------------------------------------------------
+const bearingOf = (dx, dy) => (Math.atan2(dx, dy) / RAD + 360) % 360;
+const turn = (a, b) => Math.abs((a - b + 540) % 360 - 180);
+// Speed-weighted mean wind over the first hours: the direction the air moved towards, degrees.
+function meanWindTo(series, startMs, hours) {
+  let x = 0, y = 0;
+  for (const sample of series) if (sample.time >= startMs - HOUR / 2 && sample.time < startMs + (hours - .5) * HOUR) { x += sample.wind * Math.sin((sample.windFrom + 180) * RAD); y += sample.wind * Math.cos((sample.windFrom + 180) * RAD); }
+  return bearingOf(x, y);
+}
+// Where no start location is documented: the upwind end of the scar, i.e. the centre of the 3 % of
+// scar cells lying farthest against the mean wind of the first six hours. This is an inference
+// from the scar and the weather, it favours agreement in direction, and it is reported as such.
+function upwindEnd(rings, series, startMs) {
+  const lons = rings.flat().map(point => point[0]), lats = rings.flat().map(point => point[1]);
+  const lon = (Math.min(...lons) + Math.max(...lons)) / 2, lat = (Math.min(...lats) + Math.max(...lats)) / 2;
+  const half = Math.max((Math.max(...lons) - Math.min(...lons)) * 111195 * Math.cos(lat * RAD), (Math.max(...lats) - Math.min(...lats)) * 111195) / 2 + 100;
+  const grid = spread.createGrid(lat, lon, half, 20), mask = new Uint8Array(grid.size);
+  spread.rasterize(grid, mask, rings, 1);
+  const to = meanWindTo(series, startMs, 6) * RAD, cells = [];
+  for (let k = 0; k < mask.length; k++) if (mask[k]) { const i = k % grid.nx, j = (k - i) / grid.nx; cells.push([i * Math.sin(to) + j * Math.cos(to), i, j]); }
+  cells.sort((a, b) => a[0] - b[0]);
+  const part = cells.slice(0, Math.max(1, Math.round(cells.length * .03)));
+  const [originLon, originLat] = grid.lonLat(part.reduce((sum, cell) => sum + cell[1], 0) / part.length, part.reduce((sum, cell) => sum + cell[2], 0) / part.length);
+  return {lon: Math.round(originLon * 1e5) / 1e5, lat: Math.round(originLat * 1e5) / 1e5, windToDeg: Math.round(to / RAD)};
+}
+// Reference grid (25 m) around the start that holds the scar and every model grid of the case.
+function referenceGrid(origin, rings, halves) {
+  let far = 0;
+  for (const [lon, lat] of rings.flat()) far = Math.max(far, Math.abs(lon - origin.lon) * 111195 * Math.cos(origin.lat * RAD), Math.abs(lat - origin.lat) * 111195);
+  const grid = spread.createGrid(origin.lat, origin.lon, Math.max(far + 300, ...halves), 25), scar = new Uint8Array(grid.size);
+  spread.rasterize(grid, scar, rings, 1);
+  return {grid, scar};
+}
+// Modelled burned cells at `minutes`, resampled to the reference grid, against the scar.
+function compare(reference, run, minutes, origin) {
+  const {grid, scar} = reference, model = run.grid, oi = grid.col(origin.lon), oj = grid.row(origin.lat);
+  let modelCells = 0, scarCells = 0, both = 0, mx = 0, my = 0, sx = 0, sy = 0, modelFar = 0, scarFar = 0;
+  for (let j = 0; j < grid.ny; j++) for (let i = 0; i < grid.nx; i++) {
+    const index = j * grid.nx + i, [lon, lat] = grid.lonLat(i, j), ci = Math.round(model.col(lon)), cj = Math.round(model.row(lat));
+    const burned = ci >= 0 && cj >= 0 && ci < model.nx && cj < model.ny && run.arrival[cj * model.nx + ci] <= minutes, mapped = scar[index] === 1;
+    if (!burned && !mapped) continue;
+    const distance = Math.hypot(i - oi, j - oj);
+    if (burned) { modelCells++; mx += i - oi; my += j - oj; if (distance > modelFar) modelFar = distance; }
+    if (mapped) { scarCells++; sx += i - oi; sy += j - oj; if (distance > scarFar) scarFar = distance; }
+    if (burned && mapped) both++;
+  }
+  const ha = cells => cells * grid.cell * grid.cell / 10000, round = (value, digits = 2) => Number.isFinite(value) ? Math.round(value * 10 ** digits) / 10 ** digits : null;
+  const modelBearing = modelCells ? bearingOf(mx, my) : null, scarBearing = scarCells ? bearingOf(sx, sy) : null;
+  return {minutes, modelHa: round(ha(modelCells), 1), scarHa: round(ha(scarCells), 1), overlapHa: round(ha(both), 1),
+    areaRatio: round(modelCells / scarCells), scarCovered: round(both / scarCells), modelInsideScar: modelCells ? round(both / modelCells) : null, iou: round(both / (modelCells + scarCells - both)),
+    modelReachM: Math.round(modelFar * grid.cell), scarReachM: Math.round(scarFar * grid.cell),
+    modelCentreBearing: modelBearing === null ? null : Math.round(modelBearing), scarCentreBearing: scarBearing === null ? null : Math.round(scarBearing),
+    directionErrorDeg: modelBearing === null || scarBearing === null || Math.hypot(mx, my) / Math.max(1, modelCells) < 2 ? null : Math.round(turn(modelBearing, scarBearing))};
+}
+function areaAt(run, minutes) { let cells = 0; for (let k = 0; k < run.arrival.length; k++) if (run.arrival[k] <= minutes) cells++; return cells * run.grid.cell * run.grid.cell / 10000; }
+// First model time (10-minute steps) at which the modelled area reaches `targetHa`; null if never within the horizon.
+function timeToArea(run, targetHa, horizonMin) {
+  for (let minutes = 10; minutes <= horizonMin; minutes += 10) if (areaAt(run, minutes) >= targetHa) return minutes;
+  return null;
+}
+
+// ---- one fire ----------------------------------------------------------------------------------
+/* fireCase: see fires.json. scenarioList: scenario definitions (static/scenarios.js format).
+   Returns the inputs used and, per scenario, the comparison at each evaluation time. */
+async function hindcast(fireCase, scenarioList, options = {}) {
+  const horizon = options.horizonHours || fireCase.horizonHours || 12, horizonMin = horizon * 60, startMs = Date.parse(fireCase.startUtc);
+  const perimeter = await loadPerimeter(fireCase), rings = ringsOf(perimeter), series = await loadWeather(fireCase, startMs, Math.max(horizon, 48));
+  const origin = fireCase.ignition.lon !== undefined ? {lon: fireCase.ignition.lon, lat: fireCase.ignition.lat} : upwindEnd(rings, series, startMs);
+  origin.radiusM = fireCase.ignition.radiusM ?? 30;
+  const attribute = key => perimeter.features.reduce((sum, feature) => sum + Number(feature.properties[key] || 0) * Number(feature.properties.AREA_HA || 0), 0) / perimeter.features.reduce((sum, feature) => sum + Number(feature.properties.AREA_HA || 0), 0);
+  const forest = fireCase.forest || (attribute('BROADLEA') > attribute('CONIFER') + attribute('MIXED') ? 4 : 5);
+  const hours = Object.fromEntries(scenarioList.map(scenario => [scenario.key, scenarios.scenarioHours(series, startMs, horizon, scenario)]));
+  const fallbacks = [];
+  const context = {origin, hours, horizonMin, forest, crops: scenarios.cropsBurn(fireCase.crops || 'auto', startMs), fuel: 'auto', loadCover, loadElevation, maxHalfM: options.maxHalfM,
+    onFallback: (kind, error) => { if (options.strict !== false) throw error; fallbacks.push(kind); }};
+  const runs = {};
+  for (const scenario of scenarioList) runs[scenario.key] = await scenarios.scenarioRun(context, scenario);
+  const reference = referenceGrid(origin, rings, Object.values(runs).map(run => run.half));
+  const times = (options.evaluateHours || [1, 3, 6, 12]).filter(value => value <= horizon), scarHa = perimeter.features.reduce((sum, feature) => sum + Number(feature.properties.AREA_HA || 0), 0);
+  const first = hours[scenarioList[0].key], weather = first.slice(0, -1).map(hour => hour.sample);
+  const mean = key => Math.round(weather.reduce((sum, sample) => sum + sample[key], 0) / weather.length * 10) / 10;
+  const result = {id: fireCase.id, name: fireCase.name, role: fireCase.role, startUtc: fireCase.startUtc, horizonHours: horizon,
+    ignition: {lon: origin.lon, lat: origin.lat, radiusM: origin.radiusM, basis: fireCase.ignition.lon !== undefined ? 'documented or chosen: ' + fireCase.ignition.basis : `inferred: upwind end of the scar for the mean wind of the first six hours (towards ${origin.windToDeg}°)`},
+    scar: {effisHa: scarHa, officialHa: fireCase.officialHa ?? null, forestCountedAs: forest === 5 ? 'conifer / mixed' : 'broadleaf'},
+    weather: {windKmh: mean('wind'), gustKmh: mean('gust'), tempC: mean('temp'), humidity: mean('humidity'), rainMm: Math.round(weather.reduce((sum, sample) => sum + (sample.rain || 0), 0) * 10) / 10, windToDeg: Math.round(meanWindTo(series, startMs, Math.min(horizon, 12))), fineFuelMoistureStart: Math.round(first[0].moisture.d1 * 10) / 10},
+    fallbacks, scenarios: {}};
+  for (const scenario of scenarioList) {
+    const run = runs[scenario.key], reach = timeToArea(run, scarHa, horizonMin);
+    result.scenarios[scenario.key] = {gridCellM: run.grid.cell, gridKm: Math.round(run.grid.nx * run.grid.cell / 100) / 10, crownFire: run.crownFire, reachedEdge: run.reachedEdge, burnableIgnition: run.burnableIgnition > 0,
+      headRateStartMPerMin: run.start ? Math.round(run.start.rosMPerMin * 100) / 100 : 0,
+      minutesToScarArea: reach, atScarArea: reach ? compare(reference, run, reach, origin) : null,
+      at: times.map(value => compare(reference, run, value * 60, origin)),
+      checkpoints: (fireCase.checkpoints || []).map(point => { const minutes = spread.earliestNear(run.grid, run.arrival, point.lon, point.lat, point.radiusM || 200); return {name: point.name, observedMin: point.minutesAfterStart, modelMin: Number.isFinite(minutes) ? Math.round(minutes) : null}; })};
+  }
+  return {result, runs, reference, origin};
+}
+
+module.exports = {ROOT, CACHE, INPUTS, decodePng, loadElevation, loadCover, loadWeather, loadPerimeter, ringsOf, meanWindTo, upwindEnd, referenceGrid, compare, areaAt, timeToArea, hindcast, fire, spread, scenarios};

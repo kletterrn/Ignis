@@ -4,10 +4,8 @@
   'use strict';
   const fire = window.IgnisFireModel, spread = window.IgnisSpread, landcover = window.IgnisLandCover, RAD = Math.PI / 180;
   const COVER = {1: 'Grünland', 2: 'Acker', 3: 'Heide / Gebüsch / Moor', 4: 'Wald (als Laubwald gerechnet)', 5: 'Wald (als Nadel-/Mischwald gerechnet)'};
-  // Land-cover class → standard fuel model. Base: surface fire at forecast wind. Unfavourable:
-  // gustier, drier, wind direction ±20°, forest with understory and possible crown fire.
-  const BASE = {key: 'base', fuels: {1: 1, 2: 1, 3: 5, 4: 8, 5: 9}, shelteredFactor: .2, live: {herb: 90, woody: 100}, drier: 0, gustShare: 0, offsets: [0], crown: null};
-  const WORST = {key: 'worst', fuels: {1: 1, 2: 1, 3: 5, 4: 9, 5: 10}, shelteredFactor: .3, live: {herb: 60, woody: 80}, drier: 2, gustShare: .5, offsets: [-20, 0, 20], crown: {models: [10], canopyBaseM: 2, foliarMoisture: 100}};
+  // Scenario definitions and the run procedure live in static/scenarios.js, shared with the hindcast harness.
+  const scenarios = window.IgnisScenarios, {BASE, WORST} = scenarios;
   const COMPASS = ['N', 'NNO', 'NO', 'ONO', 'O', 'OSO', 'SO', 'SSO', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
   const PLACE_RADIUS = {city: 1500, town: 800, suburb: 500, village: 400, hamlet: 200};
   const SUPPRESSION = {1: 'unter 1,2 m · direkter Angriff an Front und Flanken in der Regel möglich', 2: '1,2–2,4 m · für Handwerkzeug an der Front zu intensiv, Löschfahrzeuge und Wasser nötig', 3: '2,4–3,4 m · Front schwer zu halten, Kronen- und Flugfeuer möglich', 4: 'über 3,4 m · Bekämpfung an der Front kaum wirksam'};
@@ -180,33 +178,9 @@ void main() {
     const first = Math.floor(startMs / 3600000) * 3600000 - 48 * 3600000;
     return Array.from({length: 64}, (_, k) => ({...entry, time: first + k * 3600000}));
   }
-  // One entry per simulated hour (plus one beyond the horizon) for a scenario definition.
   function scenarioHours(series, startMs, horizon, scenario) {
-    const moisture = fire.deadMoistureSeries(series), hours = [];
-    for (let k = 0; k <= horizon; k++) {
-      const index = Math.round((startMs + k * 3600000 + 1800000 - series[0].time) / 3600000), sample = series[index];
-      if (!sample || ![sample.wind, sample.windFrom, sample.temp, sample.humidity].every(Number.isFinite)) throw problem('Die Wetterprognose deckt den gewählten Zeitraum nicht ab');
-      const gust = Number.isFinite(sample.gust) ? Math.max(sample.gust, sample.wind) : sample.wind, dead = moisture[index];
-      hours.push({wind: sample.wind + scenario.gustShare * (gust - sample.wind), windFrom: sample.windFrom, blocked: sample.snow > .01, sample, moisture: {d1: Math.max(3, dead.d1 - scenario.drier), d10: Math.max(4, dead.d10 - scenario.drier), d100: Math.max(5, dead.d100 - scenario.drier), ...scenario.live}});
-    }
-    return hours;
-  }
-  // Farthest an unsuppressed head fire could travel in open fuel: sizes the model area.
-  function potentialReach(hours, scenario) {
-    let total = 0;
-    for (const hour of hours.slice(0, -1)) {
-      if (hour.blocked) continue;
-      let best = 0;
-      for (const model of new Set(Object.values(scenario.fuels))) {
-        const bed = fire.fuelBed(model, hour.moisture);
-        if (!(bed.r0 > 0)) continue;
-        let rate = fire.spreadVector(bed, fire.wind20ft(hour.wind) * fire.windAdjustment(bed, scenario.shelteredFactor), 0, 0, 0).ros;
-        if (scenario.crown?.models.includes(model) && fire.intensity(bed, rate).kwPerM >= fire.crownThreshold(scenario.crown.canopyBaseM, scenario.crown.foliarMoisture)) rate = Math.max(rate, fire.crownRate(hour.moisture, fire.wind20ft(hour.wind)));
-        best = Math.max(best, rate);
-      }
-      total += best / fire.FT_PER_M * 60;
-    }
-    return total;
+    try { return scenarios.scenarioHours(series, startMs, horizon, scenario); }
+    catch (error) { throw error.code === 'weather_coverage' ? problem('Die Wetterprognose deckt den gewählten Zeitraum nicht ab') : error; }
   }
   const tileXY = (lon, lat, zoom) => { const k = 2 ** zoom, r = lat * RAD; return [(lon + 180) / 360 * k, (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * k]; };
   async function loadTile(zoom, x, y) {
@@ -269,53 +243,8 @@ void main() {
   }
 
   // ---- model run ----------------------------------------------------------------------------
-  function ignitionCells(grid, origin) {
-    if (origin.geometry) {
-      const mask = new Uint8Array(grid.size), polygons = origin.geometry.type === 'Polygon' ? [origin.geometry.coordinates] : origin.geometry.coordinates;
-      for (const rings of polygons) spread.rasterize(grid, mask, rings, 1);
-      const cells = []; for (let k = 0; k < mask.length; k++) if (mask[k]) cells.push(k);
-      if (cells.length) return cells;
-    }
-    return spread.cellsInCircle(grid, origin.lon, origin.lat, origin.radiusM || 0);
-  }
-  // Arable land carries fuel only while crops are ripe or stubble remains (June to September).
-  function cropsBurn(settings, startMs) {
-    if (settings.crops !== 'auto') return settings.crops === 'yes';
-    const month = Number(new Date(startMs).toLocaleString('en-US', {timeZone: 'Europe/Berlin', month: 'numeric'}));
-    return month >= 6 && month <= 9;
-  }
-  async function scenarioPass(context, scenario, half) {
-    const {origin, settings, notes} = context, grid = spread.createGrid(origin.lat, origin.lon, half, clamp(2 * half / 200, 15, 100));
-    const classes = new Uint8Array(grid.size).fill(settings.fuel === 'auto' ? 1 : Number(settings.fuel));
-    let places = [], routes = [], land = {};
-    if (settings.fuel === 'auto') {
-      // The tiles carry no leaf type, so mapped forest takes the forest type chosen in the panel.
-      try { const cover = await loadCover(grid); for (const area of cover.areas) spread.rasterize(grid, classes, area.lines, area.cover === 5 ? context.forest : area.cover); places = cover.places; routes = cover.routes; }
-      catch { classes.fill(context.forest); notes.cover = 'Landbedeckung nicht verfügbar · durchgehend Wald angenommen, Gewässer und Ortslagen fehlen'; }
-    }
-    try { land = spread.terrain(grid, await loadElevation(grid)); }
-    catch { notes.terrain = 'Höhendaten nicht verfügbar · ebenes Gelände angenommen'; }
-    const fuels = {...scenario.fuels, 2: context.crops ? scenario.fuels[2] : 0}, fuel = Uint8Array.from(classes, value => fuels[value] || 0), parts = [];
-    for (const offset of scenario.offsets) {
-      parts.push(spread.simulate({grid, fuel, ...land, ignition: ignitionCells(grid, origin), hours: context.hours[scenario.key], horizonMin: context.horizonMin, shelteredFactor: scenario.shelteredFactor, windOffsetDeg: offset, crown: scenario.crown}));
-      await new Promise(resolve => setTimeout(resolve)); // keep the page responsive between runs
-    }
-    const centre = parts[Math.floor(parts.length / 2)], arrival = spread.envelope(parts.map(part => part.arrival));
-    // Behaviour at the front as it passes each cell: local speed, flame length and attack class.
-    const front = spread.behaviour({grid, fuel, ...land, hours: context.hours[scenario.key], shelteredFactor: scenario.shelteredFactor, crown: scenario.crown}, arrival);
-    return {grid, classes, half, places, routes, arrival, front, start: centre.start, burnableIgnition: centre.burnableIgnition, maxFlameM: Math.max(...parts.map(part => part.maxFlameM)), crownFire: parts.some(part => part.crownFire), reachedEdge: parts.some(part => part.reachedEdge)};
-  }
-  // Each scenario gets its own grid: a slow surface fire is resolved finely, a fast run widely.
-  async function scenarioRun(context, scenario) {
-    const radius = context.origin.radiusM || context.origin.extentM || 0;
-    let pass = await scenarioPass(context, scenario, clamp(1.25 * potentialReach(context.hours[scenario.key], scenario) + radius + 300, 1500, 10000));
-    const reach = spread.summary(pass.grid, pass.arrival, context.horizonMin, context.origin.lon, context.origin.lat).reachM;
-    if (reach + radius < .35 * pass.half && pass.half > 1000) {
-      const finer = await scenarioPass(context, scenario, clamp(2 * reach + radius + 400, 1000, pass.half));
-      if (!finer.reachedEdge) pass = finer;
-    }
-    return pass;
-  }
+  const NOTES = {cover: 'Landbedeckung nicht verfügbar · durchgehend Wald angenommen, Gewässer und Ortslagen fehlen', terrain: 'Höhendaten nicht verfügbar · ebenes Gelände angenommen'};
+  const scenarioRun = (context, scenario) => scenarios.scenarioRun(context, scenario);
   // Main roads and railways the modelled fire reaches: earliest time per scenario and where it first
   // touches them in the unfavourable scenario. Roads do not stop the model fire.
   function routeHits(runs, horizonMin) {
@@ -363,7 +292,8 @@ void main() {
     const hours = {base: scenarioHours(series, startMs, settings.horizon, BASE), worst: scenarioHours(series, startMs, settings.horizon, WORST)};
     if (id !== runId) return null;
     status('Landbedeckung und Gelände werden geladen, Ausbreitung wird berechnet …');
-    const context = {origin, settings, notes, hours, horizonMin, crops: cropsBurn(settings, startMs), forest: Number(settings.forest)};
+    const context = {origin, notes, hours, horizonMin, crops: scenarios.cropsBurn(settings.crops, startMs), forest: Number(settings.forest), fuel: settings.fuel, loadCover, loadElevation,
+      onFallback: kind => { notes[kind] = NOTES[kind]; }, pause: () => new Promise(resolve => setTimeout(resolve))}; // the pause keeps the page responsive between runs
     if (settings.fuel !== 'auto') notes.cover = `Einheitlicher Brennstoff: ${COVER[settings.fuel]} · Gewässer und Ortslagen nicht berücksichtigt`;
     const runs = {base: await scenarioRun(context, BASE), worst: await scenarioRun(context, WORST)};
     if (id !== runId) return null;
@@ -507,7 +437,8 @@ void main() {
   function legend() {
     const box = $('spread-legend'); box.replaceChildren();
     for (const key of ['clock', 'arrow', 'wind', 'front', 'next']) delete live[key];
-    box.hidden = !result || !$('show-spread').checked;
+    // Nothing is drawn for a start on ground that cannot burn, so the map needs no model legend then.
+    box.hidden = !result || !$('show-spread').checked || !result.runs.worst.burnableIgnition;
     if (box.hidden) return;
     const keys = element('div', 'spread-keys'), key = (style, text, colour) => { const item = element('span', 'spread-key'), swatch = element('i', style); if (colour) swatch.style.background = colour; item.append(swatch, text); keys.append(item); };
     if (view() === 'ops') {
@@ -557,6 +488,7 @@ void main() {
     head.append(row(['Zeit nach Start', 'Basis · Bodenfeuer', 'Ungünstig'], 'th'));
     if (wide) body.append(row([`Start · ${clock(result.startMs)}`, `${number.format(result.startAreaHa)} ha · ${result.origin.geometry ? 'geprüfte Fläche' : 'Sensorumfeld als Startannahme, kein gemessener Brand'}`, 'wie Basis']));
     for (const threshold of thresholds) body.append(row([`+${threshold.hours} Std. · ${clock(result.startMs + threshold.hours * 3600000)}`, reachText(threshold.base), reachText(threshold.worst)]));
+    table.hidden = !runs.worst.burnableIgnition; // no areas to list when the start cannot burn
     table.append(head, body); panel.append(table);
     if (runs.worst.crownFire) panel.append(element('p', 'spread-warning', 'Im ungünstigen Szenario entsteht Kronenfeuer. Das Basisszenario rechnet nur Bodenfeuer und unterschätzt die Ausbreitung im Nadelwald, sobald Kronen brennen.'));
     if (result.now) panel.append(element('p', 'spread-note', `Seit dem Start sind ${number.format(result.now.minutes / 60)} Std. vergangen. Die blaue Linie zeigt den Modellstand des Basisszenarios für jetzt – keine Beobachtung.`));
@@ -574,7 +506,7 @@ void main() {
     fact('Rechengitter', `Basis ${runs.base.grid.cell.toFixed(0)} m Zellen auf ${number.format(runs.base.grid.nx * runs.base.grid.cell / 1000)} km · ungünstig ${runs.worst.grid.cell.toFixed(0)} m auf ${number.format(runs.worst.grid.nx * runs.worst.grid.cell / 1000)} km${notes.terrain ? ' · ' + notes.terrain : ''}`);
     panel.append(facts);
     for (const text of [notes.cover, notes.crops, runs.worst.reachedEdge ? 'Das Feuer erreicht im ungünstigen Szenario den Rand des Rechengebiets (höchstens 20 km Kantenlänge). Die äußeren Linien sind dort abgeschnitten.' : null].filter(Boolean)) panel.append(element('p', 'spread-warning', text));
-    if (!result.targets.length && settings.fuel === 'auto' && !notes.cover) panel.append(element('p', 'spread-note', 'Kein kartierter Ort und keine Hauptverkehrslinie im modellierten Ausbreitungsgebiet.'));
+    if (!result.targets.length && settings.fuel === 'auto' && !notes.cover && grew) panel.append(element('p', 'spread-note', 'Kein kartierter Ort und keine Hauptverkehrslinie im modellierten Ausbreitungsgebiet.'));
   }
   // ---- operations readout: the situation at the chosen moment ---------------------------------
   // Builds the key moments and the situation table once per run; renderLive fills in the numbers.

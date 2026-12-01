@@ -20,6 +20,7 @@
   <script src="{{ asset_url('firemodel.js') }}" defer></script>
   <script src="{{ asset_url('spread.js') }}" defer></script>
   <script src="{{ asset_url('landcover.js') }}" defer></script>
+  <script src="{{ asset_url('scenarios.js') }}" defer></script>
   <script src="{{ asset_url('forecast.js') }}" defer></script>
   {% if config_data.operator %}<script src="{{ asset_url('operator.js') }}" defer></script>{% endif %}
 </head>
@@ -36,6 +37,8 @@
       <h1 id="page-title">Übersicht</h1>
       <button id="refresh" class="button button-primary" type="button">Aktualisieren</button>
     </section>
+
+    <p class="visitor-note">Ignis zeigt Wärmehinweise von NASA-Satelliten für Deutschland und Umgebung, modelliertes Wetter und auf Wunsch eine Modellrechnung zur Brandausbreitung. Ein Wärmehinweis ist <strong>kein bestätigter Brand</strong>: Er kann von Industrieanlagen stammen, und ohne Hinweis kann es trotzdem brennen (Wolken, Überflugzeiten, kleine Feuer). Die Seite braucht weder Anmeldung noch eigenen Schlüssel. <strong>Bei Feuer oder Rauch: Notruf 112.</strong></p>
 
     <div class="connection-strip" role="status" aria-live="polite">
       <div class="connection-main"><i id="connection-dot" aria-hidden="true"></i><strong id="connection-label">Satellitendaten werden geladen …</strong></div>
