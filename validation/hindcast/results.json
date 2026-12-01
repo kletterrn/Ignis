@@ -1,0 +1,2591 @@
+{
+ "generatedAt": "2026-12-01T16:43:10.656Z",
+ "landCoverTiles": "planet/20261122_124456_pt",
+ "scenarios": {
+  "before": [
+   {
+    "key": "base",
+    "fuels": {
+     "1": 1,
+     "2": 1,
+     "3": 5,
+     "4": 8,
+     "5": 9
+    },
+    "shelteredFactor": 0.2,
+    "live": {
+     "herb": 90,
+     "woody": 100
+    },
+    "drier": 0,
+    "gustShare": 0,
+    "offsets": [
+     0
+    ],
+    "crown": null
+   },
+   {
+    "key": "worst",
+    "fuels": {
+     "1": 1,
+     "2": 1,
+     "3": 5,
+     "4": 9,
+     "5": 10
+    },
+    "shelteredFactor": 0.3,
+    "live": {
+     "herb": 60,
+     "woody": 80
+    },
+    "drier": 2,
+    "gustShare": 0.5,
+    "offsets": [
+     -20,
+     0,
+     20
+    ],
+    "crown": {
+     "models": [
+      10
+     ],
+     "canopyBaseM": 2,
+     "foliarMoisture": 100
+    }
+   }
+  ],
+  "after": [
+   {
+    "key": "base",
+    "fuels": {
+     "1": 1,
+     "2": 1,
+     "3": 5,
+     "4": 8,
+     "5": 2
+    },
+    "shelteredFactor": 0.2,
+    "live": {
+     "herb": 90,
+     "woody": 100
+    },
+    "drier": 0,
+    "gustShare": 0,
+    "offsets": [
+     0
+    ],
+    "crown": null
+   },
+   {
+    "key": "worst",
+    "fuels": {
+     "1": 1,
+     "2": 1,
+     "3": 5,
+     "4": 9,
+     "5": 2
+    },
+    "shelteredFactor": 0.3,
+    "live": {
+     "herb": 60,
+     "woody": 80
+    },
+    "drier": 2,
+    "gustShare": 0.25,
+    "offsets": [
+     -20,
+     0,
+     20
+    ],
+    "crown": {
+     "models": [
+      2
+     ],
+     "canopyBaseM": 2,
+     "foliarMoisture": 100
+    }
+   }
+  ]
+ },
+ "summary": {
+  "before": {
+   "base": {
+    "tuning": {
+     "fires": 3,
+     "observations": 6,
+     "meanAbsLog": 2.53,
+     "typicalFactor": 12.52,
+     "meanLog": -2.53,
+     "biasFactor": 0.08,
+     "withinFactor3": 1
+    },
+    "test": {
+     "fires": 2,
+     "observations": 2,
+     "meanAbsLog": 3.5,
+     "typicalFactor": 32.95,
+     "meanLog": -3.5,
+     "biasFactor": 0.03,
+     "withinFactor3": 0
+    }
+   },
+   "worst": {
+    "tuning": {
+     "fires": 3,
+     "observations": 6,
+     "meanAbsLog": 2.68,
+     "typicalFactor": 14.55,
+     "meanLog": 2.68,
+     "biasFactor": 14.55,
+     "withinFactor3": 0
+    },
+    "test": {
+     "fires": 2,
+     "observations": 2,
+     "meanAbsLog": 2.52,
+     "typicalFactor": 12.39,
+     "meanLog": 2.52,
+     "biasFactor": 12.39,
+     "withinFactor3": 1
+    }
+   }
+  },
+  "after": {
+   "base": {
+    "tuning": {
+     "fires": 3,
+     "observations": 6,
+     "meanAbsLog": 0.73,
+     "typicalFactor": 2.08,
+     "meanLog": 0.47,
+     "biasFactor": 1.59,
+     "withinFactor3": 4
+    },
+    "test": {
+     "fires": 2,
+     "observations": 2,
+     "meanAbsLog": 1.4,
+     "typicalFactor": 4.04,
+     "meanLog": 0.02,
+     "biasFactor": 1.02,
+     "withinFactor3": 0
+    }
+   },
+   "worst": {
+    "tuning": {
+     "fires": 3,
+     "observations": 6,
+     "meanAbsLog": 2.41,
+     "typicalFactor": 11.19,
+     "meanLog": 2.41,
+     "biasFactor": 11.19,
+     "withinFactor3": 0
+    },
+    "test": {
+     "fires": 2,
+     "observations": 2,
+     "meanAbsLog": 2.07,
+     "typicalFactor": 7.89,
+     "meanLog": 2.07,
+     "biasFactor": 7.89,
+     "withinFactor3": 1
+    }
+   }
+  }
+ },
+ "fires": [
+  {
+   "id": "treuenbrietzen-2018",
+   "name": "Treuenbrietzen 2018",
+   "role": "tuning",
+   "startUtc": "2018-08-23T10:30:00Z",
+   "horizonHours": 12,
+   "ignition": {
+    "lon": 12.91031,
+    "lat": 52.03511,
+    "radiusM": 30,
+    "basis": "inferred: upwind end of the burnable part of the scar for the mean wind of the first six hours (towards 34°)"
+   },
+   "scar": {
+    "effisHa": 251,
+    "officialHa": 334,
+    "forestCountedAs": "conifer / mixed"
+   },
+   "weather": {
+    "windKmh": 10.6,
+    "gustKmh": 27.2,
+    "tempC": 29.1,
+    "humidity": 36.9,
+    "rainMm": 0,
+    "windToDeg": 48,
+    "fineFuelMoistureStart": 6
+   },
+   "fallbacks": [],
+   "startBasis": "Reported 'am Mittag' (MIK Brandenburg, Waldbrandbericht 2018); police on scene from 14:00 local (Landtag Brandenburg Drs. 6/9672). No alarm time is published; 12:30 local is an assumption within that window.",
+   "suppression": "restricted: wartime ammunition, attack from a distance; stated as full fire ('Vollfeuer')",
+   "officialSource": "Landtag Brandenburg Drs. 6/9672 (preliminary); MIK Brandenburg Waldbrandbericht 2018",
+   "referenceHours": 8,
+   "spreadBasis": "Grew from about 5 ha to more than 300 ha 'within a few hours'; evacuation of Frohnsdorf and Tiefenbrunnen complete about 19:00 local. No hourly record exists (Drs. 6/9672).",
+   "observations": [
+    {
+     "hours": 8,
+     "ha": 334,
+     "basis": "official greatest extent, assumed reached by the evening; see spreadBasis",
+     "before": {
+      "base": {
+       "ha": 9.1
+      },
+      "worst": {
+       "ha": 2298.7
+      }
+     },
+     "after": {
+      "base": {
+       "ha": 223.1
+      },
+      "worst": {
+       "ha": 1415.3
+      }
+     }
+    }
+   ],
+   "before": {
+    "base": {
+     "gridCellM": 15,
+     "gridKm": 2.1,
+     "crownFire": false,
+     "reachedEdge": false,
+     "burnableIgnition": true,
+     "headRateStartMPerMin": 0.64,
+     "minutesToScarArea": null,
+     "atScarArea": null,
+     "at": [
+      {
+       "minutes": 60,
+       "modelHa": 0.6,
+       "scarHa": 250.3,
+       "overlapHa": 0.6,
+       "areaRatio": 0,
+       "scarCovered": 0,
+       "modelInsideScar": 1,
+       "iou": 0,
+       "modelReachM": 56,
+       "scarReachM": 4391,
+       "modelCentreBearing": 45,
+       "scarCentreBearing": 49,
+       "directionErrorDeg": null
+      },
+      {
+       "minutes": 180,
+       "modelHa": 1.9,
+       "scarHa": 250.3,
+       "overlapHa": 1.9,
+       "areaRatio": 0.01,
+       "scarCovered": 0.01,
+       "modelInsideScar": 1,
+       "iou": 0.01,
+       "modelReachM": 112,
+       "scarReachM": 4391,
+       "modelCentreBearing": 35,
+       "scarCentreBearing": 49,
+       "directionErrorDeg": null
+      },
+      {
+       "minutes": 360,
+       "modelHa": 6.5,
+       "scarHa": 250.3,
+       "overlapHa": 6.5,
+       "areaRatio": 0.03,
+       "scarCovered": 0.03,
+       "modelInsideScar": 1,
+       "iou": 0.03,
+       "modelReachM": 250,
+       "scarReachM": 4391,
+       "modelCentreBearing": 47,
+       "scarCentreBearing": 49,
+       "directionErrorDeg": 2
+      },
+      {
+       "minutes": 480,
+       "modelHa": 9.1,
+       "scarHa": 250.3,
+       "overlapHa": 8.9,
+       "areaRatio": 0.04,
+       "scarCovered": 0.04,
+       "modelInsideScar": 0.98,
+       "iou": 0.04,
+       "modelReachM": 283,
+       "scarReachM": 4391,
+       "modelCentreBearing": 55,
+       "scarCentreBearing": 49,
+       "directionErrorDeg": 6
+      },
+      {
+       "minutes": 720,
+       "modelHa": 14.8,
+       "scarHa": 250.3,
+       "overlapHa": 13.8,
+       "areaRatio": 0.06,
+       "scarCovered": 0.06,
+       "modelInsideScar": 0.94,
+       "iou": 0.05,
+       "modelReachM": 347,
+       "scarReachM": 4391,
+       "modelCentreBearing": 50,
+       "scarCentreBearing": 49,
+       "directionErrorDeg": 1
+      }
+     ],
+     "checkpoints": []
+    },
+    "worst": {
+     "gridCellM": 100,
+     "gridKm": 20.1,
+     "crownFire": true,
+     "reachedEdge": false,
+     "burnableIgnition": true,
+     "headRateStartMPerMin": 15.52,
+     "minutesToScarArea": 160,
+     "atScarArea": {
+      "minutes": 160,
+      "modelHa": 252.8,
+      "scarHa": 250.3,
+      "overlapHa": 143.2,
+      "areaRatio": 1.01,
+      "scarCovered": 0.57,
+      "modelInsideScar": 0.57,
+      "iou": 0.4,
+      "modelReachM": 2051,
+      "scarReachM": 4391,
+      "modelCentreBearing": 31,
+      "scarCentreBearing": 49,
+      "directionErrorDeg": 18
+     },
+     "at": [
+      {
+       "minutes": 60,
+       "modelHa": 37.7,
+       "scarHa": 250.3,
+       "overlapHa": 37.1,
+       "areaRatio": 0.15,
+       "scarCovered": 0.15,
+       "modelInsideScar": 0.98,
+       "iou": 0.15,
+       "modelReachM": 791,
+       "scarReachM": 4391,
+       "modelCentreBearing": 37,
+       "scarCentreBearing": 49,
+       "directionErrorDeg": 12
+      },
+      {
+       "minutes": 180,
+       "modelHa": 309.3,
+       "scarHa": 250.3,
+       "overlapHa": 166.2,
+       "areaRatio": 1.24,
+       "scarCovered": 0.66,
+       "modelInsideScar": 0.54,
+       "iou": 0.42,
+       "modelReachM": 2237,
+       "scarReachM": 4391,
+       "modelCentreBearing": 31,
+       "scarCentreBearing": 49,
+       "directionErrorDeg": 18
+      },
+      {
+       "minutes": 360,
+       "modelHa": 1618.2,
+       "scarHa": 250.3,
+       "overlapHa": 248.5,
+       "areaRatio": 6.47,
+       "scarCovered": 0.99,
+       "modelInsideScar": 0.15,
+       "iou": 0.15,
+       "modelReachM": 6049,
+       "scarReachM": 4391,
+       "modelCentreBearing": 42,
+       "scarCentreBearing": 49,
+       "directionErrorDeg": 7
+      },
+      {
+       "minutes": 480,
+       "modelHa": 2298.7,
+       "scarHa": 250.3,
+       "overlapHa": 248.5,
+       "areaRatio": 9.19,
+       "scarCovered": 0.99,
+       "modelInsideScar": 0.11,
+       "iou": 0.11,
+       "modelReachM": 6364,
+       "scarReachM": 4391,
+       "modelCentreBearing": 51,
+       "scarCentreBearing": 49,
+       "directionErrorDeg": 2
+      },
+      {
+       "minutes": 720,
+       "modelHa": 2998.4,
+       "scarHa": 250.3,
+       "overlapHa": 248.5,
+       "areaRatio": 11.98,
+       "scarCovered": 0.99,
+       "modelInsideScar": 0.08,
+       "iou": 0.08,
+       "modelReachM": 7379,
+       "scarReachM": 4391,
+       "modelCentreBearing": 49,
+       "scarCentreBearing": 49,
+       "directionErrorDeg": 1
+      }
+     ],
+     "checkpoints": []
+    }
+   },
+   "after": {
+    "base": {
+     "gridCellM": 40.905745585678545,
+     "gridKm": 8.2,
+     "crownFire": false,
+     "reachedEdge": false,
+     "burnableIgnition": true,
+     "headRateStartMPerMin": 4.8,
+     "minutesToScarArea": 560,
+     "atScarArea": {
+      "minutes": 560,
+      "modelHa": 252.5,
+      "scarHa": 250.3,
+      "overlapHa": 123.6,
+      "areaRatio": 1.01,
+      "scarCovered": 0.49,
+      "modelInsideScar": 0.49,
+      "iou": 0.33,
+      "modelReachM": 1831,
+      "scarReachM": 4391,
+      "modelCentreBearing": 54,
+      "scarCentreBearing": 49,
+      "directionErrorDeg": 5
+     },
+     "at": [
+      {
+       "minutes": 60,
+       "modelHa": 4.1,
+       "scarHa": 250.3,
+       "overlapHa": 4.1,
+       "areaRatio": 0.02,
+       "scarCovered": 0.02,
+       "modelInsideScar": 1,
+       "iou": 0.02,
+       "modelReachM": 280,
+       "scarReachM": 4391,
+       "modelCentreBearing": 38,
+       "scarCentreBearing": 49,
+       "directionErrorDeg": 11
+      },
+      {
+       "minutes": 180,
+       "modelHa": 32.7,
+       "scarHa": 250.3,
+       "overlapHa": 32.5,
+       "areaRatio": 0.13,
+       "scarCovered": 0.13,
+       "modelInsideScar": 0.99,
+       "iou": 0.13,
+       "modelReachM": 729,
+       "scarReachM": 4391,
+       "modelCentreBearing": 31,
+       "scarCentreBearing": 49,
+       "directionErrorDeg": 18
+      },
+      {
+       "minutes": 360,
+       "modelHa": 151.2,
+       "scarHa": 250.3,
+       "overlapHa": 100.1,
+       "areaRatio": 0.6,
+       "scarCovered": 0.4,
+       "modelInsideScar": 0.66,
+       "iou": 0.33,
+       "modelReachM": 1574,
+       "scarReachM": 4391,
+       "modelCentreBearing": 43,
+       "scarCentreBearing": 49,
+       "directionErrorDeg": 6
+      },
+      {
+       "minutes": 480,
+       "modelHa": 223.1,
+       "scarHa": 250.3,
+       "overlapHa": 119,
+       "areaRatio": 0.89,
+       "scarCovered": 0.48,
+       "modelInsideScar": 0.53,
+       "iou": 0.34,
+       "modelReachM": 1706,
+       "scarReachM": 4391,
+       "modelCentreBearing": 52,
+       "scarCentreBearing": 49,
+       "directionErrorDeg": 3
+      },
+      {
+       "minutes": 720,
+       "modelHa": 320,
+       "scarHa": 250.3,
+       "overlapHa": 134.9,
+       "areaRatio": 1.28,
+       "scarCovered": 0.54,
+       "modelInsideScar": 0.42,
+       "iou": 0.31,
+       "modelReachM": 2037,
+       "scarReachM": 4391,
+       "modelCentreBearing": 53,
+       "scarCentreBearing": 49,
+       "directionErrorDeg": 3
+      }
+     ],
+     "checkpoints": []
+    },
+    "worst": {
+     "gridCellM": 100,
+     "gridKm": 20.1,
+     "crownFire": true,
+     "reachedEdge": false,
+     "burnableIgnition": true,
+     "headRateStartMPerMin": 11.33,
+     "minutesToScarArea": 200,
+     "atScarArea": {
+      "minutes": 200,
+      "modelHa": 261.4,
+      "scarHa": 250.3,
+      "overlapHa": 130.9,
+      "areaRatio": 1.04,
+      "scarCovered": 0.52,
+      "modelInsideScar": 0.5,
+      "iou": 0.34,
+      "modelReachM": 1935,
+      "scarReachM": 4391,
+      "modelCentreBearing": 32,
+      "scarCentreBearing": 49,
+      "directionErrorDeg": 17
+     },
+     "at": [
+      {
+       "minutes": 60,
+       "modelHa": 31.3,
+       "scarHa": 250.3,
+       "overlapHa": 30.3,
+       "areaRatio": 0.13,
+       "scarCovered": 0.12,
+       "modelInsideScar": 0.97,
+       "iou": 0.12,
+       "modelReachM": 639,
+       "scarReachM": 4391,
+       "modelCentreBearing": 35,
+       "scarCentreBearing": 49,
+       "directionErrorDeg": 14
+      },
+      {
+       "minutes": 180,
+       "modelHa": 205.8,
+       "scarHa": 250.3,
+       "overlapHa": 111.6,
+       "areaRatio": 0.82,
+       "scarCovered": 0.45,
+       "modelInsideScar": 0.54,
+       "iou": 0.32,
+       "modelReachM": 1689,
+       "scarReachM": 4391,
+       "modelCentreBearing": 31,
+       "scarCentreBearing": 49,
+       "directionErrorDeg": 19
+      },
+      {
+       "minutes": 360,
+       "modelHa": 1014,
+       "scarHa": 250.3,
+       "overlapHa": 226,
+       "areaRatio": 4.05,
+       "scarCovered": 0.9,
+       "modelInsideScar": 0.22,
+       "iou": 0.22,
+       "modelReachM": 4084,
+       "scarReachM": 4391,
+       "modelCentreBearing": 41,
+       "scarCentreBearing": 49,
+       "directionErrorDeg": 8
+      },
+      {
+       "minutes": 480,
+       "modelHa": 1415.3,
+       "scarHa": 250.3,
+       "overlapHa": 247.8,
+       "areaRatio": 5.66,
+       "scarCovered": 0.99,
+       "modelInsideScar": 0.18,
+       "iou": 0.17,
+       "modelReachM": 4389,
+       "scarReachM": 4391,
+       "modelCentreBearing": 49,
+       "scarCentreBearing": 49,
+       "directionErrorDeg": 0
+      },
+      {
+       "minutes": 720,
+       "modelHa": 2040.6,
+       "scarHa": 250.3,
+       "overlapHa": 248.5,
+       "areaRatio": 8.15,
+       "scarCovered": 0.99,
+       "modelInsideScar": 0.12,
+       "iou": 0.12,
+       "modelReachM": 5164,
+       "scarReachM": 4391,
+       "modelCentreBearing": 49,
+       "scarCentreBearing": 49,
+       "directionErrorDeg": 1
+      }
+     ],
+     "checkpoints": []
+    }
+   }
+  },
+  {
+   "id": "luebtheen-2019",
+   "name": "Lübtheen 2019",
+   "role": "tuning",
+   "startUtc": "2019-06-30T10:44:00Z",
+   "horizonHours": 19,
+   "ignition": {
+    "lon": 11.12434,
+    "lat": 53.26924,
+    "radiusM": 30,
+    "basis": "inferred: upwind end of the burnable part of the scar for the mean wind of the first six hours (towards 86°)"
+   },
+   "scar": {
+    "effisHa": 715,
+    "officialHa": 950,
+    "forestCountedAs": "conifer / mixed"
+   },
+   "weather": {
+    "windKmh": 16.1,
+    "gustKmh": 35.7,
+    "tempC": 23.8,
+    "humidity": 57,
+    "rainMm": 0,
+    "windToDeg": 104,
+    "fineFuelMoistureStart": 4.7
+   },
+   "fallbacks": [],
+   "startBasis": "Emergency call 12:44 local, alarm 12:47 (Nordkurier chronicle of the fire, read through a page summariser and not checked against the article text).",
+   "suppression": "no direct attack at first: absolute entry ban because of ammunition; only villages defended",
+   "officialSource": "Landtag Mecklenburg-Vorpommern Drs. 7/4140 (terrestrial survey by Bundesforst); 944 ha per BImA",
+   "referenceHours": 19,
+   "spreadBasis": "Multi-day fire (30 June to 3 July). Reported about 35 ha in under three hours, about 180 ha at 17:00 local, more than 430 ha overnight (Nordkurier chronicle, via summariser).",
+   "observations": [
+    {
+     "hours": 3,
+     "ha": 35,
+     "basis": "about 35 ha less than three hours after the call",
+     "before": {
+      "base": {
+       "ha": 3.4
+      },
+      "worst": {
+       "ha": 664.6
+      }
+     },
+     "after": {
+      "base": {
+       "ha": 97.8
+      },
+      "worst": {
+       "ha": 655.9
+      }
+     }
+    },
+    {
+     "hours": 4.27,
+     "ha": 180,
+     "basis": "about 180 ha at 17:00 local",
+     "before": {
+      "base": {
+       "ha": 7
+      },
+      "worst": {
+       "ha": 1564.3
+      }
+     },
+     "after": {
+      "base": {
+       "ha": 271.1
+      },
+      "worst": {
+       "ha": 1574.6
+      }
+     }
+    },
+    {
+     "hours": 19,
+     "ha": 430,
+     "basis": "more than 430 ha overnight; clock time approximate (taken as 07:45 local on 1 July)",
+     "before": {
+      "base": {
+       "ha": 47
+      },
+      "worst": {
+       "ha": 10213.2
+      }
+     },
+     "after": {
+      "base": {
+       "ha": 1458.4
+      },
+      "worst": {
+       "ha": 9750.1
+      }
+     }
+    }
+   ],
+   "before": {
+    "base": {
+     "gridCellM": 19.531546211727818,
+     "gridKm": 3.9,
+     "crownFire": false,
+     "reachedEdge": false,
+     "burnableIgnition": true,
+     "headRateStartMPerMin": 0.95,
+     "minutesToScarArea": null,
+     "atScarArea": null,
+     "at": [
+      {
+       "minutes": 60,
+       "modelHa": 0.9,
+       "scarHa": 712.1,
+       "overlapHa": 0.9,
+       "areaRatio": 0,
+       "scarCovered": 0,
+       "modelInsideScar": 1,
+       "iou": 0,
+       "modelReachM": 71,
+       "scarReachM": 3469,
+       "modelCentreBearing": 45,
+       "scarCentreBearing": 97,
+       "directionErrorDeg": null
+      },
+      {
+       "minutes": 180,
+       "modelHa": 3.4,
+       "scarHa": 712.1,
+       "overlapHa": 3.4,
+       "areaRatio": 0,
+       "scarCovered": 0,
+       "modelInsideScar": 1,
+       "iou": 0,
+       "modelReachM": 202,
+       "scarReachM": 3469,
+       "modelCentreBearing": 53,
+       "scarCentreBearing": 97,
+       "directionErrorDeg": 44
+      },
+      {
+       "minutes": 256.2,
+       "modelHa": 7,
+       "scarHa": 712.1,
+       "overlapHa": 7,
+       "areaRatio": 0.01,
+       "scarCovered": 0.01,
+       "modelInsideScar": 1,
+       "iou": 0.01,
+       "modelReachM": 280,
+       "scarReachM": 3469,
+       "modelCentreBearing": 64,
+       "scarCentreBearing": 97,
+       "directionErrorDeg": 33
+      },
+      {
+       "minutes": 360,
+       "modelHa": 13.1,
+       "scarHa": 712.1,
+       "overlapHa": 13.1,
+       "areaRatio": 0.02,
+       "scarCovered": 0.02,
+       "modelInsideScar": 1,
+       "iou": 0.02,
+       "modelReachM": 376,
+       "scarReachM": 3469,
+       "modelCentreBearing": 82,
+       "scarCentreBearing": 97,
+       "directionErrorDeg": 15
+      },
+      {
+       "minutes": 720,
+       "modelHa": 34.3,
+       "scarHa": 712.1,
+       "overlapHa": 34.3,
+       "areaRatio": 0.05,
+       "scarCovered": 0.05,
+       "modelInsideScar": 1,
+       "iou": 0.05,
+       "modelReachM": 632,
+       "scarReachM": 3469,
+       "modelCentreBearing": 105,
+       "scarCentreBearing": 97,
+       "directionErrorDeg": 8
+      },
+      {
+       "minutes": 1140,
+       "modelHa": 47,
+       "scarHa": 712.1,
+       "overlapHa": 46.9,
+       "areaRatio": 0.07,
+       "scarCovered": 0.07,
+       "modelInsideScar": 1,
+       "iou": 0.07,
+       "modelReachM": 728,
+       "scarReachM": 3469,
+       "modelCentreBearing": 101,
+       "scarCentreBearing": 97,
+       "directionErrorDeg": 4
+      }
+     ],
+     "checkpoints": []
+    },
+    "worst": {
+     "gridCellM": 100,
+     "gridKm": 20.1,
+     "crownFire": true,
+     "reachedEdge": true,
+     "burnableIgnition": true,
+     "headRateStartMPerMin": 18.42,
+     "minutesToScarArea": 190,
+     "atScarArea": {
+      "minutes": 190,
+      "modelHa": 749,
+      "scarHa": 712.1,
+      "overlapHa": 340.9,
+      "areaRatio": 1.05,
+      "scarCovered": 0.48,
+      "modelInsideScar": 0.46,
+      "iou": 0.3,
+      "modelReachM": 3732,
+      "scarReachM": 3469,
+      "modelCentreBearing": 50,
+      "scarCentreBearing": 97,
+      "directionErrorDeg": 47
+     },
+     "at": [
+      {
+       "minutes": 60,
+       "modelHa": 50.4,
+       "scarHa": 712.1,
+       "overlapHa": 50.4,
+       "areaRatio": 0.07,
+       "scarCovered": 0.07,
+       "modelInsideScar": 1,
+       "iou": 0.07,
+       "modelReachM": 1061,
+       "scarReachM": 3469,
+       "modelCentreBearing": 46,
+       "scarCentreBearing": 97,
+       "directionErrorDeg": 51
+      },
+      {
+       "minutes": 180,
+       "modelHa": 664.6,
+       "scarHa": 712.1,
+       "overlapHa": 321.4,
+       "areaRatio": 0.93,
+       "scarCovered": 0.45,
+       "modelInsideScar": 0.48,
+       "iou": 0.3,
+       "modelReachM": 3523,
+       "scarReachM": 3469,
+       "modelCentreBearing": 49,
+       "scarCentreBearing": 97,
+       "directionErrorDeg": 48
+      },
+      {
+       "minutes": 256.2,
+       "modelHa": 1564.3,
+       "scarHa": 712.1,
+       "overlapHa": 513.5,
+       "areaRatio": 2.2,
+       "scarCovered": 0.72,
+       "modelInsideScar": 0.33,
+       "iou": 0.29,
+       "modelReachM": 5687,
+       "scarReachM": 3469,
+       "modelCentreBearing": 61,
+       "scarCentreBearing": 97,
+       "directionErrorDeg": 36
+      },
+      {
+       "minutes": 360,
+       "modelHa": 3386.3,
+       "scarHa": 712.1,
+       "overlapHa": 706,
+       "areaRatio": 4.76,
+       "scarCovered": 0.99,
+       "modelInsideScar": 0.21,
+       "iou": 0.21,
+       "modelReachM": 7316,
+       "scarReachM": 3469,
+       "modelCentreBearing": 82,
+       "scarCentreBearing": 97,
+       "directionErrorDeg": 15
+      },
+      {
+       "minutes": 720,
+       "modelHa": 9580.2,
+       "scarHa": 712.1,
+       "overlapHa": 706,
+       "areaRatio": 13.45,
+       "scarCovered": 0.99,
+       "modelInsideScar": 0.07,
+       "iou": 0.07,
+       "modelReachM": 11774,
+       "scarReachM": 3469,
+       "modelCentreBearing": 109,
+       "scarCentreBearing": 97,
+       "directionErrorDeg": 12
+      },
+      {
+       "minutes": 1140,
+       "modelHa": 10213.2,
+       "scarHa": 712.1,
+       "overlapHa": 706,
+       "areaRatio": 14.34,
+       "scarCovered": 0.99,
+       "modelInsideScar": 0.07,
+       "iou": 0.07,
+       "modelReachM": 11774,
+       "scarReachM": 3469,
+       "modelCentreBearing": 108,
+       "scarCentreBearing": 97,
+       "directionErrorDeg": 11
+      }
+     ],
+     "checkpoints": []
+    }
+   },
+   "after": {
+    "base": {
+     "gridCellM": 100,
+     "gridKm": 20.1,
+     "crownFire": false,
+     "reachedEdge": false,
+     "burnableIgnition": true,
+     "headRateStartMPerMin": 7.68,
+     "minutesToScarArea": 390,
+     "atScarArea": {
+      "minutes": 390,
+      "modelHa": 724.8,
+      "scarHa": 712.1,
+      "overlapHa": 627.7,
+      "areaRatio": 1.02,
+      "scarCovered": 0.88,
+      "modelInsideScar": 0.87,
+      "iou": 0.78,
+      "modelReachM": 3459,
+      "scarReachM": 3469,
+      "modelCentreBearing": 90,
+      "scarCentreBearing": 97,
+      "directionErrorDeg": 7
+     },
+     "at": [
+      {
+       "minutes": 60,
+       "modelHa": 9.9,
+       "scarHa": 712.1,
+       "overlapHa": 9.9,
+       "areaRatio": 0.01,
+       "scarCovered": 0.01,
+       "modelInsideScar": 1,
+       "iou": 0.01,
+       "modelReachM": 478,
+       "scarReachM": 3469,
+       "modelCentreBearing": 45,
+       "scarCentreBearing": 97,
+       "directionErrorDeg": 52
+      },
+      {
+       "minutes": 180,
+       "modelHa": 97.8,
+       "scarHa": 712.1,
+       "overlapHa": 97.1,
+       "areaRatio": 0.14,
+       "scarCovered": 0.14,
+       "modelInsideScar": 0.99,
+       "iou": 0.14,
+       "modelReachM": 1492,
+       "scarReachM": 3469,
+       "modelCentreBearing": 53,
+       "scarCentreBearing": 97,
+       "directionErrorDeg": 44
+      },
+      {
+       "minutes": 256.2,
+       "modelHa": 271.1,
+       "scarHa": 712.1,
+       "overlapHa": 266.9,
+       "areaRatio": 0.38,
+       "scarCovered": 0.37,
+       "modelInsideScar": 0.98,
+       "iou": 0.37,
+       "modelReachM": 2277,
+       "scarReachM": 3469,
+       "modelCentreBearing": 68,
+       "scarCentreBearing": 97,
+       "directionErrorDeg": 29
+      },
+      {
+       "minutes": 360,
+       "modelHa": 643.1,
+       "scarHa": 712.1,
+       "overlapHa": 573.1,
+       "areaRatio": 0.9,
+       "scarCovered": 0.8,
+       "modelInsideScar": 0.89,
+       "iou": 0.73,
+       "modelReachM": 3228,
+       "scarReachM": 3469,
+       "modelCentreBearing": 88,
+       "scarCentreBearing": 97,
+       "directionErrorDeg": 9
+      },
+      {
+       "minutes": 720,
+       "modelHa": 1441.9,
+       "scarHa": 712.1,
+       "overlapHa": 706,
+       "areaRatio": 2.02,
+       "scarCovered": 0.99,
+       "modelInsideScar": 0.49,
+       "iou": 0.49,
+       "modelReachM": 4933,
+       "scarReachM": 3469,
+       "modelCentreBearing": 100,
+       "scarCentreBearing": 97,
+       "directionErrorDeg": 3
+      },
+      {
+       "minutes": 1140,
+       "modelHa": 1458.4,
+       "scarHa": 712.1,
+       "overlapHa": 706,
+       "areaRatio": 2.05,
+       "scarCovered": 0.99,
+       "modelInsideScar": 0.48,
+       "iou": 0.48,
+       "modelReachM": 4933,
+       "scarReachM": 3469,
+       "modelCentreBearing": 100,
+       "scarCentreBearing": 97,
+       "directionErrorDeg": 3
+      }
+     ],
+     "checkpoints": []
+    },
+    "worst": {
+     "gridCellM": 100,
+     "gridKm": 20.1,
+     "crownFire": true,
+     "reachedEdge": true,
+     "burnableIgnition": true,
+     "headRateStartMPerMin": 15.66,
+     "minutesToScarArea": 190,
+     "atScarArea": {
+      "minutes": 190,
+      "modelHa": 738,
+      "scarHa": 712.1,
+      "overlapHa": 384.4,
+      "areaRatio": 1.04,
+      "scarCovered": 0.54,
+      "modelInsideScar": 0.52,
+      "iou": 0.36,
+      "modelReachM": 3115,
+      "scarReachM": 3469,
+      "modelCentreBearing": 52,
+      "scarCentreBearing": 97,
+      "directionErrorDeg": 45
+     },
+     "at": [
+      {
+       "minutes": 60,
+       "modelHa": 53.1,
+       "scarHa": 712.1,
+       "overlapHa": 53.1,
+       "areaRatio": 0.07,
+       "scarCovered": 0.07,
+       "modelInsideScar": 1,
+       "iou": 0.07,
+       "modelReachM": 940,
+       "scarReachM": 3469,
+       "modelCentreBearing": 47,
+       "scarCentreBearing": 97,
+       "directionErrorDeg": 50
+      },
+      {
+       "minutes": 180,
+       "modelHa": 655.9,
+       "scarHa": 712.1,
+       "overlapHa": 355.6,
+       "areaRatio": 0.92,
+       "scarCovered": 0.5,
+       "modelInsideScar": 0.54,
+       "iou": 0.35,
+       "modelReachM": 2971,
+       "scarReachM": 3469,
+       "modelCentreBearing": 50,
+       "scarCentreBearing": 97,
+       "directionErrorDeg": 47
+      },
+      {
+       "minutes": 256.2,
+       "modelHa": 1574.6,
+       "scarHa": 712.1,
+       "overlapHa": 606.6,
+       "areaRatio": 2.21,
+       "scarCovered": 0.85,
+       "modelInsideScar": 0.39,
+       "iou": 0.36,
+       "modelReachM": 5166,
+       "scarReachM": 3469,
+       "modelCentreBearing": 65,
+       "scarCentreBearing": 97,
+       "directionErrorDeg": 32
+      },
+      {
+       "minutes": 360,
+       "modelHa": 3414.3,
+       "scarHa": 712.1,
+       "overlapHa": 706,
+       "areaRatio": 4.79,
+       "scarCovered": 0.99,
+       "modelInsideScar": 0.21,
+       "iou": 0.21,
+       "modelReachM": 6940,
+       "scarReachM": 3469,
+       "modelCentreBearing": 87,
+       "scarCentreBearing": 97,
+       "directionErrorDeg": 10
+      },
+      {
+       "minutes": 720,
+       "modelHa": 9316.6,
+       "scarHa": 712.1,
+       "overlapHa": 706,
+       "areaRatio": 13.08,
+       "scarCovered": 0.99,
+       "modelInsideScar": 0.08,
+       "iou": 0.08,
+       "modelReachM": 11230,
+       "scarReachM": 3469,
+       "modelCentreBearing": 111,
+       "scarCentreBearing": 97,
+       "directionErrorDeg": 14
+      },
+      {
+       "minutes": 1140,
+       "modelHa": 9750.1,
+       "scarHa": 712.1,
+       "overlapHa": 706,
+       "areaRatio": 13.69,
+       "scarCovered": 0.99,
+       "modelInsideScar": 0.07,
+       "iou": 0.07,
+       "modelReachM": 11512,
+       "scarReachM": 3469,
+       "modelCentreBearing": 110,
+       "scarCentreBearing": 97,
+       "directionErrorDeg": 13
+      }
+     ],
+     "checkpoints": []
+    }
+   }
+  },
+  {
+   "id": "beelitz-2022",
+   "name": "Beelitz 2022",
+   "role": "tuning",
+   "startUtc": "2022-06-19T10:15:00Z",
+   "horizonHours": 12,
+   "ignition": {
+    "lon": 12.94624,
+    "lat": 52.27229,
+    "radiusM": 30,
+    "basis": "inferred: upwind end of the burnable part of the scar for the mean wind of the first six hours (towards 108°)"
+   },
+   "scar": {
+    "effisHa": 220,
+    "officialHa": 233,
+    "forestCountedAs": "conifer / mixed"
+   },
+   "weather": {
+    "windKmh": 19.2,
+    "gustKmh": 42.8,
+    "tempC": 26.2,
+    "humidity": 48.8,
+    "rainMm": 0.1,
+    "windToDeg": 134,
+    "fineFuelMoistureStart": 5.2
+   },
+   "fallbacks": [],
+   "startBasis": "12:15 local (MIK Brandenburg, Bericht zur Waldbrandsaison 2022, table 1).",
+   "suppression": "direct attack delayed and partial (detours, safety distances, suspected ammunition); gusts about 60 km/h reported",
+   "officialSource": "MIK Brandenburg, Bericht zur Waldbrandsaison 2022",
+   "referenceHours": 12,
+   "spreadBasis": "About 180 ha in five hours (Landkreis Potsdam-Mittelmark presentation); about 200 ha in the early evening (press); stopped in the night of 19/20 June by a burn-out and rain.",
+   "observations": [
+    {
+     "hours": 5,
+     "ha": 180,
+     "basis": "about 180 ha in five hours",
+     "before": {
+      "base": {
+       "ha": 25.6
+      },
+      "worst": {
+       "ha": 3622.8
+      }
+     },
+     "after": {
+      "base": {
+       "ha": 302.8
+      },
+      "worst": {
+       "ha": 2264
+      }
+     }
+    },
+    {
+     "hours": 12,
+     "ha": 233,
+     "basis": "official final area, spread stopped during the night",
+     "before": {
+      "base": {
+       "ha": 103.4
+      },
+      "worst": {
+       "ha": 9315.2
+      }
+     },
+     "after": {
+      "base": {
+       "ha": 861.6
+      },
+      "worst": {
+       "ha": 8429.8
+      }
+     }
+    }
+   ],
+   "before": {
+    "base": {
+     "gridCellM": 36.85764119219941,
+     "gridKm": 7.5,
+     "crownFire": false,
+     "reachedEdge": false,
+     "burnableIgnition": true,
+     "headRateStartMPerMin": 7.97,
+     "minutesToScarArea": null,
+     "atScarArea": null,
+     "at": [
+      {
+       "minutes": 60,
+       "modelHa": 0.9,
+       "scarHa": 219.3,
+       "overlapHa": 0.2,
+       "areaRatio": 0,
+       "scarCovered": 0,
+       "modelInsideScar": 0.21,
+       "iou": 0,
+       "modelReachM": 146,
+       "scarReachM": 2629,
+       "modelCentreBearing": 25,
+       "scarCentreBearing": 127,
+       "directionErrorDeg": 103
+      },
+      {
+       "minutes": 180,
+       "modelHa": 5.7,
+       "scarHa": 219.3,
+       "overlapHa": 4.2,
+       "areaRatio": 0.03,
+       "scarCovered": 0.02,
+       "modelInsideScar": 0.74,
+       "iou": 0.02,
+       "modelReachM": 257,
+       "scarReachM": 2629,
+       "modelCentreBearing": 113,
+       "scarCentreBearing": 127,
+       "directionErrorDeg": 14
+      },
+      {
+       "minutes": 300,
+       "modelHa": 25.6,
+       "scarHa": 219.3,
+       "overlapHa": 19.4,
+       "areaRatio": 0.12,
+       "scarCovered": 0.09,
+       "modelInsideScar": 0.76,
+       "iou": 0.09,
+       "modelReachM": 875,
+       "scarReachM": 2629,
+       "modelCentreBearing": 126,
+       "scarCentreBearing": 127,
+       "directionErrorDeg": 1
+      },
+      {
+       "minutes": 360,
+       "modelHa": 38.2,
+       "scarHa": 219.3,
+       "overlapHa": 26.7,
+       "areaRatio": 0.17,
+       "scarCovered": 0.12,
+       "modelInsideScar": 0.7,
+       "iou": 0.12,
+       "modelReachM": 1066,
+       "scarReachM": 2629,
+       "modelCentreBearing": 132,
+       "scarCentreBearing": 127,
+       "directionErrorDeg": 5
+      },
+      {
+       "minutes": 720,
+       "modelHa": 103.4,
+       "scarHa": 219.3,
+       "overlapHa": 61.6,
+       "areaRatio": 0.47,
+       "scarCovered": 0.28,
+       "modelInsideScar": 0.6,
+       "iou": 0.24,
+       "modelReachM": 1527,
+       "scarReachM": 2629,
+       "modelCentreBearing": 146,
+       "scarCentreBearing": 127,
+       "directionErrorDeg": 19
+      }
+     ],
+     "checkpoints": []
+    },
+    "worst": {
+     "gridCellM": 100,
+     "gridKm": 20.1,
+     "crownFire": true,
+     "reachedEdge": true,
+     "burnableIgnition": true,
+     "headRateStartMPerMin": 23.51,
+     "minutesToScarArea": 110,
+     "atScarArea": {
+      "minutes": 110,
+      "modelHa": 265,
+      "scarHa": 219.3,
+      "overlapHa": 131.8,
+      "areaRatio": 1.21,
+      "scarCovered": 0.6,
+      "modelInsideScar": 0.5,
+      "iou": 0.37,
+      "modelReachM": 1858,
+      "scarReachM": 2629,
+      "modelCentreBearing": 102,
+      "scarCentreBearing": 127,
+      "directionErrorDeg": 26
+     },
+     "at": [
+      {
+       "minutes": 60,
+       "modelHa": 60.6,
+       "scarHa": 219.3,
+       "overlapHa": 36.9,
+       "areaRatio": 0.28,
+       "scarCovered": 0.17,
+       "modelInsideScar": 0.61,
+       "iou": 0.15,
+       "modelReachM": 1051,
+       "scarReachM": 2629,
+       "modelCentreBearing": 69,
+       "scarCentreBearing": 127,
+       "directionErrorDeg": 59
+      },
+      {
+       "minutes": 180,
+       "modelHa": 734.1,
+       "scarHa": 219.3,
+       "overlapHa": 217.2,
+       "areaRatio": 3.35,
+       "scarCovered": 0.99,
+       "modelInsideScar": 0.3,
+       "iou": 0.3,
+       "modelReachM": 3609,
+       "scarReachM": 2629,
+       "modelCentreBearing": 118,
+       "scarCentreBearing": 127,
+       "directionErrorDeg": 9
+      },
+      {
+       "minutes": 300,
+       "modelHa": 3622.8,
+       "scarHa": 219.3,
+       "overlapHa": 217.4,
+       "areaRatio": 16.52,
+       "scarCovered": 0.99,
+       "modelInsideScar": 0.06,
+       "iou": 0.06,
+       "modelReachM": 11223,
+       "scarReachM": 2629,
+       "modelCentreBearing": 135,
+       "scarCentreBearing": 127,
+       "directionErrorDeg": 8
+      },
+      {
+       "minutes": 360,
+       "modelHa": 5216.2,
+       "scarHa": 219.3,
+       "overlapHa": 217.4,
+       "areaRatio": 23.79,
+       "scarCovered": 0.99,
+       "modelInsideScar": 0.04,
+       "iou": 0.04,
+       "modelReachM": 12453,
+       "scarReachM": 2629,
+       "modelCentreBearing": 137,
+       "scarCentreBearing": 127,
+       "directionErrorDeg": 9
+      },
+      {
+       "minutes": 720,
+       "modelHa": 9315.2,
+       "scarHa": 219.3,
+       "overlapHa": 217.4,
+       "areaRatio": 42.49,
+       "scarCovered": 0.99,
+       "modelInsideScar": 0.02,
+       "iou": 0.02,
+       "modelReachM": 13828,
+       "scarReachM": 2629,
+       "modelCentreBearing": 142,
+       "scarCentreBearing": 127,
+       "directionErrorDeg": 15
+      }
+     ],
+     "checkpoints": []
+    }
+   },
+   "after": {
+    "base": {
+     "gridCellM": 70.3302960768767,
+     "gridKm": 14.3,
+     "crownFire": false,
+     "reachedEdge": false,
+     "burnableIgnition": true,
+     "headRateStartMPerMin": 7.97,
+     "minutesToScarArea": 240,
+     "atScarArea": {
+      "minutes": 240,
+      "modelHa": 228.3,
+      "scarHa": 219.3,
+      "overlapHa": 144.9,
+      "areaRatio": 1.04,
+      "scarCovered": 0.66,
+      "modelInsideScar": 0.63,
+      "iou": 0.48,
+      "modelReachM": 1995,
+      "scarReachM": 2629,
+      "modelCentreBearing": 129,
+      "scarCentreBearing": 127,
+      "directionErrorDeg": 2
+     },
+     "at": [
+      {
+       "minutes": 60,
+       "modelHa": 7.5,
+       "scarHa": 219.3,
+       "overlapHa": 4.8,
+       "areaRatio": 0.03,
+       "scarCovered": 0.02,
+       "modelInsideScar": 0.64,
+       "iou": 0.02,
+       "modelReachM": 414,
+       "scarReachM": 2629,
+       "modelCentreBearing": 57,
+       "scarCentreBearing": 127,
+       "directionErrorDeg": 71
+      },
+      {
+       "minutes": 180,
+       "modelHa": 129.3,
+       "scarHa": 219.3,
+       "overlapHa": 99.3,
+       "areaRatio": 0.59,
+       "scarCovered": 0.45,
+       "modelInsideScar": 0.77,
+       "iou": 0.4,
+       "modelReachM": 1574,
+       "scarReachM": 2629,
+       "modelCentreBearing": 126,
+       "scarCentreBearing": 127,
+       "directionErrorDeg": 1
+      },
+      {
+       "minutes": 300,
+       "modelHa": 302.8,
+       "scarHa": 219.3,
+       "overlapHa": 165.7,
+       "areaRatio": 1.38,
+       "scarCovered": 0.76,
+       "modelInsideScar": 0.55,
+       "iou": 0.46,
+       "modelReachM": 2180,
+       "scarReachM": 2629,
+       "modelCentreBearing": 132,
+       "scarCentreBearing": 127,
+       "directionErrorDeg": 4
+      },
+      {
+       "minutes": 360,
+       "modelHa": 391.4,
+       "scarHa": 219.3,
+       "overlapHa": 186.4,
+       "areaRatio": 1.79,
+       "scarCovered": 0.85,
+       "modelInsideScar": 0.48,
+       "iou": 0.44,
+       "modelReachM": 2413,
+       "scarReachM": 2629,
+       "modelCentreBearing": 135,
+       "scarCentreBearing": 127,
+       "directionErrorDeg": 7
+      },
+      {
+       "minutes": 720,
+       "modelHa": 861.6,
+       "scarHa": 219.3,
+       "overlapHa": 217,
+       "areaRatio": 3.93,
+       "scarCovered": 0.99,
+       "modelInsideScar": 0.25,
+       "iou": 0.25,
+       "modelReachM": 3549,
+       "scarReachM": 2629,
+       "modelCentreBearing": 147,
+       "scarCentreBearing": 127,
+       "directionErrorDeg": 20
+      }
+     ],
+     "checkpoints": []
+    },
+    "worst": {
+     "gridCellM": 100,
+     "gridKm": 20.1,
+     "crownFire": true,
+     "reachedEdge": true,
+     "burnableIgnition": true,
+     "headRateStartMPerMin": 17.14,
+     "minutesToScarArea": 110,
+     "atScarArea": {
+      "minutes": 110,
+      "modelHa": 249.4,
+      "scarHa": 219.3,
+      "overlapHa": 117.5,
+      "areaRatio": 1.14,
+      "scarCovered": 0.54,
+      "modelInsideScar": 0.47,
+      "iou": 0.33,
+      "modelReachM": 1657,
+      "scarReachM": 2629,
+      "modelCentreBearing": 101,
+      "scarCentreBearing": 127,
+      "directionErrorDeg": 26
+     },
+     "at": [
+      {
+       "minutes": 60,
+       "modelHa": 54.6,
+       "scarHa": 219.3,
+       "overlapHa": 38.4,
+       "areaRatio": 0.25,
+       "scarCovered": 0.18,
+       "modelInsideScar": 0.7,
+       "iou": 0.16,
+       "modelReachM": 863,
+       "scarReachM": 2629,
+       "modelCentreBearing": 67,
+       "scarCentreBearing": 127,
+       "directionErrorDeg": 61
+      },
+      {
+       "minutes": 180,
+       "modelHa": 753.8,
+       "scarHa": 219.3,
+       "overlapHa": 217.4,
+       "areaRatio": 3.44,
+       "scarCovered": 0.99,
+       "modelInsideScar": 0.29,
+       "iou": 0.29,
+       "modelReachM": 3353,
+       "scarReachM": 2629,
+       "modelCentreBearing": 116,
+       "scarCentreBearing": 127,
+       "directionErrorDeg": 11
+      },
+      {
+       "minutes": 300,
+       "modelHa": 2264,
+       "scarHa": 219.3,
+       "overlapHa": 217.4,
+       "areaRatio": 10.33,
+       "scarCovered": 0.99,
+       "modelInsideScar": 0.1,
+       "iou": 0.1,
+       "modelReachM": 6931,
+       "scarReachM": 2629,
+       "modelCentreBearing": 127,
+       "scarCentreBearing": 127,
+       "directionErrorDeg": 0
+      },
+      {
+       "minutes": 360,
+       "modelHa": 3249.5,
+       "scarHa": 219.3,
+       "overlapHa": 217.4,
+       "areaRatio": 14.82,
+       "scarCovered": 0.99,
+       "modelInsideScar": 0.07,
+       "iou": 0.07,
+       "modelReachM": 8434,
+       "scarReachM": 2629,
+       "modelCentreBearing": 131,
+       "scarCentreBearing": 127,
+       "directionErrorDeg": 4
+      },
+      {
+       "minutes": 720,
+       "modelHa": 8429.8,
+       "scarHa": 219.3,
+       "overlapHa": 217.4,
+       "areaRatio": 38.45,
+       "scarCovered": 0.99,
+       "modelInsideScar": 0.03,
+       "iou": 0.03,
+       "modelReachM": 12107,
+       "scarReachM": 2629,
+       "modelCentreBearing": 143,
+       "scarCentreBearing": 127,
+       "directionErrorDeg": 16
+      }
+     ],
+     "checkpoints": []
+    }
+   }
+  },
+  {
+   "id": "luebtheen-2023",
+   "name": "Lübtheen 2023",
+   "role": "test",
+   "startUtc": "2023-06-12T12:00:00Z",
+   "horizonHours": 12,
+   "ignition": {
+    "lon": 11.13594,
+    "lat": 53.27092,
+    "radiusM": 30,
+    "basis": "inferred: upwind end of the burnable part of the scar for the mean wind of the first six hours (towards 280°)"
+   },
+   "scar": {
+    "effisHa": 103,
+    "officialHa": 100,
+    "forestCountedAs": "conifer / mixed"
+   },
+   "weather": {
+    "windKmh": 13.2,
+    "gustKmh": 30,
+    "tempC": 22.1,
+    "humidity": 33.8,
+    "rainMm": 0,
+    "windToDeg": 259,
+    "fineFuelMoistureStart": 4.6
+   },
+   "fallbacks": [],
+   "startBasis": "First report to the police shortly after 14:00 local (Nordkurier, 12 June 2023).",
+   "suppression": "restricted by ordnance; perimeter wetted overnight; firebreaks and wells built after 2019 were used",
+   "officialSource": "BImA, 19 June 2023 (about 100 ha within 24 hours)",
+   "referenceHours": 9,
+   "spreadBasis": "About 2 ha in the early afternoon, about 100 ha burning late in the evening.",
+   "observations": [
+    {
+     "hours": 9,
+     "ha": 100,
+     "basis": "about 100 ha late in the evening",
+     "before": {
+      "base": {
+       "ha": 10.3
+      },
+      "worst": {
+       "ha": 5233
+      }
+     },
+     "after": {
+      "base": {
+       "ha": 413.4
+      },
+      "worst": {
+       "ha": 3179.6
+      }
+     }
+    }
+   ],
+   "before": {
+    "base": {
+     "gridCellM": 84.60622167098309,
+     "gridKm": 17,
+     "crownFire": false,
+     "reachedEdge": false,
+     "burnableIgnition": true,
+     "headRateStartMPerMin": 0.69,
+     "minutesToScarArea": null,
+     "atScarArea": null,
+     "at": [
+      {
+       "minutes": 60,
+       "modelHa": 0.6,
+       "scarHa": 102.6,
+       "overlapHa": 0.6,
+       "areaRatio": 0.01,
+       "scarCovered": 0.01,
+       "modelInsideScar": 1,
+       "iou": 0.01,
+       "modelReachM": 35,
+       "scarReachM": 1458,
+       "modelCentreBearing": 0,
+       "scarCentreBearing": 251,
+       "directionErrorDeg": null
+      },
+      {
+       "minutes": 180,
+       "modelHa": 1.3,
+       "scarHa": 102.6,
+       "overlapHa": 1.3,
+       "areaRatio": 0.01,
+       "scarCovered": 0.01,
+       "modelInsideScar": 1,
+       "iou": 0.01,
+       "modelReachM": 127,
+       "scarReachM": 1458,
+       "modelCentreBearing": 270,
+       "scarCentreBearing": 251,
+       "directionErrorDeg": 19
+      },
+      {
+       "minutes": 360,
+       "modelHa": 4.6,
+       "scarHa": 102.6,
+       "overlapHa": 4.6,
+       "areaRatio": 0.05,
+       "scarCovered": 0.05,
+       "modelInsideScar": 1,
+       "iou": 0.05,
+       "modelReachM": 236,
+       "scarReachM": 1458,
+       "modelCentreBearing": 278,
+       "scarCentreBearing": 251,
+       "directionErrorDeg": 27
+      },
+      {
+       "minutes": 540,
+       "modelHa": 10.3,
+       "scarHa": 102.6,
+       "overlapHa": 9.7,
+       "areaRatio": 0.1,
+       "scarCovered": 0.09,
+       "modelInsideScar": 0.95,
+       "iou": 0.09,
+       "modelReachM": 302,
+       "scarReachM": 1458,
+       "modelCentreBearing": 260,
+       "scarCentreBearing": 251,
+       "directionErrorDeg": 9
+      },
+      {
+       "minutes": 720,
+       "modelHa": 17.8,
+       "scarHa": 102.6,
+       "overlapHa": 13.4,
+       "areaRatio": 0.17,
+       "scarCovered": 0.13,
+       "modelInsideScar": 0.75,
+       "iou": 0.13,
+       "modelReachM": 816,
+       "scarReachM": 1458,
+       "modelCentreBearing": 237,
+       "scarCentreBearing": 251,
+       "directionErrorDeg": 14
+      }
+     ],
+     "checkpoints": []
+    },
+    "worst": {
+     "gridCellM": 100,
+     "gridKm": 20.1,
+     "crownFire": true,
+     "reachedEdge": false,
+     "burnableIgnition": true,
+     "headRateStartMPerMin": 13.86,
+     "minutesToScarArea": 110,
+     "atScarArea": {
+      "minutes": 110,
+      "modelHa": 125.4,
+      "scarHa": 102.6,
+      "overlapHa": 73,
+      "areaRatio": 1.22,
+      "scarCovered": 0.71,
+      "modelInsideScar": 0.58,
+      "iou": 0.47,
+      "modelReachM": 1415,
+      "scarReachM": 1458,
+      "modelCentreBearing": 278,
+      "scarCentreBearing": 251,
+      "directionErrorDeg": 27
+     },
+     "at": [
+      {
+       "minutes": 60,
+       "modelHa": 34.6,
+       "scarHa": 102.6,
+       "overlapHa": 31.3,
+       "areaRatio": 0.34,
+       "scarCovered": 0.3,
+       "modelInsideScar": 0.9,
+       "iou": 0.3,
+       "modelReachM": 725,
+       "scarReachM": 1458,
+       "modelCentreBearing": 275,
+       "scarCentreBearing": 251,
+       "directionErrorDeg": 24
+      },
+      {
+       "minutes": 180,
+       "modelHa": 328.4,
+       "scarHa": 102.6,
+       "overlapHa": 102.4,
+       "areaRatio": 3.2,
+       "scarCovered": 1,
+       "modelInsideScar": 0.31,
+       "iou": 0.31,
+       "modelReachM": 2292,
+       "scarReachM": 1458,
+       "modelCentreBearing": 282,
+       "scarCentreBearing": 251,
+       "directionErrorDeg": 31
+      },
+      {
+       "minutes": 360,
+       "modelHa": 1633.4,
+       "scarHa": 102.6,
+       "overlapHa": 102.6,
+       "areaRatio": 15.93,
+       "scarCovered": 1,
+       "modelInsideScar": 0.06,
+       "iou": 0.06,
+       "modelReachM": 5156,
+       "scarReachM": 1458,
+       "modelCentreBearing": 259,
+       "scarCentreBearing": 251,
+       "directionErrorDeg": 8
+      },
+      {
+       "minutes": 540,
+       "modelHa": 5233,
+       "scarHa": 102.6,
+       "overlapHa": 102.6,
+       "areaRatio": 51.02,
+       "scarCovered": 1,
+       "modelInsideScar": 0.02,
+       "iou": 0.02,
+       "modelReachM": 8910,
+       "scarReachM": 1458,
+       "modelCentreBearing": 248,
+       "scarCentreBearing": 251,
+       "directionErrorDeg": 3
+      },
+      {
+       "minutes": 720,
+       "modelHa": 6487.1,
+       "scarHa": 102.6,
+       "overlapHa": 102.6,
+       "areaRatio": 63.25,
+       "scarCovered": 1,
+       "modelInsideScar": 0.02,
+       "iou": 0.02,
+       "modelReachM": 9331,
+       "scarReachM": 1458,
+       "modelCentreBearing": 248,
+       "scarCentreBearing": 251,
+       "directionErrorDeg": 3
+      }
+     ],
+     "checkpoints": []
+    }
+   },
+   "after": {
+    "base": {
+     "gridCellM": 84.60622167098309,
+     "gridKm": 17,
+     "crownFire": false,
+     "reachedEdge": false,
+     "burnableIgnition": true,
+     "headRateStartMPerMin": 4.83,
+     "minutesToScarArea": 310,
+     "atScarArea": {
+      "minutes": 310,
+      "modelHa": 103.8,
+      "scarHa": 102.6,
+      "overlapHa": 60.6,
+      "areaRatio": 1.01,
+      "scarCovered": 0.59,
+      "modelInsideScar": 0.58,
+      "iou": 0.42,
+      "modelReachM": 1281,
+      "scarReachM": 1458,
+      "modelCentreBearing": 278,
+      "scarCentreBearing": 251,
+      "directionErrorDeg": 27
+     },
+     "at": [
+      {
+       "minutes": 60,
+       "modelHa": 4.2,
+       "scarHa": 102.6,
+       "overlapHa": 4.2,
+       "areaRatio": 0.04,
+       "scarCovered": 0.04,
+       "modelInsideScar": 1,
+       "iou": 0.04,
+       "modelReachM": 276,
+       "scarReachM": 1458,
+       "modelCentreBearing": 286,
+       "scarCentreBearing": 251,
+       "directionErrorDeg": 35
+      },
+      {
+       "minutes": 180,
+       "modelHa": 38.4,
+       "scarHa": 102.6,
+       "overlapHa": 34.4,
+       "areaRatio": 0.37,
+       "scarCovered": 0.34,
+       "modelInsideScar": 0.9,
+       "iou": 0.32,
+       "modelReachM": 810,
+       "scarReachM": 1458,
+       "modelCentreBearing": 279,
+       "scarCentreBearing": 251,
+       "directionErrorDeg": 27
+      },
+      {
+       "minutes": 360,
+       "modelHa": 137.9,
+       "scarHa": 102.6,
+       "overlapHa": 74.1,
+       "areaRatio": 1.34,
+       "scarCovered": 0.72,
+       "modelInsideScar": 0.54,
+       "iou": 0.45,
+       "modelReachM": 1333,
+       "scarReachM": 1458,
+       "modelCentreBearing": 273,
+       "scarCentreBearing": 251,
+       "directionErrorDeg": 22
+      },
+      {
+       "minutes": 540,
+       "modelHa": 413.4,
+       "scarHa": 102.6,
+       "overlapHa": 102.6,
+       "areaRatio": 4.03,
+       "scarCovered": 1,
+       "modelInsideScar": 0.25,
+       "iou": 0.25,
+       "modelReachM": 3000,
+       "scarReachM": 1458,
+       "modelCentreBearing": 250,
+       "scarCentreBearing": 251,
+       "directionErrorDeg": 1
+      },
+      {
+       "minutes": 720,
+       "modelHa": 686.2,
+       "scarHa": 102.6,
+       "overlapHa": 102.6,
+       "areaRatio": 6.69,
+       "scarCovered": 1,
+       "modelInsideScar": 0.15,
+       "iou": 0.15,
+       "modelReachM": 3752,
+       "scarReachM": 1458,
+       "modelCentreBearing": 247,
+       "scarCentreBearing": 251,
+       "directionErrorDeg": 4
+      }
+     ],
+     "checkpoints": []
+    },
+    "worst": {
+     "gridCellM": 100,
+     "gridKm": 20.1,
+     "crownFire": true,
+     "reachedEdge": false,
+     "burnableIgnition": true,
+     "headRateStartMPerMin": 10.36,
+     "minutesToScarArea": 120,
+     "atScarArea": {
+      "minutes": 120,
+      "modelHa": 117.2,
+      "scarHa": 102.6,
+      "overlapHa": 70.6,
+      "areaRatio": 1.14,
+      "scarCovered": 0.69,
+      "modelInsideScar": 0.6,
+      "iou": 0.47,
+      "modelReachM": 1210,
+      "scarReachM": 1458,
+      "modelCentreBearing": 274,
+      "scarCentreBearing": 251,
+      "directionErrorDeg": 23
+     },
+     "at": [
+      {
+       "minutes": 60,
+       "modelHa": 30.8,
+       "scarHa": 102.6,
+       "overlapHa": 27,
+       "areaRatio": 0.3,
+       "scarCovered": 0.26,
+       "modelInsideScar": 0.88,
+       "iou": 0.25,
+       "modelReachM": 625,
+       "scarReachM": 1458,
+       "modelCentreBearing": 273,
+       "scarCentreBearing": 251,
+       "directionErrorDeg": 22
+      },
+      {
+       "minutes": 180,
+       "modelHa": 275.2,
+       "scarHa": 102.6,
+       "overlapHa": 101.2,
+       "areaRatio": 2.68,
+       "scarCovered": 0.99,
+       "modelInsideScar": 0.37,
+       "iou": 0.37,
+       "modelReachM": 2104,
+       "scarReachM": 1458,
+       "modelCentreBearing": 283,
+       "scarCentreBearing": 251,
+       "directionErrorDeg": 32
+      },
+      {
+       "minutes": 360,
+       "modelHa": 930.3,
+       "scarHa": 102.6,
+       "overlapHa": 102.6,
+       "areaRatio": 9.07,
+       "scarCovered": 1,
+       "modelInsideScar": 0.11,
+       "iou": 0.11,
+       "modelReachM": 3555,
+       "scarReachM": 1458,
+       "modelCentreBearing": 262,
+       "scarCentreBearing": 251,
+       "directionErrorDeg": 11
+      },
+      {
+       "minutes": 540,
+       "modelHa": 3179.6,
+       "scarHa": 102.6,
+       "overlapHa": 102.6,
+       "areaRatio": 31,
+       "scarCovered": 1,
+       "modelInsideScar": 0.03,
+       "iou": 0.03,
+       "modelReachM": 7420,
+       "scarReachM": 1458,
+       "modelCentreBearing": 245,
+       "scarCentreBearing": 251,
+       "directionErrorDeg": 6
+      },
+      {
+       "minutes": 720,
+       "modelHa": 4619.6,
+       "scarHa": 102.6,
+       "overlapHa": 102.6,
+       "areaRatio": 45.04,
+       "scarCovered": 1,
+       "modelInsideScar": 0.02,
+       "iou": 0.02,
+       "modelReachM": 8490,
+       "scarReachM": 1458,
+       "modelCentreBearing": 243,
+       "scarCentreBearing": 251,
+       "directionErrorDeg": 8
+      }
+     ],
+     "checkpoints": []
+    }
+   }
+  },
+  {
+   "id": "falkenberg-2022",
+   "name": "Falkenberg (Kölsa-Rehfeld) 2022",
+   "role": "test",
+   "startUtc": "2022-07-25T11:28:00Z",
+   "horizonHours": 12,
+   "ignition": {
+    "lon": 13.19167,
+    "lat": 51.54659,
+    "radiusM": 30,
+    "basis": "inferred: upwind end of the burnable part of the scar for the mean wind of the first six hours (towards 15°)"
+   },
+   "scar": {
+    "effisHa": 405,
+    "officialHa": 822,
+    "forestCountedAs": "conifer / mixed"
+   },
+   "weather": {
+    "windKmh": 14.1,
+    "gustKmh": 29.5,
+    "tempC": 30.7,
+    "humidity": 36.3,
+    "rainMm": 0,
+    "windToDeg": 54,
+    "fineFuelMoistureStart": 5.6
+   },
+   "fallbacks": [],
+   "startBasis": "First crews alerted 13:28 local (MIK Brandenburg 2022 report; Saxon expert commission report).",
+   "suppression": "partly fought at first; thunderstorm outflow with three wind shifts in four hours, spotting over 500 m",
+   "officialSource": "MIK Brandenburg: 422 ha forest plus about 400 ha heath, grain and fallow. The Saxon commission gives 1,050 ha in Brandenburg plus 50 ha in Saxony. EFFIS maps 405 ha.",
+   "referenceHours": 7,
+   "spreadBasis": "Blow-up when a storm line brought gusts up to about 80 km/h and wind shifts (about 17:00 to 19:00 local, the two official reports differ); villages evacuated 19:00 to 20:00. The Saxon report says the area grew tenfold within one hour to 850 ha.",
+   "observations": [
+    {
+     "hours": 7,
+     "ha": 850,
+     "basis": "850 ha after the blow-up (Saxon commission report); includes open land that EFFIS does not map",
+     "before": {
+      "base": {
+       "ha": 7.6
+      },
+      "worst": {
+       "ha": 2494.6
+      }
+     },
+     "after": {
+      "base": {
+       "ha": 215
+      },
+      "worst": {
+       "ha": 1663.6
+      }
+     }
+    }
+   ],
+   "before": {
+    "base": {
+     "gridCellM": 15,
+     "gridKm": 2.8,
+     "crownFire": false,
+     "reachedEdge": false,
+     "burnableIgnition": true,
+     "headRateStartMPerMin": 0.71,
+     "minutesToScarArea": null,
+     "atScarArea": null,
+     "at": [
+      {
+       "minutes": 60,
+       "modelHa": 0.6,
+       "scarHa": 403.5,
+       "overlapHa": 0.6,
+       "areaRatio": 0,
+       "scarCovered": 0,
+       "modelInsideScar": 1,
+       "iou": 0,
+       "modelReachM": 56,
+       "scarReachM": 3407,
+       "modelCentreBearing": 337,
+       "scarCentreBearing": 352,
+       "directionErrorDeg": null
+      },
+      {
+       "minutes": 180,
+       "modelHa": 2.5,
+       "scarHa": 403.5,
+       "overlapHa": 2.5,
+       "areaRatio": 0.01,
+       "scarCovered": 0.01,
+       "modelInsideScar": 1,
+       "iou": 0.01,
+       "modelReachM": 150,
+       "scarReachM": 3407,
+       "modelCentreBearing": 1,
+       "scarCentreBearing": 352,
+       "directionErrorDeg": 9
+      },
+      {
+       "minutes": 360,
+       "modelHa": 6.3,
+       "scarHa": 403.5,
+       "overlapHa": 6.3,
+       "areaRatio": 0.02,
+       "scarCovered": 0.02,
+       "modelInsideScar": 1,
+       "iou": 0.02,
+       "modelReachM": 237,
+       "scarReachM": 3407,
+       "modelCentreBearing": 21,
+       "scarCentreBearing": 352,
+       "directionErrorDeg": 29
+      },
+      {
+       "minutes": 420,
+       "modelHa": 7.6,
+       "scarHa": 403.5,
+       "overlapHa": 7.4,
+       "areaRatio": 0.02,
+       "scarCovered": 0.02,
+       "modelInsideScar": 0.98,
+       "iou": 0.02,
+       "modelReachM": 246,
+       "scarReachM": 3407,
+       "modelCentreBearing": 28,
+       "scarCentreBearing": 352,
+       "directionErrorDeg": 35
+      },
+      {
+       "minutes": 720,
+       "modelHa": 21.8,
+       "scarHa": 403.5,
+       "overlapHa": 13.7,
+       "areaRatio": 0.05,
+       "scarCovered": 0.03,
+       "modelInsideScar": 0.63,
+       "iou": 0.03,
+       "modelReachM": 506,
+       "scarReachM": 3407,
+       "modelCentreBearing": 80,
+       "scarCentreBearing": 352,
+       "directionErrorDeg": 87
+      }
+     ],
+     "checkpoints": []
+    },
+    "worst": {
+     "gridCellM": 100,
+     "gridKm": 20.1,
+     "crownFire": true,
+     "reachedEdge": false,
+     "burnableIgnition": true,
+     "headRateStartMPerMin": 13.66,
+     "minutesToScarArea": 190,
+     "atScarArea": {
+      "minutes": 190,
+      "modelHa": 411.5,
+      "scarHa": 403.5,
+      "overlapHa": 254.6,
+      "areaRatio": 1.02,
+      "scarCovered": 0.63,
+      "modelInsideScar": 0.62,
+      "iou": 0.45,
+      "modelReachM": 2783,
+      "scarReachM": 3407,
+      "modelCentreBearing": 4,
+      "scarCentreBearing": 352,
+      "directionErrorDeg": 11
+     },
+     "at": [
+      {
+       "minutes": 60,
+       "modelHa": 31.2,
+       "scarHa": 403.5,
+       "overlapHa": 29.6,
+       "areaRatio": 0.08,
+       "scarCovered": 0.07,
+       "modelInsideScar": 0.95,
+       "iou": 0.07,
+       "modelReachM": 827,
+       "scarReachM": 3407,
+       "modelCentreBearing": 358,
+       "scarCentreBearing": 352,
+       "directionErrorDeg": 5
+      },
+      {
+       "minutes": 180,
+       "modelHa": 353.2,
+       "scarHa": 403.5,
+       "overlapHa": 239.1,
+       "areaRatio": 0.88,
+       "scarCovered": 0.59,
+       "modelInsideScar": 0.68,
+       "iou": 0.46,
+       "modelReachM": 2571,
+       "scarReachM": 3407,
+       "modelCentreBearing": 1,
+       "scarCentreBearing": 352,
+       "directionErrorDeg": 9
+      },
+      {
+       "minutes": 360,
+       "modelHa": 2131.6,
+       "scarHa": 403.5,
+       "overlapHa": 394.5,
+       "areaRatio": 5.28,
+       "scarCovered": 0.98,
+       "modelInsideScar": 0.19,
+       "iou": 0.18,
+       "modelReachM": 5641,
+       "scarReachM": 3407,
+       "modelCentreBearing": 27,
+       "scarCentreBearing": 352,
+       "directionErrorDeg": 35
+      },
+      {
+       "minutes": 420,
+       "modelHa": 2494.6,
+       "scarHa": 403.5,
+       "overlapHa": 395.7,
+       "areaRatio": 6.18,
+       "scarCovered": 0.98,
+       "modelInsideScar": 0.16,
+       "iou": 0.16,
+       "modelReachM": 5913,
+       "scarReachM": 3407,
+       "modelCentreBearing": 32,
+       "scarCentreBearing": 352,
+       "directionErrorDeg": 40
+      },
+      {
+       "minutes": 720,
+       "modelHa": 7209.6,
+       "scarHa": 403.5,
+       "overlapHa": 403.5,
+       "areaRatio": 17.87,
+       "scarCovered": 1,
+       "modelInsideScar": 0.06,
+       "iou": 0.06,
+       "modelReachM": 9876,
+       "scarReachM": 3407,
+       "modelCentreBearing": 74,
+       "scarCentreBearing": 352,
+       "directionErrorDeg": 82
+      }
+     ],
+     "checkpoints": []
+    }
+   },
+   "after": {
+    "base": {
+     "gridCellM": 87.27572414728152,
+     "gridKm": 17.5,
+     "crownFire": false,
+     "reachedEdge": false,
+     "burnableIgnition": true,
+     "headRateStartMPerMin": 5.46,
+     "minutesToScarArea": 540,
+     "atScarArea": {
+      "minutes": 540,
+      "modelHa": 419.7,
+      "scarHa": 403.5,
+      "overlapHa": 155.6,
+      "areaRatio": 1.04,
+      "scarCovered": 0.39,
+      "modelInsideScar": 0.37,
+      "iou": 0.23,
+      "modelReachM": 2230,
+      "scarReachM": 3407,
+      "modelCentreBearing": 51,
+      "scarCentreBearing": 352,
+      "directionErrorDeg": 58
+     },
+     "at": [
+      {
+       "minutes": 60,
+       "modelHa": 6.1,
+       "scarHa": 403.5,
+       "overlapHa": 6.1,
+       "areaRatio": 0.02,
+       "scarCovered": 0.02,
+       "modelInsideScar": 1,
+       "iou": 0.02,
+       "modelReachM": 301,
+       "scarReachM": 3407,
+       "modelCentreBearing": 0,
+       "scarCentreBearing": 352,
+       "directionErrorDeg": 8
+      },
+      {
+       "minutes": 180,
+       "modelHa": 45.2,
+       "scarHa": 403.5,
+       "overlapHa": 42.4,
+       "areaRatio": 0.11,
+       "scarCovered": 0.11,
+       "modelInsideScar": 0.94,
+       "iou": 0.1,
+       "modelReachM": 900,
+       "scarReachM": 3407,
+       "modelCentreBearing": 2,
+       "scarCentreBearing": 352,
+       "directionErrorDeg": 9
+      },
+      {
+       "minutes": 360,
+       "modelHa": 163.6,
+       "scarHa": 403.5,
+       "overlapHa": 131.6,
+       "areaRatio": 0.41,
+       "scarCovered": 0.33,
+       "modelInsideScar": 0.8,
+       "iou": 0.3,
+       "modelReachM": 1502,
+       "scarReachM": 3407,
+       "modelCentreBearing": 22,
+       "scarCentreBearing": 352,
+       "directionErrorDeg": 30
+      },
+      {
+       "minutes": 420,
+       "modelHa": 215,
+       "scarHa": 403.5,
+       "overlapHa": 136.5,
+       "areaRatio": 0.53,
+       "scarCovered": 0.34,
+       "modelInsideScar": 0.63,
+       "iou": 0.28,
+       "modelReachM": 1599,
+       "scarReachM": 3407,
+       "modelCentreBearing": 34,
+       "scarCentreBearing": 352,
+       "directionErrorDeg": 41
+      },
+      {
+       "minutes": 720,
+       "modelHa": 809.5,
+       "scarHa": 403.5,
+       "overlapHa": 166.9,
+       "areaRatio": 2.01,
+       "scarCovered": 0.41,
+       "modelInsideScar": 0.21,
+       "iou": 0.16,
+       "modelReachM": 3181,
+       "scarReachM": 3407,
+       "modelCentreBearing": 72,
+       "scarCentreBearing": 352,
+       "directionErrorDeg": 79
+      }
+     ],
+     "checkpoints": []
+    },
+    "worst": {
+     "gridCellM": 100,
+     "gridKm": 20.1,
+     "crownFire": true,
+     "reachedEdge": false,
+     "burnableIgnition": true,
+     "headRateStartMPerMin": 10.75,
+     "minutesToScarArea": 220,
+     "atScarArea": {
+      "minutes": 220,
+      "modelHa": 443.3,
+      "scarHa": 403.5,
+      "overlapHa": 262.3,
+      "areaRatio": 1.1,
+      "scarCovered": 0.65,
+      "modelInsideScar": 0.59,
+      "iou": 0.45,
+      "modelReachM": 2625,
+      "scarReachM": 3407,
+      "modelCentreBearing": 8,
+      "scarCentreBearing": 352,
+      "directionErrorDeg": 15
+     },
+     "at": [
+      {
+       "minutes": 60,
+       "modelHa": 29.3,
+       "scarHa": 403.5,
+       "overlapHa": 26.3,
+       "areaRatio": 0.07,
+       "scarCovered": 0.07,
+       "modelInsideScar": 0.9,
+       "iou": 0.06,
+       "modelReachM": 652,
+       "scarReachM": 3407,
+       "modelCentreBearing": 355,
+       "scarCentreBearing": 352,
+       "directionErrorDeg": 3
+      },
+      {
+       "minutes": 180,
+       "modelHa": 263.3,
+       "scarHa": 403.5,
+       "overlapHa": 209,
+       "areaRatio": 0.65,
+       "scarCovered": 0.52,
+       "modelInsideScar": 0.79,
+       "iou": 0.46,
+       "modelReachM": 1854,
+       "scarReachM": 3407,
+       "modelCentreBearing": 358,
+       "scarCentreBearing": 352,
+       "directionErrorDeg": 5
+      },
+      {
+       "minutes": 360,
+       "modelHa": 1311.9,
+       "scarHa": 403.5,
+       "overlapHa": 370.3,
+       "areaRatio": 3.25,
+       "scarCovered": 0.92,
+       "modelInsideScar": 0.28,
+       "iou": 0.28,
+       "modelReachM": 4512,
+       "scarReachM": 3407,
+       "modelCentreBearing": 30,
+       "scarCentreBearing": 352,
+       "directionErrorDeg": 37
+      },
+      {
+       "minutes": 420,
+       "modelHa": 1663.6,
+       "scarHa": 403.5,
+       "overlapHa": 383.2,
+       "areaRatio": 4.12,
+       "scarCovered": 0.95,
+       "modelInsideScar": 0.23,
+       "iou": 0.23,
+       "modelReachM": 4721,
+       "scarReachM": 3407,
+       "modelCentreBearing": 37,
+       "scarCentreBearing": 352,
+       "directionErrorDeg": 45
+      },
+      {
+       "minutes": 720,
+       "modelHa": 4540.8,
+       "scarHa": 403.5,
+       "overlapHa": 403.5,
+       "areaRatio": 11.25,
+       "scarCovered": 1,
+       "modelInsideScar": 0.09,
+       "iou": 0.09,
+       "modelReachM": 7468,
+       "scarReachM": 3407,
+       "modelCentreBearing": 76,
+       "scarCentreBearing": 352,
+       "directionErrorDeg": 84
+      }
+     ],
+     "checkpoints": []
+    }
+   }
+  }
+ ]
+}

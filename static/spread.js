@@ -127,11 +127,15 @@
           const head = fire.combine(item.bed, item.pw, entry.windTo, item.bed.slopeK * tan[index] * tan[index], upslope[index]);
           let rate = head.ros;
           direction = head.direction; eccentricity = head.eccentricity;
-          // Unfavourable scenario: a conifer stand above the initiation threshold runs as an active crown fire.
-          if (item.crown && fire.intensity(item.bed, rate).kwPerM >= crownLimit && entry.crownRate > rate) {
-            rate = entry.crownRate; direction = entry.windTo;
-            eccentricity = Math.sqrt(entry.crownRatio * entry.crownRatio - 1) / entry.crownRatio;
+          // A listed stand above the initiation threshold counts as crown fire. It runs at the active
+          // crown-fire rate where that is faster than the surface fire below it; in a grass-rich
+          // stand the surface rate can be the faster one and is then kept.
+          if (item.crown && fire.intensity(item.bed, rate).kwPerM >= crownLimit) {
             crowned[index * steps + h] = 1;
+            if (entry.crownRate > rate) {
+              rate = entry.crownRate; direction = entry.windTo;
+              eccentricity = Math.sqrt(entry.crownRatio * entry.crownRatio - 1) / entry.crownRatio;
+            }
           }
           ros = rate / fire.FT_PER_M;
         }
@@ -325,9 +329,9 @@
       if (!(item.bed.r0 > 0)) continue;
       const i = index % nx, j = (index - i) / nx;
       const head = fire.combine(item.bed, item.pw, item.windTo, item.bed.slopeK * tan[index] * tan[index], upslope[index]).ros;
-      const crowning = item.crownRate > head && fire.intensity(item.bed, head).kwPerM >= crownLimit;
+      const crowning = item.crownRate > 0 && fire.intensity(item.bed, head).kwPerM >= crownLimit;
       const gradient = Math.hypot(slope(i > 0 ? arrival[index - 1] : Infinity, time, i < nx - 1 ? arrival[index + 1] : Infinity), slope(j > 0 ? arrival[index - nx] : Infinity, time, j < ny - 1 ? arrival[index + nx] : Infinity));
-      const limit = (crowning ? item.crownRate : head) / fire.FT_PER_M, speed = gradient > 0 ? Math.min(limit, cell / gradient) : limit;
+      const limit = (crowning ? Math.max(item.crownRate, head) : head) / fire.FT_PER_M, speed = gradient > 0 ? Math.min(limit, cell / gradient) : limit;
       const surface = fire.intensity(item.bed, Math.min(speed * fire.FT_PER_M, head));
       rate[index] = speed; flame[index] = surface.flameM;
       if (crowning && surface.kwPerM >= crownLimit) { crowned[index] = 1; klass[index] = 4; }

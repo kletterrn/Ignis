@@ -10,9 +10,11 @@ browser, on request, for one of three starting assumptions:
 - an approved, published perimeter (ignited as mapped; starts at its
   acquisition time when that is less than 24 hours old, otherwise now).
 
-It is an aid for situation assessment, planning and exercises. It has **not
-been validated against real fires in Germany** and must not replace
-reconnaissance or the incident commander's judgement.
+It is an aid for situation assessment, planning and exercises. It has been
+compared with five past German forest fires (see "Comparison with past fires"
+below). That is a plausibility check on a handful of cases, **not a
+validation**, and the model must not replace reconnaissance or the incident
+commander's judgement.
 
 ## What is calculated
 
@@ -20,9 +22,9 @@ reconnaissance or the incident commander's judgement.
 | --- | --- | --- |
 | Surface fire rate, intensity, flame length | Rothermel (1972) with the Albini (1976) and BEHAVE revisions as documented by Andrews (2018, RMRS-GTR-371); the 13 standard fuel models of Anderson (1982) | `static/firemodel.js` |
 | Wind and slope | Vector addition of wind and slope factors, effective wind speed, Rothermel wind limit, length-to-breadth ratio 1 + 0.25 × effective midflame wind (mi/h) | `static/firemodel.js` |
-| Wind reduction | 10 m wind → 20 ft (÷ 1.15); open fuels by Albini & Baughman (1979); below a forest canopy a fixed factor (0.2 base, 0.3 unfavourable) | `static/firemodel.js` |
+| Wind reduction | 10 m wind → 20 ft (÷ 1.15); open fuels by Albini & Baughman (1979); below a closed canopy a fixed factor (0.2 base, 0.3 unfavourable), which now applies to broadleaf forest only: conifer forest is an open fuel model | `static/firemodel.js` |
 | Dead fuel moisture | Equilibrium moisture (Simard 1968) followed with 1 / 10 / 100 h time lags over the preceding days; rain sets fine fuel to 35 % (NFDRS convention). Wetting of the heavier classes is a stated simplification | `static/firemodel.js` |
-| Crown fire (unfavourable scenario only) | Van Wagner (1977) initiation threshold with an assumed 2 m canopy base and 100 % foliar moisture; active crown rate of Rothermel (1991), 3.34 × fuel model 10 at 40 % of the 20 ft wind | `static/firemodel.js` |
+| Crown fire (unfavourable scenario only) | Van Wagner (1977) initiation threshold with an assumed 2 m canopy base and 100 % foliar moisture. A conifer stand above it is flagged as crown fire and takes the active crown rate of Rothermel (1991), 3.34 × fuel model 10 at 40 % of the 20 ft wind, where that is faster than the surface fire below it. With conifer forest as fuel model 2 the surface rate is usually the faster one, so the flag mostly marks intensity, not extra speed | `static/firemodel.js` |
 | Growth over the landscape | Minimum travel time on a square grid (after Finney 2002), 16 neighbours, hourly changing weather, elliptical spread from each cell, half of each step at the source and half at the target cell's rate | `static/spread.js` |
 | Isochrones | Marching squares on arrival times; closed GeoJSON rings with holes | `static/spread.js` |
 | Land cover | OpenStreetMap vector tiles (OpenMapTiles schema, served by OpenFreeMap), decoded by a small built-in reader | `static/landcover.js` |
@@ -38,21 +40,33 @@ slow surface fire, up to 100 m cells on at most 20 km × 20 km for a fast run.
 
 | | Base | Unfavourable |
 | --- | --- | --- |
-| Wind | forecast mean wind | halfway between mean wind and gusts; direction −20°, 0°, +20° (earliest arrival of the three runs) |
+| Wind | forecast mean wind | a quarter of the way from mean wind to gusts; direction −20°, 0°, +20° (earliest arrival of the three runs) |
 | Dead fuel moisture | as calculated | 2 percentage points drier (not below 3 %) |
 | Live fuel moisture | herbaceous 90 %, woody 100 % | herbaceous 60 %, woody 80 % |
-| Conifer / mixed forest | fuel model 9, loose litter | fuel model 10, litter with understory; crown fire possible |
+| Conifer / mixed forest | fuel model 2, timber with grass and understory | fuel model 2; crown fire flagged above the initiation threshold |
 | Broadleaf forest | fuel model 8, compact litter | fuel model 9 |
 | Heath, scrub, bog | fuel model 5 | fuel model 5 |
 | Grassland | fuel model 1, cured short grass | fuel model 1 |
 | Arable land | fuel model 1 from June to September, otherwise does not burn (switchable) | same |
 | Water, built-up areas, quarries, sand, rock | do not burn | do not burn |
 
-The base scenario contains surface fire only. On days when crowns burn it
-underestimates spread in conifer stands; the real fire is then more likely to
-lie between the two scenarios. The vector tiles do not distinguish broadleaf
-from conifer forest, so the forest type is chosen in the panel and defaults to
-the faster conifer assumption. Land without mapped cover counts as grassland.
+Both scenarios use the same fuels; the unfavourable one differs in weather and
+in taking the earliest arrival over three wind directions. It can therefore
+not fall behind the base scenario (tested).
+
+Conifer forest was fuel model 9 (needle litter under a closed canopy) in the
+first published version, with model 10 and crown fire in the unfavourable
+scenario. The comparison with past fires showed that definition to burn about
+a tenth of the reported area in pine forest, and the unfavourable scenario to
+jump between two regimes depending on whether the crown-fire threshold was
+just crossed. Fuel model 2 was chosen because it fits the timed area reports
+of three fires best among 40 candidates
+([validation/hindcast](validation/hindcast/README.md)); no fuel loads were
+measured. It describes an open stand with a grass and herb layer, which many
+pine stands on sandy soil have and dense young stands or stands with a bare
+needle floor do not. The vector tiles do not distinguish broadleaf from
+conifer forest, so the forest type is chosen in the panel and defaults to the
+faster conifer assumption. Land without mapped cover counts as grassland.
 
 The flame-length interpretation (direct attack, engines needed, crown fire and
 spotting possible, attack at the head ineffective) follows the US fire
@@ -221,13 +235,44 @@ when it reaches the dashboard. The modelled spread from such a point is a
 
 Run the checks with `node --test tests/*.test.cjs`.
 
+## Comparison with past fires
+
+`validation/hindcast` reruns five German forest fires with the dashboard's
+code, reanalysis weather of the day, today's land cover and a start inferred
+from the mapped scar, and compares the modelled area with areas reported
+during the incident. Figures per fire are in
+[validation/hindcast/RESULTS.md](validation/hindcast/RESULTS.md); how the
+fires were selected, what was left out and what the comparison cannot show is
+in [validation/hindcast/README.md](validation/hindcast/README.md).
+
+| | Tuning fires (Treuenbrietzen 2018, Lübtheen 2019, Beelitz 2022) | Test fires (Lübtheen 2023, Falkenberg 2022) |
+| --- | --- | --- |
+| Base scenario, first published version | typically a factor of 12.5 off; burned 8 % of the reported area | a factor of 33 off; burned 3 % |
+| Base scenario, now | a factor of 2.1 off; burns 1.6 times the reported area | a factor of 4 off: 4.1 times too large at Lübtheen 2023, 4 times too small at Falkenberg |
+| Unfavourable scenario, now | 4 to 36 times the reported area | 32 times (Lübtheen 2023) and 2 times (Falkenberg) |
+
+"Typically a factor of x off" is the exponential of the mean absolute
+logarithmic error over the timed reports. The tuning fires were used to choose
+the definitions, so their figures flatter the model; the test fires were run
+afterwards and are the fairer indication. All five fires were fought at least
+in part, which the model is not, so a modelled area above the report is
+expected. At Falkenberg a storm line drove the fire; the hourly weather does
+not contain it and the base scenario stays far too small.
+
 ## Verification that has not been done
 
-No comparison with the observed progression of any real fire. No calibration
-of fuel models, canopy sheltering or crown-fire assumptions for German forests.
-No assessment of how often the real fire stays inside the unfavourable
-isochrone. Until such comparisons exist, treat every line on the map as the
-output of a calculation with stated assumptions.
+Five fires are too few to state how reliable the model is; on the two fires
+not used for tuning the base scenario was wrong by a factor of four. No hourly
+record of a real fire front was available, so rates of spread, flame lengths,
+the attack classes of the operations view and arrival times at places are
+untested. Fuel loads and canopy structure of German stands were not measured;
+fuel model 2 for conifer forest is a fit, and it will overestimate dense or
+bare-floored stands. The start points of the comparison are inferred from the
+scars. It is unknown how often a real fire stays inside the unfavourable
+isochrone: it did in these five cases, at Falkenberg by a factor of two only.
+Broadleaf forest, heath, grassland and crops were not examined, because no
+suitable fire was found. Treat every line on the map as the output of a
+calculation with stated assumptions.
 
 ## References
 

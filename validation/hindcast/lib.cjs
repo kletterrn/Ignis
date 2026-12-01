@@ -14,7 +14,7 @@ const scenarios = require('../../static/scenarios.js');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const CACHE = process.env.IGNIS_HINDCAST_CACHE || path.join(ROOT, 'data', 'hindcast-cache');
-const INPUTS = path.join(__dirname, 'inputs');
+const INPUTS = process.env.IGNIS_HINDCAST_INPUTS || path.join(__dirname, 'inputs');
 const RAD = Math.PI / 180, HOUR = 3600000;
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 const OFFLINE = process.env.IGNIS_HINDCAST_OFFLINE === '1';
@@ -171,19 +171,24 @@ function meanWindTo(series, startMs, hours) {
   return bearingOf(x, y);
 }
 // Where no start location is documented: the upwind end of the scar, i.e. the centre of the 3 % of
-// scar cells lying farthest against the mean wind of the first six hours. This is an inference
-// from the scar and the weather, it favours agreement in direction, and it is reported as such.
-function upwindEnd(rings, series, startMs) {
+// scar cells lying farthest against the mean wind of the first six hours (the nearest of those cells
+// to that centre, so the start always lies on the scar). `burnable(grid)` may return a mask of cells
+// that can burn; mapped railway yards, roads or water inside the scar are then left out. This is an
+// inference from the scar and the weather, it favours agreement in direction, and it is reported as such.
+async function upwindEnd(rings, series, startMs, burnable) {
   const lons = rings.flat().map(point => point[0]), lats = rings.flat().map(point => point[1]);
   const lon = (Math.min(...lons) + Math.max(...lons)) / 2, lat = (Math.min(...lats) + Math.max(...lats)) / 2;
   const half = Math.max((Math.max(...lons) - Math.min(...lons)) * 111195 * Math.cos(lat * RAD), (Math.max(...lats) - Math.min(...lats)) * 111195) / 2 + 100;
   const grid = spread.createGrid(lat, lon, half, 20), mask = new Uint8Array(grid.size);
   spread.rasterize(grid, mask, rings, 1);
-  const to = meanWindTo(series, startMs, 6) * RAD, cells = [];
-  for (let k = 0; k < mask.length; k++) if (mask[k]) { const i = k % grid.nx, j = (k - i) / grid.nx; cells.push([i * Math.sin(to) + j * Math.cos(to), i, j]); }
+  const usable = burnable ? await burnable(grid) : null, to = meanWindTo(series, startMs, 6) * RAD, cells = [];
+  for (let k = 0; k < mask.length; k++) if (mask[k] && (!usable || usable[k])) { const i = k % grid.nx, j = (k - i) / grid.nx; cells.push([i * Math.sin(to) + j * Math.cos(to), i, j]); }
+  if (!cells.length) throw new Error('The scar holds no cell that can burn');
   cells.sort((a, b) => a[0] - b[0]);
   const part = cells.slice(0, Math.max(1, Math.round(cells.length * .03)));
-  const [originLon, originLat] = grid.lonLat(part.reduce((sum, cell) => sum + cell[1], 0) / part.length, part.reduce((sum, cell) => sum + cell[2], 0) / part.length);
+  const ci = part.reduce((sum, cell) => sum + cell[1], 0) / part.length, cj = part.reduce((sum, cell) => sum + cell[2], 0) / part.length;
+  const nearest = part.reduce((best, cell) => Math.hypot(cell[1] - ci, cell[2] - cj) < Math.hypot(best[1] - ci, best[2] - cj) ? cell : best);
+  const [originLon, originLat] = grid.lonLat(nearest[1], nearest[2]);
   return {lon: Math.round(originLon * 1e5) / 1e5, lat: Math.round(originLat * 1e5) / 1e5, windToDeg: Math.round(to / RAD)};
 }
 // Reference grid (25 m) around the start that holds the scar and every model grid of the case.
@@ -228,13 +233,14 @@ function timeToArea(run, targetHa, horizonMin) {
 async function hindcast(fireCase, scenarioList, options = {}) {
   const horizon = options.horizonHours || fireCase.horizonHours || 12, horizonMin = horizon * 60, startMs = Date.parse(fireCase.startUtc);
   const perimeter = await loadPerimeter(fireCase), rings = ringsOf(perimeter), series = await loadWeather(fireCase, startMs, Math.max(horizon, 48));
-  const origin = fireCase.ignition.lon !== undefined ? {lon: fireCase.ignition.lon, lat: fireCase.ignition.lat} : upwindEnd(rings, series, startMs);
+  const forest = fireCase.forest || 5, crops = scenarios.cropsBurn(fireCase.crops || 'auto', startMs);
+  // Cells that can burn under the same land-cover rules as the model run (scenarioPass in static/scenarios.js).
+  const burnable = async grid => { const classes = new Uint8Array(grid.size).fill(1); for (const area of (await loadCover(grid)).areas) spread.rasterize(grid, classes, area.lines, area.cover === 5 ? forest : area.cover); return classes.map(value => value !== 0 && (value !== 2 || crops) ? 1 : 0); };
+  const origin = fireCase.ignition.lon !== undefined ? {lon: fireCase.ignition.lon, lat: fireCase.ignition.lat} : await upwindEnd(rings, series, startMs, burnable);
   origin.radiusM = fireCase.ignition.radiusM ?? 30;
-  const attribute = key => perimeter.features.reduce((sum, feature) => sum + Number(feature.properties[key] || 0) * Number(feature.properties.AREA_HA || 0), 0) / perimeter.features.reduce((sum, feature) => sum + Number(feature.properties.AREA_HA || 0), 0);
-  const forest = fireCase.forest || (attribute('BROADLEA') > attribute('CONIFER') + attribute('MIXED') ? 4 : 5);
   const hours = Object.fromEntries(scenarioList.map(scenario => [scenario.key, scenarios.scenarioHours(series, startMs, horizon, scenario)]));
   const fallbacks = [];
-  const context = {origin, hours, horizonMin, forest, crops: scenarios.cropsBurn(fireCase.crops || 'auto', startMs), fuel: 'auto', loadCover, loadElevation, maxHalfM: options.maxHalfM,
+  const context = {origin, hours, horizonMin, forest, crops, fuel: 'auto', loadCover, loadElevation, maxHalfM: options.maxHalfM,
     onFallback: (kind, error) => { if (options.strict !== false) throw error; fallbacks.push(kind); }};
   const runs = {};
   for (const scenario of scenarioList) runs[scenario.key] = await scenarios.scenarioRun(context, scenario);
@@ -243,7 +249,7 @@ async function hindcast(fireCase, scenarioList, options = {}) {
   const first = hours[scenarioList[0].key], weather = first.slice(0, -1).map(hour => hour.sample);
   const mean = key => Math.round(weather.reduce((sum, sample) => sum + sample[key], 0) / weather.length * 10) / 10;
   const result = {id: fireCase.id, name: fireCase.name, role: fireCase.role, startUtc: fireCase.startUtc, horizonHours: horizon,
-    ignition: {lon: origin.lon, lat: origin.lat, radiusM: origin.radiusM, basis: fireCase.ignition.lon !== undefined ? 'documented or chosen: ' + fireCase.ignition.basis : `inferred: upwind end of the scar for the mean wind of the first six hours (towards ${origin.windToDeg}°)`},
+    ignition: {lon: origin.lon, lat: origin.lat, radiusM: origin.radiusM, basis: fireCase.ignition.lon !== undefined ? 'documented or chosen: ' + fireCase.ignition.basis : `inferred: upwind end of the burnable part of the scar for the mean wind of the first six hours (towards ${origin.windToDeg}°)`},
     scar: {effisHa: scarHa, officialHa: fireCase.officialHa ?? null, forestCountedAs: forest === 5 ? 'conifer / mixed' : 'broadleaf'},
     weather: {windKmh: mean('wind'), gustKmh: mean('gust'), tempC: mean('temp'), humidity: mean('humidity'), rainMm: Math.round(weather.reduce((sum, sample) => sum + (sample.rain || 0), 0) * 10) / 10, windToDeg: Math.round(meanWindTo(series, startMs, Math.min(horizon, 12))), fineFuelMoistureStart: Math.round(first[0].moisture.d1 * 10) / 10},
     fallbacks, scenarios: {}};

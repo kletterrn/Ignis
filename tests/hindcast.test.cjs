@@ -48,7 +48,7 @@ test('comparison with a scar: identical areas agree fully, a displaced model doe
   const resampled=lib.compare(reference,{grid:coarse,arrival:Float64Array.from(coarseMask,value=>value?30:Infinity)},60,origin);
   assert.ok(Math.abs(resampled.areaRatio-1)<.15&&resampled.iou>.8,JSON.stringify(resampled));
 });
-test('time to reach the scar area and the inferred upwind start',()=>{
+test('time to reach the scar area and the inferred upwind start',async()=>{
   const grid=spread.createGrid(52,13,500,50),arrival=new Float64Array(grid.size).fill(Infinity);
   for(let k=0;k<40;k++)arrival[k]=k*10; // one more cell (0.25 ha) every ten minutes
   assert.equal(lib.timeToArea({grid,arrival},2.5,600),90);
@@ -56,7 +56,7 @@ test('time to reach the scar area and the inferred upwind start',()=>{
   // Wind from the west (blowing east): the start is inferred at the western end of the scar.
   const start=Date.parse('2020-07-01T12:00:00Z'),series=Array.from({length:24},(_,k)=>({time:start+(k-6)*3600000,wind:20,windFrom:270,temp:25,humidity:30,rain:0}));
   assert.ok(Math.abs(lib.meanWindTo(series,start,6)-90)<1e-6);
-  const inferred=lib.upwindEnd(square(13,52,.02),series,start);
+  const inferred=await lib.upwindEnd(square(13,52,.02),series,start);
   assert.ok(inferred.lon<12.983&&Math.abs(inferred.lat-52)<.003,JSON.stringify(inferred));
 });
 test('the shared scenario run is the one the dashboard uses and needs no network with uniform fuel',async()=>{
@@ -74,4 +74,36 @@ test('the shared scenario run is the one the dashboard uses and needs no network
   assert.equal(scenarios.cropsBurn('auto',Date.parse('2020-07-01T12:00:00Z')),true);
   assert.equal(scenarios.cropsBurn('auto',Date.parse('2020-12-01T12:00:00Z')),false);
   assert.equal(scenarios.cropsBurn('yes',Date.parse('2020-12-01T12:00:00Z')),true);
+});
+test('scenario definitions: pine forest as timber with grass, and the unfavourable run never falls behind the base run',async()=>{
+  const {BASE,WORST}=scenarios;
+  assert.equal(BASE.fuels[5],2);assert.equal(WORST.fuels[5],2);assert.equal(BASE.crown,null);
+  assert.deepEqual(WORST.crown.models,[2]);
+  assert.ok(WORST.gustShare>BASE.gustShare&&WORST.drier>BASE.drier&&WORST.offsets.includes(0)&&WORST.offsets.length===3);
+  // Same land-cover classes in both, and each unfavourable fuel at least as fast as the base fuel of that class.
+  const moisture={d1:6,d10:7,d100:8,herb:90,woody:100},rate=(model,shelter)=>{const bed=lib.fire.fuelBed(model,moisture);return lib.fire.spreadVector(bed,lib.fire.wind20ft(20)*lib.fire.windAdjustment(bed,shelter),0,0,0).ros;};
+  for(const cover of [1,2,3,4,5])assert.ok(rate(WORST.fuels[cover],WORST.shelteredFactor)>=rate(BASE.fuels[cover],BASE.shelteredFactor),`cover class ${cover}`);
+  const start=Date.parse('2020-07-01T12:00:00Z'),origin={lon:13,lat:52,radiusM:30};
+  // Calm and damp, ordinary summer afternoon, hot and gusty: in conifer forest and in open grassland.
+  for(const [wind,gust,temp,humidity] of [[5,9,18,70],[14,30,27,38],[28,60,34,22]])for(const cover of [5,1]){
+    const series=Array.from({length:96},(_,k)=>({time:start+(k-72)*3600000,wind,windFrom:250,gust,temp,humidity,rain:0})),hours={};
+    for(const scenario of [BASE,WORST])hours[scenario.key]=scenarios.scenarioHours(series,start,6,scenario);
+    const context={origin,hours,horizonMin:360,forest:5,crops:true,fuel:cover,loadCover:async()=>{throw new Error('not used');},loadElevation:async grid=>new Float32Array(grid.size)};
+    const base=await scenarios.scenarioRun(context,BASE),worst=await scenarios.scenarioRun(context,WORST);
+    const area=run=>lib.areaAt(run,360);
+    assert.ok(area(worst)>=area(base),`unfavourable ${area(worst)} ha is below base ${area(base)} ha at wind ${wind}, cover ${cover}`);
+  }
+});
+test('the stored hindcast belongs to the scenario definitions that are shipped',()=>{
+  const fs=require('node:fs'),path=require('node:path'),folder=path.join(__dirname,'..','validation','hindcast');
+  const results=JSON.parse(fs.readFileSync(path.join(folder,'results.json'),'utf8')),catalogue=JSON.parse(fs.readFileSync(path.join(folder,'fires.json'),'utf8'));
+  // Changing a scenario without rerunning `node validation/hindcast/run.cjs` fails here.
+  assert.deepEqual(results.scenarios.after,JSON.parse(JSON.stringify([scenarios.BASE,scenarios.WORST])));
+  assert.deepEqual(results.scenarios.before,JSON.parse(JSON.stringify([require('../validation/hindcast/scenarios-before.cjs').BASE,require('../validation/hindcast/scenarios-before.cjs').WORST])));
+  assert.deepEqual(results.fires.map(fire=>fire.id),catalogue.fires.map(fire=>fire.id));
+  for(const fire of catalogue.fires){
+    assert.ok(['tuning','test'].includes(fire.role)&&!Number.isNaN(Date.parse(fire.startUtc))&&fire.startBasis&&fire.observations.length,fire.id);
+    for(const kind of ['weather-'+fire.id+'.json','perimeter-'+fire.id+'.geojson'])assert.ok(fs.existsSync(path.join(folder,'inputs',kind)),kind);
+  }
+  assert.ok(catalogue.fires.some(fire=>fire.role==='test')&&catalogue.fires.some(fire=>fire.role==='tuning'));
 });

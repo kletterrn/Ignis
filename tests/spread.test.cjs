@@ -79,6 +79,23 @@ test('crown-fire potential applies only above the initiation threshold in listed
   assert.equal(spread.simulate({...base,crown:{...stand,models:[9]}}).crownFire,false);
 });
 
+test('a grass-rich stand above the threshold is flagged as crown fire and keeps its faster surface rate',()=>{
+  // Timber with grass (model 2) outruns the active crown-fire rate at this wind: the flag is set, the rate is not lowered.
+  const grid=spread.createGrid(52,13,2000,40),stand={models:[2],canopyBaseM:2,foliarMoisture:100},bed=fire.fuelBed(2,dry);
+  const head=fire.spreadVector(bed,fire.wind20ft(45)*fire.windAdjustment(bed,.3),Math.PI/2,0,0),crownRate=fire.crownRate(dry,fire.wind20ft(45));
+  assert.ok(head.ros>crownRate&&fire.intensity(bed,head.ros).kwPerM>fire.crownThreshold(2,100),'premise: surface fire is the faster one and above the threshold');
+  const base={grid,fuel:uniform(grid,2),ignition:[centre(grid)],hours:[hour(45,270),hour(45,270)],horizonMin:45};
+  const surface=spread.simulate(base),flagged=spread.simulate({...base,crown:stand});
+  assert.equal(surface.crownFire,false);assert.equal(flagged.crownFire,true);
+  assert.ok(flagged.start.crownFire&&Math.abs(flagged.start.rosMPerMin-head.ros/fire.FT_PER_M)<1e-3);
+  assert.deepEqual([...flagged.arrival],[...surface.arrival],'the flag alone changes no arrival time');
+  const front=spread.behaviour({...base,crown:stand},flagged.arrival),reached=[...flagged.arrival.keys()].filter(k=>flagged.arrival[k]<=45&&flagged.arrival[k]>0);
+  assert.ok(reached.some(k=>front.crowned[k]===1&&front.klass[k]===4));
+  assert.ok(reached.every(k=>front.rate[k]<=head.ros/fire.FT_PER_M+1e-6),'no cell moves faster than the head');
+  // A light wind stays below the threshold and is not flagged.
+  assert.equal(spread.simulate({...base,hours:[hour(4,270),hour(4,270)],crown:stand}).crownFire,false);
+});
+
 test('isochrones are closed GeoJSON rings with holes for unburnable islands',()=>{
   const grid=spread.createGrid(52,13,700,20),fuel=uniform(grid,1),mid=(grid.nx-1)/2;
   for(let j=mid-1;j<=mid+1;j++)for(let i=mid+4;i<=mid+6;i++)fuel[cellOf(grid,i,j)]=0;

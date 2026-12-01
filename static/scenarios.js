@@ -8,10 +8,14 @@
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
   // Land-cover class → standard fuel model. Classes: 1 grassland, 2 arable land, 3 heath / scrub /
   // bog, 4 forest counted as broadleaf, 5 forest counted as conifer / mixed.
-  // Base: surface fire at forecast wind. Unfavourable: gustier, drier, wind direction ±20°, forest
-  // with understory and possible crown fire.
-  const BASE = {key: 'base', fuels: {1: 1, 2: 1, 3: 5, 4: 8, 5: 9}, shelteredFactor: .2, live: {herb: 90, woody: 100}, drier: 0, gustShare: 0, offsets: [0], crown: null};
-  const WORST = {key: 'worst', fuels: {1: 1, 2: 1, 3: 5, 4: 9, 5: 10}, shelteredFactor: .3, live: {herb: 60, woody: 80}, drier: 2, gustShare: .5, offsets: [-20, 0, 20], crown: {models: [10], canopyBaseM: 2, foliarMoisture: 100}};
+  // Conifer forest is fuel model 2 (timber with grass and understory): on the timed observations
+  // of three German pine-forest fires it came within about a factor of two, where needle litter
+  // (model 9, the first published definition) reached under a tenth of the observed area. See
+  // validation/hindcast for the comparison and its limits.
+  // Base: forecast wind. Unfavourable: same fuels, wind a quarter of the way to the gusts,
+  // direction ±20°, drier dead and live fuel; crown fire is flagged above the initiation threshold.
+  const BASE = {key: 'base', fuels: {1: 1, 2: 1, 3: 5, 4: 8, 5: 2}, shelteredFactor: .2, live: {herb: 90, woody: 100}, drier: 0, gustShare: 0, offsets: [0], crown: null};
+  const WORST = {key: 'worst', fuels: {1: 1, 2: 1, 3: 5, 4: 9, 5: 2}, shelteredFactor: .3, live: {herb: 60, woody: 80}, drier: 2, gustShare: .25, offsets: [-20, 0, 20], crown: {models: [2], canopyBaseM: 2, foliarMoisture: 100}};
   const fail = (code, message) => Object.assign(new Error(message), {code});
 
   // One entry per simulated hour (plus one beyond the horizon) for a scenario definition.

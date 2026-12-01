@@ -1,6 +1,7 @@
 /* Surface fire behaviour after Rothermel (1972) with the Albini (1976) and BEHAVE revisions,
    as documented by Andrews (2018, RMRS-GTR-371). Equations were compared with the BehavePlus V6
-   reference case in tests/firemodel.test.cjs. Scenario model only: not validated against German fires. */
+   reference case in tests/firemodel.test.cjs. Scenario model only: compared with five German fires
+   (validation/hindcast), which is not a validation. */
 (function(root) {
   'use strict';
   const PARTICLE_DENSITY = 32, HEAT = 8000, TOTAL_MINERAL = 0.0555, EFFECTIVE_MINERAL = 0.010;
@@ -11,7 +12,7 @@
   // dead moisture of extinction in percent. `sheltered` marks fuels burning under a canopy.
   const FUEL_MODELS = {
     1: {name: 'Kurzes Gras / abgereifte Halme', d1: .74, d10: 0, d100: 0, herb: 0, woody: 0, sav1: 3500, savLive: 1500, depth: 1, mx: 12},
-    2: {name: 'Gras mit lichtem Baumbestand', d1: 2, d10: 1, d100: .5, herb: .5, woody: 0, sav1: 3000, savLive: 1500, depth: 1, mx: 15},
+    2: {name: 'Lichter Wald mit Gras- und Krautschicht', d1: 2, d10: 1, d100: .5, herb: .5, woody: 0, sav1: 3000, savLive: 1500, depth: 1, mx: 15},
     3: {name: 'Hohes Gras', d1: 3.01, d10: 0, d100: 0, herb: 0, woody: 0, sav1: 1500, savLive: 1500, depth: 2.5, mx: 25},
     4: {name: 'Hohes dichtes Gebüsch', d1: 5.01, d10: 4.01, d100: 2, herb: 0, woody: 5.01, sav1: 2000, savLive: 1500, depth: 6, mx: 20},
     5: {name: 'Heide / niedriges Gebüsch', d1: 1, d10: .5, d100: 0, herb: 0, woody: 2, sav1: 2000, savLive: 1500, depth: 2, mx: 20},

@@ -482,15 +482,15 @@ void main() {
     const wide = Boolean(result.origin.radiusM || result.origin.geometry), headline = element('p', 'spread-headline');
     if (!runs.worst.burnableIgnition) headline.textContent = 'Der Startpunkt liegt auf nicht brennbarer Fläche (Gewässer, Bebauung, Abbaufläche oder Acker außerhalb der Saison). Keine Ausbreitung berechnet.';
     else if (!grew) headline.textContent = `Unter diesen Bedingungen breitet sich das Modellfeuer nicht aus (Feinbrennstoff-Feuchte ${number.format(first.moisture.d1)} %${first.blocked ? ', Schneedecke' : ''}). Das ist keine Entwarnung für einen realen Brand.`;
-    else headline.textContent = `Ohne Brandbekämpfung könnte das Feuer nach ${last.hours} Std. zwischen ${number.format(last.base.areaHa)} ha (Bodenfeuer bei Prognosewind) und ${number.format(last.worst.areaHa)} ha (ungünstiges Szenario) erfassen${last.worst.bearingDeg != null ? ` · Hauptrichtung ${compass(last.worst.bearingDeg)}` : ''}.${wide ? ` Darin enthalten: ${number.format(result.startAreaHa)} ha ${result.origin.geometry ? 'Startfläche' : 'Startannahme'}.` : ''}`;
+    else headline.textContent = `Ohne Brandbekämpfung könnte das Feuer nach ${last.hours} Std. zwischen ${number.format(last.base.areaHa)} ha (Basisszenario bei Prognosewind) und ${number.format(last.worst.areaHa)} ha (ungünstiges Szenario) erfassen${last.worst.bearingDeg != null ? ` · Hauptrichtung ${compass(last.worst.bearingDeg)}` : ''}.${wide ? ` Darin enthalten: ${number.format(result.startAreaHa)} ha ${result.origin.geometry ? 'Startfläche' : 'Startannahme'}.` : ''}`;
     panel.append(headline);
     const table = element('table', 'spread-table'), head = document.createElement('thead'), body = document.createElement('tbody');
-    head.append(row(['Zeit nach Start', 'Basis · Bodenfeuer', 'Ungünstig'], 'th'));
+    head.append(row(['Zeit nach Start', 'Basis · Prognosewind', 'Ungünstig'], 'th'));
     if (wide) body.append(row([`Start · ${clock(result.startMs)}`, `${number.format(result.startAreaHa)} ha · ${result.origin.geometry ? 'geprüfte Fläche' : 'Sensorumfeld als Startannahme, kein gemessener Brand'}`, 'wie Basis']));
     for (const threshold of thresholds) body.append(row([`+${threshold.hours} Std. · ${clock(result.startMs + threshold.hours * 3600000)}`, reachText(threshold.base), reachText(threshold.worst)]));
     table.hidden = !runs.worst.burnableIgnition; // no areas to list when the start cannot burn
     table.append(head, body); panel.append(table);
-    if (runs.worst.crownFire) panel.append(element('p', 'spread-warning', 'Im ungünstigen Szenario entsteht Kronenfeuer. Das Basisszenario rechnet nur Bodenfeuer und unterschätzt die Ausbreitung im Nadelwald, sobald Kronen brennen.'));
+    if (runs.worst.crownFire) panel.append(element('p', 'spread-warning', 'Im ungünstigen Szenario überschreitet das Feuer im Nadelwald die Schwelle für Kronenfeuer. Die Front ist dort nicht direkt angreifbar; Flugfeuer ist dann möglich und im Modell nicht enthalten.'));
     if (result.now) panel.append(element('p', 'spread-note', `Seit dem Start sind ${number.format(result.now.minutes / 60)} Std. vergangen. Die blaue Linie zeigt den Modellstand des Basisszenarios für jetzt – keine Beobachtung.`));
     const facts = element('dl', 'spread-facts'), fact = (label, value) => { facts.append(element('dt', '', label), element('dd', '', value)); };
     if (runs.base.start) {
@@ -871,7 +871,7 @@ void main() {
   $('spread-export').onclick = () => {
     if (!result) return;
     const shared = {model: 'Ignis Ausbreitungsmodell (Rothermel-Bodenfeuer, Minimum-Travel-Time)', validated: false, unsuppressed: true, start: new Date(result.startMs).toISOString(), origin: result.origin.label, weather: result.settings.weather === 'custom' ? 'custom scenario' : 'DWD ICON via Open-Meteo', computed_at: new Date().toISOString()};
-    const features = result.thresholds.flatMap(threshold => ['base', 'worst'].filter(key => threshold[key].polygons.length).map(key => multi(threshold[key].polygons, {...shared, scenario: key === 'base' ? 'Basis (Bodenfeuer, Prognosewind)' : 'ungünstig', hours_after_start: threshold.hours, area_ha: Math.round(threshold[key].areaHa * 10) / 10, reach_m: Math.round(threshold[key].reachM)})));
+    const features = result.thresholds.flatMap(threshold => ['base', 'worst'].filter(key => threshold[key].polygons.length).map(key => multi(threshold[key].polygons, {...shared, scenario: key === 'base' ? 'Basis (Prognosewind)' : 'ungünstig', hours_after_start: threshold.hours, area_ha: Math.round(threshold[key].areaHa * 10) / 10, reach_m: Math.round(threshold[key].reachM)})));
     const link = document.createElement('a'); link.href = URL.createObjectURL(new Blob([JSON.stringify(collection(features), null, 2)], {type: 'application/geo+json'}));
     link.download = 'ignis-ausbreitungsmodell.geojson'; link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   };
