@@ -496,7 +496,7 @@ void main() {
     if (runs.base.start) {
       const start = runs.base.start;
       fact('Front zu Beginn (Basis)', `${number.format(start.rosMPerMin)} m/min nach ${compass(start.directionDeg)} · Brennstoffmodell „${fire.FUEL_MODELS[start.fuelModel].name}“`);
-      fact('Flammenlänge an der Front', `bis ${number.format(Math.max(runs.base.maxFlameM, .1))} m Basis · bis ${number.format(Math.max(runs.worst.maxFlameM, .1))} m ungünstig${runs.worst.crownFire ? ' (Bodenfeuer-Anteil)' : ''}`);
+      fact('Flammenlänge an der Front', `bis ${number.format(Math.max(runs.base.maxFlameM, .1))} m Basis · bis ${number.format(Math.max(runs.worst.maxFlameM, .1))} m ungünstig${runs.worst.crownFire ? ' (Abschnitte ohne Kronenfeuer)' : ''}`);
       const calm = fire.suppressionClass(runs.base.maxFlameM), severe = runs.worst.crownFire ? 4 : fire.suppressionClass(runs.worst.maxFlameM);
       fact('Bekämpfbarkeit (US-Richtwerte)', calm === severe ? `Flammenlänge ${SUPPRESSION[calm]}` : `Basis: Flammenlänge ${SUPPRESSION[calm]}. Ungünstig: ${SUPPRESSION[severe]}`);
     }
@@ -532,7 +532,7 @@ void main() {
     const targets = result.targets;
     if (targets.length) {
       const table = element('table', 'spread-table'), head = document.createElement('thead'), body = document.createElement('tbody');
-      head.append(row(['Ort / Verkehrslinie', 'Basis · Bodenfeuer', 'Ungünstig'], 'th'));
+      head.append(row(['Ort / Verkehrslinie', 'Basis · Prognosewind', 'Ungünstig'], 'th'));
       live.rows = targets.map(item => {
         const line = row([item.distanceM != null ? `${item.name} · ${distance(item.distanceM)} ${compass(item.bearing)}` : `${item.name} · ${item.kind === 'rail' ? 'Bahn' : 'Straße'}`, '', '']);
         body.append(line);
