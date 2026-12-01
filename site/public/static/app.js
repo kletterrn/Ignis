@@ -139,6 +139,7 @@ function selectObservation(o) {
   const evidence=element('div','verification-evidence');
   evidence.append(element('strong','',industrial(o)?'Industriekontext · keine Brandbestätigung':verificationLabel(o.verification)),element('p','',o.verification_detail||'Kein zusätzlicher Abgleich verfügbar.'),element('p','','Kein bestätigter Waldbrand. Prüfe offizielle Meldungen. Das Satellitenbild ist kein Livebild.'));
   content.append(evidence);
+  window.IgnisForecast?.offerObservation(content,o);
   popup=new maplibregl.Popup({offset:12,maxWidth:'320px'}).setLngLat(coordinates).setDOMContent(content).addTo(map);
 }
 function render() {

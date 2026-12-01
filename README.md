@@ -12,6 +12,12 @@ Unter **Darstellung → 3D-Gelände** wird ein echtes Höhenmodell mit Höhenma�
 
 Die lokale Konsole enthält zusätzlich **Stereo-Tiefe mit drehbarer 3D-Punktwolke** und **radiometrische Thermalauswertung**. Benötigt werden echte Kalibrierparameter/synchrone Bildpaare bzw. orthorektifizierte Temperatur-GeoTIFFs mit Sensor-Metadaten. [SENSOR_GUIDE.md](SENSOR_GUIDE.md) dokumentiert Formate, Grenzen, Exporte und reproduzierbare synthetische Testdaten. Normales Video liefert keine Temperaturen; Stereo-Kamerakoordinaten liefern ohne georeferenzierten Kamerapose-Nachweis keinen Brandort.
 
+## Ausbreitungsmodell
+
+Der Abschnitt **Ausbreitungsmodell** rechnet auf Anforderung im Browser, wie weit sich ein Feuer ohne Brandbekämpfung in 3, 6 oder 12 Stunden ausbreiten könnte. Start ist ein gesetzter Zündpunkt, ein Wärmehinweis (Sensorumfeld als ungeprüfte Startannahme) oder eine freigegebene Brandfläche. Grundlage sind das Rothermel-Bodenfeuermodell mit 13 Standard-Brennstoffmodellen, stündliches DWD-ICON-Wetter über Open-Meteo, Hangneigung aus dem Terrain-Tiles-Höhenmodell und Landbedeckung aus OpenStreetMap-Vektorkacheln (OpenFreeMap). Die Karte zeigt Isochronen für ein **Basisszenario** (Bodenfeuer bei Prognosewind) und ein **ungünstiges Szenario** (Böen, Windrichtung ±20°, trockenerer Brennstoff, Unterwuchs, mögliches Kronenfeuer); dazu Flammenlänge, Einordnung der Bekämpfbarkeit, erreichte Orte mit frühester Modellzeit und GeoJSON-Export. Für Übungen kann ein eigenes Wetterszenario gesetzt werden.
+
+Das ist eine Modellrechnung mit offengelegten Annahmen, keine Vorhersage der tatsächlichen Brandentwicklung: ohne Flugfeuer, ohne Straßen als Barrieren, ohne Kenntnis des realen Bewuchszustands. Die Gleichungen sind rechnerisch gegen den BehavePlus-Referenzfall geprüft, **nicht gegen reale Brände in Deutschland**. [SPREAD_MODEL.md](SPREAD_MODEL.md) beschreibt Methode, Szenarien, Grenzen und Prüfstand.
+
 ## Start unter Windows
 
 Voraussetzung: [uv](https://docs.astral.sh/uv/), Python 3.11–3.13 (uv kann Python bereitstellen).

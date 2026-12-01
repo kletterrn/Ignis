@@ -2,6 +2,15 @@
 
 This is an implemented field-pilot platform, with significant detection and field-validation limits. It is not an operational wildfire warning system.
 
+## Spread model increment · 1 December 2026
+
+The dashboard now contains an on-request spread model; method, scenario assumptions and limits are in [SPREAD_MODEL.md](SPREAD_MODEL.md). It is a scenario calculation and **has not been compared with the progression of any real fire**.
+
+- 18 new JavaScript checks (23 in total). The Rothermel implementation matches the BehavePlus V6 verification case for fuel model 10 within 0.3 % and stays within a plausibility band of the published 1982 table for all 13 fuel models. The grid simulation reproduces the analytical ellipse (head distance within 3 %, area within 10 %), follows an hourly wind shift, runs faster upslope, stops at closed barriers, holds through wet or snow-covered hours and applies crown fire only above the initiation threshold. Isochrone polygons, land-cover rasterization with holes and the vector-tile reader are covered.
+- Browser runs with real DWD ICON weather, Terrain Tiles elevation and OpenStreetMap land cover near Treuenbrietzen and Jüterbog, in the Spreewald region and in Mecklenburg, from a hand-set point, a synthetic thermal observation and a synthetic perimeter: results appear within a few seconds; model layers survive basemap and 3D switches; a start on water, wet-weather stalling, invalid custom weather and phone width behave as described. No synthetic observation or perimeter was stored or published.
+- A first implementation queried land cover from the public Overpass API. During testing both public instances returned HTTP 502 or timed out for more than 30 seconds, so land cover now comes from OpenFreeMap vector tiles. Those tiles do not carry leaf type; forest type is therefore an explicit user choice defaulting to conifer.
+- Not verified: agreement with observed fire growth, fuel-model choice for German stands, the canopy wind reduction, the crown-fire assumptions, and how often a real fire stays inside the unfavourable isochrone. Spotting, suppression and barriers narrower than a grid cell are not modelled. Provider outages degrade visibly: no weather gives an error message, no elevation gives flat terrain with a note, no land cover gives uniform forest with a warning. Each path was exercised in the browser by blocking the provider; real outages of each provider were not observed.
+
 ## Current camera and map refinement
 
 See [the complete camera report](validation/CAMERA_REFINEMENT.md): 72 real video files, 35 development /37 reserved; positive clips detected **11/41 →26/41**, five false smoke alerts unchanged over 21.13 decoded negative minutes. Reserved positive clips **5/21 →11/21**, three false alerts unchanged. Faint smoke remains poor (11/33 positive archive frames). This is an improvement in supervised flame review, **not operational acceptance**.
@@ -90,6 +99,6 @@ Mighty Mongoose v5.1.0 and Tenacious Tiger v8.3.0 were also explored on a small 
 - The old public NASA/CARTO values were removed from the local configuration and the tracked `.env` was deleted. Provider-side revocation was not performed; historical Git commits still contain the former file.
 - No physical camera, RTSP endpoint, thermal sensor or drone was available. Real hardware reconnection, device timestamps, calibration, field georeferencing and thermal interpretation remain unverified.
 - Real Sentinel segmentation has not been compared against dated Copernicus ground references. The comparison tool reports overlap, area error and Hausdorff distance when matching candidate/reference polygons are supplied. No real-world perimeter accuracy figure is claimed.
-- No real-world direction/velocity accuracy, uptime guarantee, emergency-response acceptance or predictive spread capability is claimed. Weather is modeled context; area change is derived only from compatible approved observations.
+- No real-world direction/velocity accuracy, uptime guarantee or emergency-response acceptance is claimed. The spread model is an unvalidated scenario calculation, not a prediction of the real fire. Weather is modeled context; measured area change is derived only from compatible approved observations.
 - Browser resizing, touch interaction and prolonged multi-day soak behavior have not been comprehensively validated.
 - Current Shapely/PyTorch versions emit upstream deprecation warnings; execution and checks pass. The warnings are not hidden.

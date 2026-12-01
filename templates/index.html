@@ -16,6 +16,10 @@
   <script src="{{ asset_url('verification.js') }}" defer></script>
   <script src="{{ asset_url('app.js') }}" defer></script>
   <script src="{{ asset_url('platform.js') }}" defer></script>
+  <script src="{{ asset_url('firemodel.js') }}" defer></script>
+  <script src="{{ asset_url('spread.js') }}" defer></script>
+  <script src="{{ asset_url('landcover.js') }}" defer></script>
+  <script src="{{ asset_url('forecast.js') }}" defer></script>
   {% if config_data.operator %}<script src="{{ asset_url('operator.js') }}" defer></script>{% endif %}
 </head>
 <body>
@@ -55,7 +59,7 @@
           <label class="map-select-label" for="map-dimension"><span class="control-label">Darstellung</span><select id="map-dimension" aria-describedby="terrain-note"><option value="2d">2D-Karte</option><option value="3d">3D-Gelände</option></select></label>
         </div>
         <div class="layer-row"><label class="layer-toggle"><input type="checkbox" id="show-hotspots" checked> Wärmehinweise</label><label class="layer-toggle"><input type="checkbox" id="show-zones" checked> Sensorumfelder</label><label class="layer-toggle"><input type="checkbox" id="show-industry" checked> Industrie</label></div>
-        <div class="map-wrap"><div id="map" aria-label="Interaktive Karte mit Wärmehinweisen"></div><div id="map-error" class="map-message" role="alert" hidden></div><div class="map-legend"><span><i class="legend-dot high"></i> Hoch</span><span><i class="legend-dot nominal"></i> Mittel</span><span><i class="legend-dot low"></i> Niedrig / unbekannt</span><span><i class="zone-key"></i> Sensorumfeld · keine Brandgrenze</span></div></div>
+        <div class="map-wrap"><div id="map" aria-label="Interaktive Karte mit Wärmehinweisen"></div><div id="map-error" class="map-message" role="alert" hidden></div><div id="spread-legend" class="spread-legend" hidden></div><div class="map-legend"><span><i class="legend-dot high"></i> Hoch</span><span><i class="legend-dot nominal"></i> Mittel</span><span><i class="legend-dot low"></i> Niedrig / unbekannt</span><span><i class="zone-key"></i> Sensorumfeld · keine Brandgrenze</span></div></div>
         <div class="map-footer"><span id="mapped-count">0 Hinweise</span><strong id="zone-count">0 Sensorumfelder</strong></div>
         <details class="map-details"><summary>Kartendetails · Hinweise sind unbestätigt</summary><p id="basemap-note" class="basemap-note" role="status">Kartendaten werden geladen …</p><p id="terrain-note" class="basemap-note" role="status">2D-Ansicht · Flächenangaben werden unabhängig von der Ansicht berechnet.</p><p id="verification-summary" class="basemap-note" aria-live="polite"></p></details>
       </article>
@@ -77,6 +81,39 @@
         <button id="export-geojson" type="button">GeoJSON</button>
       </article>
       <article class="platform-card"><h2>Wetter</h2><label>Modellpunkt <select id="weather-location" aria-label="Wetterstandort"></select></label><div id="weather-detail" class="weather-detail">Wetter wird geladen …</div><p class="metric-caption">Modellierter Wind · keine gemessene Brandausbreitung</p><details class="source-details"><summary>Quellenstatus</summary><div id="feed-health" class="feed-health"></div></details></article>
+    </section>
+    <section class="platform-card spread-card" id="spread" aria-labelledby="spread-title">
+      <h2 id="spread-title">Ausbreitungsmodell <span class="model-tag">Modellrechnung · nicht validiert</span></h2>
+      <p class="spread-lead">Rechnet aus Windprognose, Brennstofffeuchte, Gelände und Landbedeckung, wie weit sich ein Feuer ohne Brandbekämpfung in den nächsten Stunden ausbreiten könnte: als Basisszenario (Bodenfeuer bei Prognosewind) und als ungünstiges Szenario. Hilfsmittel für Lagebeurteilung und Übung – ersetzt weder Erkundung noch Einsatzleitung.</p>
+      <div class="spread-controls">
+        <button id="spread-pick" type="button">Zündpunkt auf Karte setzen</button>
+        <label>Zeitraum <select id="spread-horizon"><option value="3">3 Stunden</option><option value="6" selected>6 Stunden</option><option value="12">12 Stunden</option></select></label>
+        <label>Wetter <select id="spread-weather"><option value="forecast" selected>Prognose DWD ICON</option><option value="custom">Eigenes Szenario</option></select></label>
+        <label>Brennstoff <select id="spread-fuel"><option value="auto" selected>Landbedeckung (OpenStreetMap)</option><option value="5">Einheitlich: Nadel-/Mischwald</option><option value="4">Einheitlich: Laubwald</option><option value="1">Einheitlich: Gras / Getreide</option><option value="3">Einheitlich: Heide / Gebüsch</option></select></label>
+        <label>Wald <select id="spread-forest"><option value="5" selected>Nadel- / Mischwald</option><option value="4">Laubwald</option></select></label>
+        <label>Acker <select id="spread-crops"><option value="auto" selected>nach Jahreszeit</option><option value="yes">brennbar (reif / Stoppeln)</option><option value="no">nicht brennbar (grün / kahl)</option></select></label>
+      </div>
+      <div id="spread-custom" class="spread-controls" hidden>
+        <label>Wind km/h <input id="spread-wind" type="number" min="0" max="150" value="25"></label>
+        <label>Wind aus (°) <input id="spread-direction" type="number" min="0" max="360" value="90"></label>
+        <label>Böen km/h <input id="spread-gust" type="number" min="0" max="200" value="45"></label>
+        <label>Temperatur °C <input id="spread-temp" type="number" min="-20" max="50" value="30"></label>
+        <label>Luftfeuchte % <input id="spread-humidity" type="number" min="1" max="100" value="25"></label>
+      </div>
+      <div class="spread-actions">
+        <button id="spread-run" class="spread-primary" type="button" disabled>Berechnen</button>
+        <button id="spread-clear" type="button" disabled>Entfernen</button>
+        <button id="spread-export" type="button" disabled>GeoJSON</button>
+        <label class="spread-toggle"><input id="show-spread" type="checkbox" checked> Auf Karte zeigen</label>
+      </div>
+      <p id="spread-source" class="spread-note"></p>
+      <p id="spread-status" class="spread-status" role="status" aria-live="polite"></p>
+      <div id="spread-result" class="spread-result" hidden></div>
+      <details class="source-details"><summary>Annahmen und Grenzen</summary>
+        <p>Bodenfeuer nach Rothermel (1972) mit 13 Standard-Brennstoffmodellen; Wind und Hangneigung formen eine Ellipse, die Ausbreitung folgt dem schnellsten Weg über ein Gitter (Minimum Travel Time). Das Wetter stammt stündlich aus DWD ICON über Open-Meteo, das Gelände aus dem offenen Terrain-Tiles-Höhenmodell, die Landbedeckung aus OpenStreetMap-Vektorkacheln (OpenFreeMap). Die Kacheln unterscheiden Laub- und Nadelwald nicht; die Waldart wird deshalb oben gewählt, Standard ist der schneller brennende Nadel-/Mischwald.</p>
+        <p>Basis: Bodenfeuer bei Prognosewind, Nadelwald als lockere Streu, Laubwald als kompakte Streu, Grünland als abgereiftes kurzes Gras; Acker brennt nur von Juni bis September (umstellbar). Ungünstig: Wind auf halbem Weg zu den Böen, Windrichtung ±20°, zwei Prozentpunkte trockenerer Brennstoff, Wald mit Unterwuchs und mögliches Kronenfeuer (Kronenansatz 2 m). Gewässer, bebaute Flächen und Abbauflächen brennen nicht. An Tagen mit Kronenfeuer liegt die wirkliche Ausbreitung eher zwischen beiden Szenarien als beim Basisszenario.</p>
+        <p>Nicht enthalten: Brandbekämpfung, Flugfeuer, Straßen und schmale Gräben als Barrieren, tatsächlicher Bewuchs- und Reifezustand, Totholz, Munitionsbelastung, lokale Winde. Ein Wärmehinweis ist kein bestätigter Brand; sein Sensorumfeld dient nur als Startannahme. Das Modell wurde rechnerisch gegen BehavePlus geprüft, aber nicht gegen reale Brände in Deutschland. Entscheidungen im Einsatz trifft die Einsatzleitung nach eigener Erkundung.</p>
+      </details>
     </section>
     {% if config_data.operator %}{% include 'operator.html' %}{% endif %}
 

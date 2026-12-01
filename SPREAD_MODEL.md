@@ -1,0 +1,128 @@
+# Spread model · scenario projection, not a forecast of the real fire
+
+The dashboard section **Ausbreitungsmodell** estimates how far a fire could
+spread within 3, 6 or 12 hours if nobody fought it. It runs entirely in the
+browser, on request, for one of three starting assumptions:
+
+- a hand-set ignition point (starts at the moment of the calculation),
+- a satellite thermal observation: its approximate sensor footprint is ignited
+  at the overpass time (an unverified starting assumption, not a mapped fire),
+- an approved, published perimeter (ignited as mapped; starts at its
+  acquisition time when that is less than 24 hours old, otherwise now).
+
+It is an aid for situation assessment, planning and exercises. It has **not
+been validated against real fires in Germany** and must not replace
+reconnaissance or the incident commander's judgement.
+
+## What is calculated
+
+| Step | Method | Code |
+| --- | --- | --- |
+| Surface fire rate, intensity, flame length | Rothermel (1972) with the Albini (1976) and BEHAVE revisions as documented by Andrews (2018, RMRS-GTR-371); the 13 standard fuel models of Anderson (1982) | `static/firemodel.js` |
+| Wind and slope | Vector addition of wind and slope factors, effective wind speed, Rothermel wind limit, length-to-breadth ratio 1 + 0.25 × effective midflame wind (mi/h) | `static/firemodel.js` |
+| Wind reduction | 10 m wind → 20 ft (÷ 1.15); open fuels by Albini & Baughman (1979); below a forest canopy a fixed factor (0.2 base, 0.3 unfavourable) | `static/firemodel.js` |
+| Dead fuel moisture | Equilibrium moisture (Simard 1968) followed with 1 / 10 / 100 h time lags over the preceding days; rain sets fine fuel to 35 % (NFDRS convention). Wetting of the heavier classes is a stated simplification | `static/firemodel.js` |
+| Crown fire (unfavourable scenario only) | Van Wagner (1977) initiation threshold with an assumed 2 m canopy base and 100 % foliar moisture; active crown rate of Rothermel (1991), 3.34 × fuel model 10 at 40 % of the 20 ft wind | `static/firemodel.js` |
+| Growth over the landscape | Minimum travel time on a square grid (after Finney 2002), 16 neighbours, hourly changing weather, elliptical spread from each cell, half of each step at the source and half at the target cell's rate | `static/spread.js` |
+| Isochrones | Marching squares on arrival times; closed GeoJSON rings with holes | `static/spread.js` |
+| Land cover | OpenStreetMap vector tiles (OpenMapTiles schema, served by OpenFreeMap), decoded by a small built-in reader | `static/landcover.js` |
+| Data loading, scenarios, panel, map layers | | `static/forecast.js` |
+
+Inputs: hourly DWD ICON weather through Open-Meteo for the start location
+(wind, gusts, direction, temperature, humidity, precipitation, snow depth; three
+days back for the moisture spin-up), Terrain Tiles elevation for slope and
+aspect, and mapped land cover. The grid adapts to the result: 15 m cells for a
+slow surface fire, up to 100 m cells on at most 20 km × 20 km for a fast run.
+
+## The two scenarios
+
+| | Base | Unfavourable |
+| --- | --- | --- |
+| Wind | forecast mean wind | halfway between mean wind and gusts; direction −20°, 0°, +20° (earliest arrival of the three runs) |
+| Dead fuel moisture | as calculated | 2 percentage points drier (not below 3 %) |
+| Live fuel moisture | herbaceous 90 %, woody 100 % | herbaceous 60 %, woody 80 % |
+| Conifer / mixed forest | fuel model 9, loose litter | fuel model 10, litter with understory; crown fire possible |
+| Broadleaf forest | fuel model 8, compact litter | fuel model 9 |
+| Heath, scrub, bog | fuel model 5 | fuel model 5 |
+| Grassland | fuel model 1, cured short grass | fuel model 1 |
+| Arable land | fuel model 1 from June to September, otherwise does not burn (switchable) | same |
+| Water, built-up areas, quarries, sand, rock | do not burn | do not burn |
+
+The base scenario contains surface fire only. On days when crowns burn it
+underestimates spread in conifer stands; the real fire is then more likely to
+lie between the two scenarios. The vector tiles do not distinguish broadleaf
+from conifer forest, so the forest type is chosen in the panel and defaults to
+the faster conifer assumption. Land without mapped cover counts as grassland.
+
+The flame-length interpretation (direct attack, engines needed, crown fire and
+spotting possible, attack at the head ineffective) follows the US fire
+characteristics chart of Andrews & Rothermel (1982) and is shown as an
+orientation value, not a German tactical standard.
+
+## Not modelled
+
+- Fire-fighting of any kind, including fire breaks created during the incident.
+- Spotting. Roads, railways, ditches and other barriers narrower than a grid
+  cell. A wide motorway therefore does not stop the modelled fire.
+- The actual condition of vegetation: greenness, curing, dead wood, stand age,
+  understory, drought stress, ammunition-contaminated areas.
+- Local winds, gust fronts, thunderstorm outflows, fire-induced wind.
+- Peat and ground fires, smouldering, re-ignition after rain beyond the simple
+  rule that a wet fire waits and resumes when fuel dries.
+- Uncertainty of the weather forecast beyond the ±20° / gust variation.
+
+A satellite thermal observation is not a confirmed wildfire. Its position is
+uncertain by roughly the sensor footprint and it may be minutes to hours old
+when it reaches the dashboard. The modelled spread from such a point is a
+"what if this is a fire" calculation.
+
+## Verification that has been done
+
+- The fire-behaviour equations reproduce the BehavePlus V6 verification case
+  for fuel model 10 (moisture 5 / 7 / 9 / 50 / 150 %, 880 ft/min midflame wind
+  across a 25 % slope) within 0.3 %: no-wind rate, wind and slope factors,
+  heading rate and direction, effective wind, length-to-breadth ratio and heat
+  per unit area. The remaining difference comes from rounding of fuel loads.
+  The equations were also compared line by line with the open-source
+  BehavePlus implementation `fire-behavior-simulator` (C. Bevins, MIT), which
+  is not included or executed.
+- All 13 fuel models stay within a plausibility band of the 1982 published
+  table (flame length within 12 %; rate of spread within 10 % for dead-fuel
+  models and 30 % for models with live fuel, whose formulation changed later).
+- The grid simulation reproduces the analytical ellipse for uniform fuel and
+  steady wind (head distance within 3 %, area within 10 %), turns with an hourly
+  wind shift, runs faster upslope, stops at closed barriers including diagonal
+  ones, waits through wet or snow-covered hours, and applies crown fire only
+  above the threshold in the listed stands.
+- Isochrone polygons are closed, correctly oriented and match the counted cell
+  area within 8 %; land-cover polygons with holes rasterize correctly; the
+  vector-tile reader is tested against hand-encoded tiles.
+- Browser runs on 1 December 2026 with real terrain, real land cover and both
+  forecast and custom weather, from all three kinds of starting assumption.
+
+Run the checks with `node --test tests/*.test.cjs`.
+
+## Verification that has not been done
+
+No comparison with the observed progression of any real fire. No calibration
+of fuel models, canopy sheltering or crown-fire assumptions for German forests.
+No assessment of how often the real fire stays inside the unfavourable
+isochrone. Until such comparisons exist, treat every line on the map as the
+output of a calculation with stated assumptions.
+
+## References
+
+Anderson, H. E. (1982). Aids to determining fuel models for estimating fire
+behavior. USDA Forest Service GTR INT-122. · Andrews, P. L. (2018). The
+Rothermel surface fire spread model and associated developments. RMRS-GTR-371.
+· Andrews, P. L. & Rothermel, R. C. (1982). Charts for interpreting wildland
+fire behavior characteristics. GTR INT-131. · Albini, F. A. (1976). Estimating
+wildfire behavior and effects. GTR INT-30. · Albini, F. A. & Baughman, R. G.
+(1979). Estimating windspeeds for predicting wildland fire behavior. RP
+INT-221. · Finney, M. A. (2002). Fire growth using minimum travel time methods.
+Canadian Journal of Forest Research 32. · Rothermel, R. C. (1972). A
+mathematical model for predicting fire spread in wildland fuels. RP INT-115. ·
+Rothermel, R. C. (1991). Predicting behavior and size of crown fires in the
+Northern Rocky Mountains. RP INT-438. · Simard, A. J. (1968). The moisture
+content of forest fuels. · Van Wagner, C. E. (1977). Conditions for the start
+and spread of crown fire. Canadian Journal of Forest Research 7.
