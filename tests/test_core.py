@@ -180,6 +180,72 @@ def test_scheduled_collection_rounds_are_bounded_and_yield_to_a_recent_run(tmp_p
     published['status']='pending'
     with pytest.raises(SystemExit):job.main()
 
+def test_repeated_and_overlapping_collections_keep_one_record_per_observation(tmp_path,monkeypatch):
+    from services import collector
+    monkeypatch.setattr(collector,'fetch_observations',lambda key,source,area,days:parse_firms_csv(CSV) if source=='VIIRS_NOAA21_NRT' else [])
+    monkeypatch.setattr(collector,'annotate_industry',lambda records:{'status':'connected'})
+    monkeypatch.setattr(collector,'fetch_weather',lambda lat,lon,key:{'id':key})
+    # Two runs with separate local stores, as two overlapping GitHub runs have, and one run that repeats.
+    first,second=Store(tmp_path/'a.sqlite'),Store(tmp_path/'b.sqlite')
+    payloads=[collector.collect(first,'key'),collector.collect(second,'key'),collector.collect(first,'key')]
+    ids=[[x['id'] for x in p['observations']] for p in payloads]
+    assert ids[0]==ids[1]==ids[2] and len(ids[0])==1 and len(ids[0][0])==32
+    assert len(first.all('observations'))==1
+    # The cloud API stores by (kind, id) with ON CONFLICT DO UPDATE, so the same id overwrites.
+    route=open('site/lib/api.ts',encoding='utf-8').read()
+    assert 'ON CONFLICT(kind,id) DO UPDATE' in route
+    # One collection asks FIRMS once per satellite source: four area requests.
+    asked=[]
+    monkeypatch.setattr(collector,'fetch_observations',lambda key,source,area,days:asked.append((source,days)) or [])
+    collector.collect(first,'key');assert len(asked)==4 and {d for _,d in asked}=={2}
+
+def test_collection_chain_starts_exactly_one_successor():
+    from scripts import chain
+    env={'GITHUB_REPOSITORY':'owner/repo','GITHUB_TOKEN':'secret-token','GITHUB_REF_NAME':'main','GITHUB_RUN_ID':'7'}
+    calls=[]
+    def api(runs,fail=0):
+        state={'fail':fail}
+        def request(method,url,**kwargs):
+            calls.append((method,url,kwargs))
+            if state['fail']:
+                state['fail']-=1;raise httpx.ConnectError('down')
+            response=Mock();response.raise_for_status.return_value=response;response.json.return_value={'workflow_runs':runs};return response
+        return request
+    done=[{'id':5,'status':'completed'},{'id':7,'status':'in_progress'}]
+    # Nothing else on its way: start one successor on the same ref, marked as chained.
+    assert chain.ensure_successor(env,api(done))=='started'
+    assert [c[0] for c in calls]==['GET','POST'] and calls[1][1].endswith('/repos/owner/repo/actions/workflows/collect.yml/dispatches')
+    assert calls[1][2]['json']=={'ref':'main','inputs':{'chained':'true'}}
+    # Another run is queued, waiting on the timer or running: do not start a second chain.
+    for status in ('queued','waiting','pending','requested','in_progress'):
+        calls.clear();assert chain.ensure_successor(env,api(done+[{'id':8,'status':status}]))=='exists'
+        assert [c[0] for c in calls]==['GET']
+    assert chain.successor_exists(done,'7') is False and chain.successor_exists(done,'6') is True
+    # The owner's off switch and a missing token start nothing and call nothing.
+    calls.clear()
+    assert chain.ensure_successor({**env,'COLLECT_CHAIN':'off'},api(done))=='disabled'
+    assert chain.ensure_successor({**env,'GITHUB_TOKEN':''},api(done))=='configuration_missing' and not calls
+    # A short outage is retried; a lasting one is reported and ends after three attempts.
+    pauses=[]
+    assert chain.ensure_successor(env,api(done,fail=1),pauses.append)=='started' and pauses==[5]
+    calls.clear();pauses.clear()
+    assert chain.ensure_successor(env,api(done,fail=9),pauses.append)=='failed' and len(calls)==3 and pauses==[5,10]
+
+def test_collection_chain_reports_without_the_token(monkeypatch,capsys):
+    from scripts import chain
+    monkeypatch.setattr(chain,'ensure_successor',lambda:'started')
+    chain.main();assert capsys.readouterr().out=='Next collection: started\n'
+    monkeypatch.setattr(chain,'ensure_successor',lambda:'failed')
+    with pytest.raises(SystemExit):chain.main()
+
+def test_collect_workflow_keeps_watchdog_single_group_and_bounded_rounds():
+    text=open('.github/workflows/collect.yml',encoding='utf-8').read()
+    assert "cron: '7,22,37,52 * * * *'" in text and 'group: ignis-collector' in text and 'cancel-in-progress: false' in text
+    assert "inputs.chained && 'collector-takt' || ''" in text and 'deployment: false' in text
+    assert 'actions: write' in text and 'contents: read' in text
+    assert "if: ${{ !cancelled() }}" in text and 'python -m scripts.chain' in text
+    assert "vars.IGNIS_COLLECT_CHAIN == 'off' && (vars.IGNIS_COLLECT_ROUNDS || '3') || '1'" in text
+
 def test_outbox_network_recovery(tmp_path,monkeypatch):
     from services.collector import flush_outbox
     store=Store(tmp_path/'outbox.sqlite');store.queue({'incidents':[],'perimeters':[]})
