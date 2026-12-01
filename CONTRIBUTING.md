@@ -28,7 +28,8 @@ private evidence. Never send fixture incidents to the production Site.
 
 Include a regression check for changed behavior and separate demonstrated checks
 from field claims. Camera scores are not calibrated probabilities; hotspots are
-not confirmed fires; wind is not measured fire movement. Preserve that distinction.
+not confirmed fires; wind is not measured fire movement; modelled spread is not an
+observed fire front. Preserve that distinction.
 Do not add area, height or location measurements without valid georeferencing and
 provenance. Report model performance on independent data, including false alerts.
 

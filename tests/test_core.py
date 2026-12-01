@@ -127,6 +127,59 @@ def test_observation_windows(client):
     assert client.get('/api/observations?sources=nope').status_code==400
     assert client.get('/api/observations').json['observations']==[]
 
+def feed(client,status,success_minutes,checked_minutes=None,key='VIIRS_NOAA21_NRT'):
+    import app
+    now=datetime.now(timezone.utc);at=lambda minutes:(now-timedelta(minutes=minutes)).isoformat()
+    app.store.put('sources',{'id':key,'label':key,'status':status,'count':1,'checked_at':at(success_minutes if checked_minutes is None else checked_minutes),'last_success_at':at(success_minutes)})
+    return client.get('/api/observations?sources=VIIRS_NOAA21_NRT,MODIS_NRT' if key=='MODIS_NRT' else '/api/observations').json
+
+def test_late_collector_is_stale_with_data_but_failed_provider_is_unavailable(client):
+    import app
+    now=datetime.now(timezone.utc)
+    app.store.put('observations',{'id':'old','dataset':'VIIRS_NOAA21_NRT','acquired_at':(now-timedelta(hours=12)).isoformat(),'latitude':50,'longitude':10})
+    # The collector last succeeded eleven hours ago: old data, still data.
+    data=feed(client,'connected',660)
+    assert data['status']=='stale' and data['sources'][0]['status']=='stale'
+    assert [x['id'] for x in data['observations']]==['old']
+    assert data['last_success_at']==data['sources'][0]['last_success_at'] and data['stale_after_minutes']==45
+    assert datetime.fromisoformat(data['generated_at'])-datetime.fromisoformat(data['last_success_at'])>timedelta(hours=10)
+    # The provider failed on the last attempt: unavailable, whatever the age of the last success.
+    for success,checked in ((660,2),(20,2)):
+        data=feed(client,'unavailable',success,checked)
+        assert data['status']=='unavailable' and data['sources'][0]['status']=='unavailable'
+        assert [x['id'] for x in data['observations']]==['old']
+    # The threshold stays at 45 minutes.
+    assert feed(client,'connected',44)['status']=='connected'
+    assert feed(client,'connected',46)['status']=='stale'
+    # One stale and one failed source is still stale overall; one fresh source makes it partial.
+    assert feed(client,'unavailable',660,2,'MODIS_NRT')['status']=='stale'
+    assert feed(client,'connected',1,key='MODIS_NRT')['status']=='partial'
+
+def test_scheduled_collection_rounds_are_bounded_and_yield_to_a_recent_run(tmp_path,monkeypatch):
+    from scripts import collect as job
+    monkeypatch.chdir(tmp_path);monkeypatch.setattr(job,'load_dotenv',lambda:None)
+    for name in ('IGNIS_SITE_URL','COLLECT_ROUNDS','COLLECT_PAUSE_SECONDS','COLLECT_MIN_INTERVAL_SECONDS'):monkeypatch.delenv(name,raising=False)
+    calls,sleeps,published=[],[],{'status':'synced'}
+    monkeypatch.setattr(job,'collect',lambda *a,**k:calls.append(1) or {'observations':[],'sources':[],'weather':[]})
+    monkeypatch.setattr(job,'flush_outbox',lambda *a,**k:published)
+    monkeypatch.setattr(job.time,'sleep',sleeps.append)
+    job.main();assert len(calls)==1 and not sleeps
+    # A misconfigured round count cannot turn the job into a loop.
+    monkeypatch.setenv('COLLECT_ROUNDS','99');monkeypatch.setenv('COLLECT_PAUSE_SECONDS','99999')
+    calls.clear();job.main();assert len(calls)==job.MAX_ROUNDS==4 and sleeps==[job.MAX_PAUSE_SECONDS]*3
+    # A run that starts right after another one published does not collect again.
+    health=Mock();health.raise_for_status.return_value=health
+    at=lambda minutes:(datetime.now(timezone.utc)-timedelta(minutes=minutes)).isoformat().replace('+00:00','Z')
+    health.json.return_value={'sources':[{'id':'VIIRS_NOAA21_NRT','checked_at':at(2)},{'id':'weather_north','checked_at':at(0)}],'perimeters':[]}
+    monkeypatch.setattr(job.httpx,'get',lambda *a,**k:health)
+    monkeypatch.setenv('IGNIS_SITE_URL','https://example.test');monkeypatch.setenv('COLLECT_MIN_INTERVAL_SECONDS','600')
+    calls.clear();sleeps.clear();job.main();assert not calls and not sleeps
+    health.json.return_value={'sources':[{'id':'VIIRS_NOAA21_NRT','checked_at':at(20)}],'perimeters':[]}
+    job.main();assert len(calls)==4
+    # A final round that is not published still fails the run.
+    published['status']='pending'
+    with pytest.raises(SystemExit):job.main()
+
 def test_outbox_network_recovery(tmp_path,monkeypatch):
     from services.collector import flush_outbox
     store=Store(tmp_path/'outbox.sqlite');store.queue({'incidents':[],'perimeters':[]})

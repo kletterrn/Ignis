@@ -18,6 +18,15 @@ const change=z.object({status:z.enum(["measured","insufficient_evidence"]),kind:
 const perimeter=z.object({id,incident_id:id,geometry,coverage:geometry,burned_area_ha:number.positive(),enclosed_area_ha:number.positive(),area_crs:z.literal("EPSG:3035"),acquired_at:time,created_at:time,reviewed_at:time,review_state:z.literal("approved"),method:z.string().max(80),resolution_m:number.positive().max(1000).nullable(),footprint_kind:z.enum(["burned","active"]),provenance:z.string().max(500),change:change.optional()}).strict();
 export const collectorBatch=z.object({observations:z.array(observation).max(250),sources:z.array(source).max(100),weather:z.array(weather).max(100)}).strict();
 export const operatorBatch=z.object({incidents:z.array(incident).max(20),perimeters:z.array(perimeter).max(100),evidence:z.array(z.object({id,incident_id:id,jpeg:z.string().max(500000)}).strict()).max(5).optional()}).strict();
+export const STALE_AFTER_MINUTES=45;
+// Old data from a successful retrieval is "stale"; a failed last attempt stays "unavailable".
 export function sourceStatus(s:any,now=Date.now()) {
-  return {...s,status:s.last_success_at&&now-Date.parse(s.last_success_at)>45*60000?"stale":s.status};
+  return {...s,status:s.status==="connected"&&s.last_success_at&&now-Date.parse(s.last_success_at)>STALE_AFTER_MINUTES*60000?"stale":s.status};
+}
+export function feedStatus(states:{status:string}[]) {
+  const good=states.filter(x=>x.status==="connected").length;
+  if(good===states.length)return "connected";
+  if(good)return "partial";
+  if(states.some(x=>x.status==="stale"))return "stale";
+  return states.every(x=>x.status==="configuration_missing")?"configuration_missing":"unavailable";
 }

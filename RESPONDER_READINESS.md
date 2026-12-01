@@ -15,12 +15,16 @@ an open-source license do not establish field reliability.
   temperature/threshold-footprint measurements; see SENSOR_GUIDE.md.
 - Local-only raw footage and credentials; explicit selected-evidence publication,
   withdrawal and retriable outbox; independent collector / operator write tokens.
+- On-request spread model: unsuppressed base and unfavourable scenarios from
+  forecast weather, terrain and mapped land cover, compared with five past
+  fires; see SPREAD_MODEL.md.
 - Reproducible tests and replay fixtures. See VALIDATION.md for actual results.
 
 The 3D map drapes the same reviewed boundaries and weather on a bare-earth DEM.
 The vertical scale is 1:1. Hectares remain projected footprint areas. It does not
-measure flame height or volume, reconstruct drone meshes, perform physical camera
-calibration, or predict spread. The separate stereo adapter accepts supplied
+measure flame height or volume, reconstruct drone meshes or perform physical camera
+calibration. Modelled spread isochrones are a separate, clearly labelled
+scenario calculation and never an observed fire front. The separate stereo adapter accepts supplied
 calibration and synchronized pairs; its coordinates remain local to the camera.
 Terrain, satellite basemap and incident imagery can
 have different dates and resolutions. DEM relief is not survey-grade evidence.
@@ -34,6 +38,7 @@ have different dates and resolutions. DEM relief is not survey-grade evidence.
 | Physical hardware | Recorded replay and restart tests work | Real RTSP loss/reconnect, timestamp drift, device calibration, power/network interruption, sustained throughput and evidence provenance |
 | Perimeter quality | Geometry arithmetic and synthetic dNBR checks pass | Dated real Sentinel/drone comparisons against independent reference products; report IoU and delineation error separately from area arithmetic |
 | Movement interpretation | Compatible boundary differencing, missing-coverage and symmetric-growth guards | Field verification of observed growth and sampling limits; preserve uncertainty and avoid inferring the fire front from wind |
+| Spread model | Equations match the BehavePlus reference case; grid simulation matches the analytical ellipse; runs on real weather, terrain and land cover. Hindcast of five German fires: base scenario within a factor of about 2 of reported areas on three tuning fires and a factor of 4 on two test fires; unfavourable scenario above every reported area. Not a validation (validation/hindcast) | Fires with a recorded progression of the front, measured fuel loads and canopy assumptions agreed with forestry and fire-service experts, enough independent fires to state a hit rate for the unfavourable isochrone, and a procedure defining who may use the output for which decision |
 | Security / access | Loopback operator, CSRF/origin guards, write-role isolation and private evidence checks | Agency security review, token rotation/recovery exercise, audited operator access, approved camera placement and evidence retention policy |
 | Service resilience | GitHub collection and durable local publication retry demonstrated | Agreed availability/latency target, external monitoring and alert escalation, restore-tested backups, multi-day soak/load tests and a responsible on-call operator |
 | Incident use | Human review and public withdrawal supported | Named agency sponsor, documented operating procedure, operator training and signed acceptance criteria |

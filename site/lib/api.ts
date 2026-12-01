@@ -1,5 +1,5 @@
 import { env } from "cloudflare:workers";
-import { collectorBatch,operatorBatch,sourceStatus } from "./validation";
+import { collectorBatch,operatorBatch,sourceStatus,feedStatus,STALE_AFTER_MINUTES } from "./validation";
 const sources={VIIRS_NOAA21_NRT:"NOAA-21 · VIIRS",VIIRS_NOAA20_NRT:"NOAA-20 · VIIRS",VIIRS_SNPP_NRT:"Suomi-NPP · VIIRS",MODIS_NRT:"Terra / Aqua · MODIS"};
 const json=(body:any,status=200)=>Response.json(body,{status,headers:{"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
 async function equal(a:string,b:string) {
@@ -66,8 +66,7 @@ async function route(request:Request) {
       const observations=raw.results.map(x=>JSON.parse(x.body)).filter(x=>selected.includes(x.dataset));
       const all=await list("sources");
       const states=selected.map(id=>sourceStatus(all.find(x=>x.id===id)||{id,label:(sources as any)[id],status:"configuration_missing",count:0}));
-      const good=states.filter(x=>x.status==="connected").length;
-      return json({observations,sources:states,status:good===states.length?"connected":good?"partial":states.every(x=>x.status==="configuration_missing")?"configuration_missing":"unavailable",checked_at:states.map(x=>x.checked_at||"").sort().at(-1)||null,hours,source:selected.join(","),area:"5.8,47.2,15.1,55.1",truncated:raw.results.length===20000,message:"Satellitenbeobachtungen · keine Brandbestätigung"});
+      return json({observations,sources:states,status:feedStatus(states),checked_at:states.map(x=>x.checked_at||"").sort().at(-1)||null,last_success_at:states.map(x=>x.last_success_at||"").sort().at(-1)||null,generated_at:now,stale_after_minutes:STALE_AFTER_MINUTES,hours,source:selected.join(","),area:"5.8,47.2,15.1,55.1",truncated:raw.results.length===20000,message:"Satellitenbeobachtungen · keine Brandbestätigung"});
     }
     if(path==="/api/v1/health")return json({sources:(await list("sources")).map(x=>sourceStatus(x)),checked_at:new Date().toISOString()});
     if(path==="/api/v1/weather")return json({weather:await list("weather")});

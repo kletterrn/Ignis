@@ -1,0 +1,44 @@
+Candidate definitions of the base scenario on: Treuenbrietzen 2018, Lübtheen 2019, Beelitz 2022
+Columns: typical factor between model and reported area (exp of the mean absolute log error, every fire weighted equally), bias factor (above 1: model burns more than reported), then model / reported per timed report.
+The first published definition is "conifer  9 · canopy wind 0.2 · gust share 0.00 · crown base none".
+
+conifer  2 · canopy wind  –  · gust share 0.00 · crown base 1.5 m     2.07   1.55   Treuenbrietzen 8 h ×0.65 | Lübtheen 3 h ×2.79, 4.27 h ×1.51, 19 h ×3.38 | Beelitz 5 h ×1.63, 12 h ×3.45
+conifer  2 · canopy wind  –  · gust share 0.00 · crown base none      2.08   1.59   Treuenbrietzen 8 h ×0.67 | Lübtheen 3 h ×2.79, 4.27 h ×1.51, 19 h ×3.39 | Beelitz 5 h ×1.68, 12 h ×3.70
+conifer  2 · canopy wind  –  · gust share 0.00 · crown base 3.0 m     2.08   1.59   Treuenbrietzen 8 h ×0.67 | Lübtheen 3 h ×2.79, 4.27 h ×1.51, 19 h ×3.39 | Beelitz 5 h ×1.68, 12 h ×3.70
+conifer  2 · canopy wind  –  · gust share 0.00 · crown base 2.0 m     2.09   1.57   Treuenbrietzen 8 h ×0.65 | Lübtheen 3 h ×2.79, 4.27 h ×1.51, 19 h ×3.36 | Beelitz 5 h ×1.68, 12 h ×3.58
+conifer 10 · canopy wind 0.3 · gust share 0.25 · crown base 1.5 m     2.09   2.06   Treuenbrietzen 8 h ×0.98 | Lübtheen 3 h ×3.27, 4.27 h ×1.71, 19 h ×4.90 | Beelitz 5 h ×1.89, 12 h ×4.69
+conifer 10 · canopy wind 0.3 · gust share 0.00 · crown base 1.5 m     3.42   0.55   Treuenbrietzen 8 h ×0.06 | Lübtheen 3 h ×1.88, 4.27 h ×1.03, 19 h ×2.46 | Beelitz 5 h ×1.20, 12 h ×1.97
+conifer 10 · canopy wind 0.3 · gust share 0.00 · crown base 2.0 m     3.43   0.37   Treuenbrietzen 8 h ×0.06 | Lübtheen 3 h ×0.57, 4.27 h ×0.43, 19 h ×0.95 | Beelitz 5 h ×1.20, 12 h ×1.71
+conifer  2 · canopy wind  –  · gust share 0.25 · crown base 2.0 m     3.46   3.46   Treuenbrietzen 8 h ×1.47 | Lübtheen 3 h ×6.17, 4.27 h ×3.11, 19 h ×8.21 | Beelitz 5 h ×3.31, 12 h ×8.28
+conifer  2 · canopy wind  –  · gust share 0.25 · crown base 1.5 m     3.46   3.46   Treuenbrietzen 8 h ×1.47 | Lübtheen 3 h ×6.17, 4.27 h ×3.11, 19 h ×8.21 | Beelitz 5 h ×3.31, 12 h ×8.29
+conifer  2 · canopy wind  –  · gust share 0.25 · crown base none      3.54   3.54   Treuenbrietzen 8 h ×1.56 | Lübtheen 3 h ×6.17, 4.27 h ×3.11, 19 h ×8.26 | Beelitz 5 h ×3.31, 12 h ×8.32
+conifer  2 · canopy wind  –  · gust share 0.25 · crown base 3.0 m     3.54   3.54   Treuenbrietzen 8 h ×1.56 | Lübtheen 3 h ×6.17, 4.27 h ×3.11, 19 h ×8.26 | Beelitz 5 h ×3.31, 12 h ×8.32
+conifer 10 · canopy wind 0.3 · gust share 0.25 · crown base none      4.07   0.30   Treuenbrietzen 8 h ×0.09 | Lübtheen 3 h ×0.22, 4.27 h ×0.10, 19 h ×0.45 | Beelitz 5 h ×1.01, 12 h ×1.75
+conifer 10 · canopy wind 0.3 · gust share 0.25 · crown base 3.0 m     4.07   0.30   Treuenbrietzen 8 h ×0.09 | Lübtheen 3 h ×0.22, 4.27 h ×0.10, 19 h ×0.45 | Beelitz 5 h ×1.01, 12 h ×1.75
+conifer 10 · canopy wind 0.3 · gust share 0.25 · crown base 2.0 m     4.07   0.84   Treuenbrietzen 8 h ×0.09 | Lübtheen 3 h ×3.27, 4.27 h ×1.71, 19 h ×3.57 | Beelitz 5 h ×1.89, 12 h ×2.89
+conifer  9 · canopy wind 0.3 · gust share 0.25 · crown base none      4.15   0.29   Treuenbrietzen 8 h ×0.08 | Lübtheen 3 h ×0.26, 4.27 h ×0.11, 19 h ×0.38 | Beelitz 5 h ×1.04, 12 h ×1.74
+conifer  9 · canopy wind 0.3 · gust share 0.25 · crown base 1.5 m     4.15   0.29   Treuenbrietzen 8 h ×0.08 | Lübtheen 3 h ×0.26, 4.27 h ×0.11, 19 h ×0.38 | Beelitz 5 h ×1.04, 12 h ×1.74
+conifer  9 · canopy wind 0.3 · gust share 0.25 · crown base 2.0 m     4.15   0.29   Treuenbrietzen 8 h ×0.08 | Lübtheen 3 h ×0.26, 4.27 h ×0.11, 19 h ×0.38 | Beelitz 5 h ×1.04, 12 h ×1.74
+conifer  9 · canopy wind 0.3 · gust share 0.25 · crown base 3.0 m     4.15   0.29   Treuenbrietzen 8 h ×0.08 | Lübtheen 3 h ×0.26, 4.27 h ×0.11, 19 h ×0.38 | Beelitz 5 h ×1.04, 12 h ×1.74
+conifer 10 · canopy wind 0.2 · gust share 0.25 · crown base 1.5 m     4.70   0.68   Treuenbrietzen 8 h ×0.05 | Lübtheen 3 h ×3.27, 4.27 h ×1.71, 19 h ×3.29 | Beelitz 5 h ×2.01, 12 h ×2.30
+conifer 10 · canopy wind 0.2 · gust share 0.25 · crown base 2.0 m     5.22   0.21   Treuenbrietzen 8 h ×0.05 | Lübtheen 3 h ×0.10, 4.27 h ×0.09, 19 h ×0.54 | Beelitz 5 h ×0.76, 12 h ×1.27
+conifer 10 · canopy wind 0.3 · gust share 0.00 · crown base none      5.46   0.18   Treuenbrietzen 8 h ×0.06 | Lübtheen 3 h ×0.20, 4.27 h ×0.08, 19 h ×0.31 | Beelitz 5 h ×0.43, 12 h ×0.94
+conifer 10 · canopy wind 0.3 · gust share 0.00 · crown base 3.0 m     5.46   0.18   Treuenbrietzen 8 h ×0.06 | Lübtheen 3 h ×0.20, 4.27 h ×0.08, 19 h ×0.31 | Beelitz 5 h ×0.43, 12 h ×0.94
+conifer 10 · canopy wind 0.2 · gust share 0.00 · crown base 1.5 m     5.65   0.19   Treuenbrietzen 8 h ×0.03 | Lübtheen 3 h ×0.07, 4.27 h ×0.21, 19 h ×0.54 | Beelitz 5 h ×0.85, 12 h ×1.22
+conifer 10 · canopy wind 0.2 · gust share 0.25 · crown base none      5.71   0.19   Treuenbrietzen 8 h ×0.05 | Lübtheen 3 h ×0.15, 4.27 h ×0.06, 19 h ×0.24 | Beelitz 5 h ×0.76, 12 h ×1.27
+conifer 10 · canopy wind 0.2 · gust share 0.25 · crown base 3.0 m     5.71   0.19   Treuenbrietzen 8 h ×0.05 | Lübtheen 3 h ×0.15, 4.27 h ×0.06, 19 h ×0.24 | Beelitz 5 h ×0.76, 12 h ×1.27
+conifer  9 · canopy wind 0.2 · gust share 0.25 · crown base none      6.14   0.17   Treuenbrietzen 8 h ×0.04 | Lübtheen 3 h ×0.17, 4.27 h ×0.06, 19 h ×0.19 | Beelitz 5 h ×0.74, 12 h ×1.14
+conifer  9 · canopy wind 0.2 · gust share 0.25 · crown base 1.5 m     6.14   0.17   Treuenbrietzen 8 h ×0.04 | Lübtheen 3 h ×0.17, 4.27 h ×0.06, 19 h ×0.19 | Beelitz 5 h ×0.74, 12 h ×1.14
+conifer  9 · canopy wind 0.2 · gust share 0.25 · crown base 2.0 m     6.14   0.17   Treuenbrietzen 8 h ×0.04 | Lübtheen 3 h ×0.17, 4.27 h ×0.06, 19 h ×0.19 | Beelitz 5 h ×0.74, 12 h ×1.14
+conifer  9 · canopy wind 0.2 · gust share 0.25 · crown base 3.0 m     6.14   0.17   Treuenbrietzen 8 h ×0.04 | Lübtheen 3 h ×0.17, 4.27 h ×0.06, 19 h ×0.19 | Beelitz 5 h ×0.74, 12 h ×1.14
+conifer  9 · canopy wind 0.3 · gust share 0.00 · crown base none      6.39   0.16   Treuenbrietzen 8 h ×0.05 | Lübtheen 3 h ×0.18, 4.27 h ×0.08, 19 h ×0.23 | Beelitz 5 h ×0.38, 12 h ×0.80
+conifer  9 · canopy wind 0.3 · gust share 0.00 · crown base 1.5 m     6.39   0.16   Treuenbrietzen 8 h ×0.05 | Lübtheen 3 h ×0.18, 4.27 h ×0.08, 19 h ×0.23 | Beelitz 5 h ×0.38, 12 h ×0.80
+conifer  9 · canopy wind 0.3 · gust share 0.00 · crown base 2.0 m     6.39   0.16   Treuenbrietzen 8 h ×0.05 | Lübtheen 3 h ×0.18, 4.27 h ×0.08, 19 h ×0.23 | Beelitz 5 h ×0.38, 12 h ×0.80
+conifer  9 · canopy wind 0.3 · gust share 0.00 · crown base 3.0 m     6.39   0.16   Treuenbrietzen 8 h ×0.05 | Lübtheen 3 h ×0.18, 4.27 h ×0.08, 19 h ×0.23 | Beelitz 5 h ×0.38, 12 h ×0.80
+conifer 10 · canopy wind 0.2 · gust share 0.00 · crown base none      9.60   0.10   Treuenbrietzen 8 h ×0.03 | Lübtheen 3 h ×0.10, 4.27 h ×0.04, 19 h ×0.16 | Beelitz 5 h ×0.24, 12 h ×0.62
+conifer 10 · canopy wind 0.2 · gust share 0.00 · crown base 2.0 m     9.60   0.10   Treuenbrietzen 8 h ×0.03 | Lübtheen 3 h ×0.10, 4.27 h ×0.04, 19 h ×0.16 | Beelitz 5 h ×0.24, 12 h ×0.62
+conifer 10 · canopy wind 0.2 · gust share 0.00 · crown base 3.0 m     9.60   0.10   Treuenbrietzen 8 h ×0.03 | Lübtheen 3 h ×0.10, 4.27 h ×0.04, 19 h ×0.16 | Beelitz 5 h ×0.24, 12 h ×0.62
+conifer  9 · canopy wind 0.2 · gust share 0.00 · crown base none     12.52   0.08   Treuenbrietzen 8 h ×0.03 | Lübtheen 3 h ×0.10, 4.27 h ×0.04, 19 h ×0.11 | Beelitz 5 h ×0.14, 12 h ×0.44
+conifer  9 · canopy wind 0.2 · gust share 0.00 · crown base 1.5 m    12.52   0.08   Treuenbrietzen 8 h ×0.03 | Lübtheen 3 h ×0.10, 4.27 h ×0.04, 19 h ×0.11 | Beelitz 5 h ×0.14, 12 h ×0.44
+conifer  9 · canopy wind 0.2 · gust share 0.00 · crown base 2.0 m    12.52   0.08   Treuenbrietzen 8 h ×0.03 | Lübtheen 3 h ×0.10, 4.27 h ×0.04, 19 h ×0.11 | Beelitz 5 h ×0.14, 12 h ×0.44
+conifer  9 · canopy wind 0.2 · gust share 0.00 · crown base 3.0 m    12.52   0.08   Treuenbrietzen 8 h ×0.03 | Lübtheen 3 h ×0.10, 4.27 h ×0.04, 19 h ×0.11 | Beelitz 5 h ×0.14, 12 h ×0.44

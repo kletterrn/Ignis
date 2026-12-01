@@ -2,12 +2,13 @@
 const config = JSON.parse(document.getElementById('app-config').textContent);
 const $ = (id) => document.getElementById(id);
 const apiUrl = path => (config.apiBase||'')+path;
-let observations = [], visible = [], hours = 24, feedStatus = 'loading', feedMessage = '', map, popup, requestId = 0;
+let observations = [], visible = [], hours = 24, feedStatus = 'loading', feedMessage = '', feedSummary = {lastSuccess:null,clockOffset:0}, map, popup, requestId = 0;
 const number = new Intl.NumberFormat('de-DE', {maximumFractionDigits: 1});
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const {confidence, industrial, buildHotZones} = window.IgnisZones;
 const {composeStyle, germanStyle, imageryStyle, createStyleSwitcher} = window.IgnisMaps;
 const {assessObservations} = window.IgnisVerification;
+const {summarizeFeed, feedAge, showsData, connectionLabel, statusMessage, sourceLabel} = window.IgnisFeed;
 const basemapCache = new Map();
 let activeBasemap = 'streets';
 let terrainEnabled = false;
@@ -123,7 +124,6 @@ function setHotspots() {
 }
 function confidenceLabel(level) { return level==='high'?'Hoch':level==='nominal'?'Mittel':'Niedrig / unbekannt'; }
 function verificationLabel(value) { return value==='Cross-satellite support'?'Mehrere Satelliten':'Nicht bestätigt'; }
-function translateStatus(status, message) { return ({connected:'Satellitendaten erfolgreich geladen.',partial:'Einige Satelliten sind nicht erreichbar.',configuration_missing:'Die Satellitendatenquelle ist noch nicht eingerichtet.',unavailable:'NASA FIRMS ist momentan nicht erreichbar. Vorhandene Beobachtungen können veraltet sein.'})[status]||message; }
 function element(tag, className, text) { const node=document.createElement(tag); node.className=className; if (text !== undefined) node.textContent=text; return node; }
 function selectObservation(o) {
   if (!map) return;
@@ -139,6 +139,7 @@ function selectObservation(o) {
   const evidence=element('div','verification-evidence');
   evidence.append(element('strong','',industrial(o)?'Industriekontext · keine Brandbestätigung':verificationLabel(o.verification)),element('p','',o.verification_detail||'Kein zusätzlicher Abgleich verfügbar.'),element('p','','Kein bestätigter Waldbrand. Prüfe offizielle Meldungen. Das Satellitenbild ist kein Livebild.'));
   content.append(evidence);
+  window.IgnisForecast?.offerObservation(content,o);window.IgnisForecast?.observationSelected(o);
   popup=new maplibregl.Popup({offset:12,maxWidth:'320px'}).setLngLat(coordinates).setDOMContent(content).addTo(map);
 }
 function render() {
@@ -146,15 +147,18 @@ function render() {
   const query=$('search').value.trim().toLowerCase(), level=$('confidence').value;
   visible=observations.filter(o=>($('show-industry').checked||!industrial(o))&&(level==='all'||confidence(o.confidence)===level)&&`${o.satellite} ${o.sensor} ${o.latitude} ${o.longitude} ${o.context_name||''}`.toLowerCase().includes(query));
   const connected=feedStatus==='connected'||feedStatus==='partial';
+  // Stale data stays visible with its age; only a feed without usable data shows dashes.
+  const showData=showsData(feedStatus,observations.length), age=feedAge(feedSummary);
+  const caveat=feedStatus==='partial'?' · einige Quellen nicht verfügbar':feedStatus==='stale'?` · Datenstand veraltet (letzter Abruf ${age})`:feedStatus==='unavailable'?' · Quelle derzeit nicht erreichbar, Datenstand kann veraltet sein':'';
   hotZones=buildHotZones(visible);
   const supported=visible.filter(o=>o.verification==='Cross-satellite support').length;
-  $('verification-summary').textContent=connected?`${supported} Hinweise mit Übereinstimmung mehrerer Satelliten · ${visible.length-supported} ohne solchen Abgleich. ${observations.filter(industrial).length} Hinweise im Industrie-/statischen Kontext (grau). Keine unabhängige Brandbestätigung · ${hours} Std.${feedStatus==='partial'?' · einige Quellen nicht verfügbar':''}.`:'Abgleich verfügbar, sobald Satellitendaten geladen sind.';
-  $('zone-count').textContent=connected?`${hotZones.features.length} Sensorumfelder`:'Keine Bereichsdaten verfügbar';
+  $('verification-summary').textContent=showData?`${supported} Hinweise mit Übereinstimmung mehrerer Satelliten · ${visible.length-supported} ohne solchen Abgleich. ${observations.filter(industrial).length} Hinweise im Industrie-/statischen Kontext (grau). Keine unabhängige Brandbestätigung · ${hours} Std.${caveat}.`:'Abgleich verfügbar, sobald Satellitendaten geladen sind.';
+  $('zone-count').textContent=showData?`${hotZones.features.length} Sensorumfelder`:'Keine Bereichsdaten verfügbar';
   map?.getSource('hot-zones')?.setData(hotZones);
-  $('total').textContent=connected?number.format(visible.length):'—';
-  $('high').textContent=connected?number.format(visible.filter(o=>confidence(o.confidence)==='high').length):'—';
-  $('power').textContent=connected?number.format(visible.reduce((sum,o)=>sum+o.frp,0)):'—';
-  $('window-caption').textContent=`Letzte ${hours} ${hours===1?'Stunde':'Stunden'} · gefiltert`;
+  $('total').textContent=showData?number.format(visible.length):'—';
+  $('high').textContent=showData?number.format(visible.filter(o=>confidence(o.confidence)==='high').length):'—';
+  $('power').textContent=showData?number.format(visible.reduce((sum,o)=>sum+o.frp,0)):'—';
+  $('window-caption').textContent=`Letzte ${hours} ${hours===1?'Stunde':'Stunden'} · ${feedStatus==='stale'?`Datenstand ${age}`:'gefiltert'}`;
   $('list-count').textContent=visible.length;
   $('mapped-count').textContent=`${number.format(visible.length)} Hinweise · ${hours} Std.`;
   $('export').disabled=!visible.length;
@@ -162,8 +166,8 @@ function render() {
   const list=$('detection-list');list.replaceChildren();
   if (!visible.length) {
     const empty=element('div','empty-state');
-    const title=feedStatus==='loading'?'Verbindung wird hergestellt':feedStatus==='configuration_missing'?'Satellitendaten einrichten':feedStatus==='unavailable'?'Satellitendaten nicht verfügbar':observations.length?'Keine passenden Wärmehinweise':'Keine Hinweise in diesem Zeitraum';
-    const message=connected?(observations.length?'Versuche einen anderen Suchbegriff oder Filter.':'Versuche einen längeren Zeitraum. Keine Hinweise bedeuten nicht, dass es keine Brände gibt.'):feedMessage||'Satellitendaten werden abgerufen.';
+    const title=feedStatus==='loading'?'Verbindung wird hergestellt':feedStatus==='configuration_missing'?'Satellitendaten einrichten':feedStatus==='unavailable'?'Satellitendaten nicht verfügbar':observations.length?'Keine passenden Wärmehinweise':feedStatus==='stale'?'Keine Hinweise im letzten Datenstand':'Keine Hinweise in diesem Zeitraum';
+    const message=connected||feedStatus==='stale'?(observations.length?'Versuche einen anderen Suchbegriff oder Filter.':feedStatus==='stale'?`Der letzte Abruf war ${age}; neuere Wärmehinweise können fehlen. Keine Hinweise bedeuten nicht, dass es keine Brände gibt.`:'Versuche einen längeren Zeitraum. Keine Hinweise bedeuten nicht, dass es keine Brände gibt.'):feedMessage||'Satellitendaten werden abgerufen.';
     empty.append(element('h3','',title),element('p','',message));list.append(empty);
   }
   for (const o of visible.slice(0,200)) {
@@ -185,22 +189,24 @@ async function refresh() {
     const data=await response.json();
     if (id!==requestId) return;
     if (!Array.isArray(data.observations)) throw new Error('Ungültige Antwort');
-    observations=assessObservations(data.observations);feedStatus=data.status;feedMessage=translateStatus(data.status,data.message);
-    for(const source of data.sources||[]) $('status-'+source.id).textContent=source.status==='connected'?`${source.count} Hinweise`:'Nicht verfügbar';
-    if(data.status==='configuration_missing') for(const source of selectedSources) $('status-'+source).textContent='API-Schlüssel fehlt';
-    $('network-summary').textContent=`${(data.sources||[]).filter(source=>source.status==='connected').length} / ${selectedSources.size} verbunden`;
+    // The status is derived from the per-source records, so an older API that reports stale data as unavailable is still read correctly.
+    feedSummary=summarizeFeed(data);observations=assessObservations(data.observations);feedStatus=feedSummary.status;
+    const age=feedAge(feedSummary), stamp=value=>new Date(value).toLocaleString('de-DE',{timeZone:'Europe/Berlin',hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'});
+    for(const source of feedSummary.sources) $('status-'+source.id).textContent=sourceLabel(source,Date.now()+feedSummary.clockOffset);
+    if(feedStatus==='configuration_missing') for(const source of selectedSources) $('status-'+source).textContent='API-Schlüssel fehlt';
+    $('network-summary').textContent=feedStatus==='stale'?'Daten veraltet':`${feedSummary.fresh} / ${selectedSources.size} verbunden`;
     $('source-caption').textContent=`${selectedSources.size} ausgewählte Satelliten`;
-    $('source-message').textContent=feedMessage=translateStatus(data.status, data.message);
-    $('checked-at').textContent=data.checked_at?`Letzter Abruf: ${new Date(data.checked_at).toLocaleString('de-DE',{timeZone:'Europe/Berlin',hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'})} Uhr`:'Noch keine erfolgreiche Datenerfassung';
+    $('source-message').textContent=feedMessage=statusMessage(feedStatus,age,data.message);
+    $('checked-at').textContent=feedStatus==='stale'?`Letzter Abruf ${age} (${stamp(feedSummary.lastSuccess)} Uhr) · Daten können veraltet sein`:data.checked_at?`${feedStatus==='unavailable'?'Letzter Abrufversuch':'Letzter Abruf'}: ${stamp(data.checked_at)} Uhr`:'Noch keine erfolgreiche Datenerfassung';
   } catch {
     if(id!==requestId)return;
-    observations=[];feedStatus='unavailable';feedMessage='Daten konnten nicht abgerufen werden. Prüfe die Verbindung und versuche es erneut.';
+    observations=[];feedSummary={lastSuccess:null,clockOffset:0};feedStatus='unavailable';feedMessage='Daten konnten nicht abgerufen werden. Prüfe die Verbindung und versuche es erneut.';
     $('checked-at').textContent='Aktualisierung fehlgeschlagen';
     $('source-message').textContent=feedMessage;
     for(const source of selectedSources) $('status-'+source).textContent='Nicht verfügbar';
     $('network-summary').textContent=`0 / ${selectedSources.size} verbunden`;
   } finally {
-    if(id===requestId){$('refresh').disabled=false;$('connection-label').textContent=feedStatus==='connected'?'NASA FIRMS verbunden':feedStatus==='partial'?'Einige Satelliten nicht verfügbar':feedStatus==='configuration_missing'?'Satellitendaten noch nicht eingerichtet':'Satellitendaten nicht verfügbar';$('connection-dot').className=feedStatus==='connected'?'connected':'';render();}
+    if(id===requestId){$('refresh').disabled=false;$('connection-label').textContent=connectionLabel(feedStatus);$('connection-dot').className=feedStatus==='connected'?'connected':'';render();window.IgnisForecast?.observationsUpdated(observations);}
   }
 }
 $('refresh').addEventListener('click',refresh);

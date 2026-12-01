@@ -11,7 +11,8 @@ permissions:
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    # Up to three collections 15 minutes apart (about 32 minutes), see COLLECT_ROUNDS below.
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -28,3 +29,10 @@ jobs:
           FIRMS_MAP_KEY: ${{ secrets.FIRMS_MAP_KEY }}
           IGNIS_SITE_URL: ${{ vars.IGNIS_SITE_URL }}
           IGNIS_COLLECTOR_TOKEN: ${{ secrets.IGNIS_COLLECTOR_TOKEN }}
+          # GitHub starts this schedule only every few hours in practice (README, "Erfassungstakt"),
+          # so a scheduled run collects several times with pauses. scripts/collect.py caps the
+          # rounds at four: this is never a permanently looping job. Manual runs collect once.
+          COLLECT_ROUNDS: ${{ github.event_name == 'schedule' && (vars.IGNIS_COLLECT_ROUNDS || '3') || '1' }}
+          COLLECT_PAUSE_SECONDS: '900'
+          # A scheduled run that starts right after another one published exits without collecting.
+          COLLECT_MIN_INTERVAL_SECONDS: ${{ github.event_name == 'schedule' && '600' || '0' }}

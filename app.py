@@ -4,6 +4,7 @@ import io
 import os
 import secrets
 import threading
+import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlparse
@@ -66,6 +67,17 @@ def index():
     operator=request.path=="/operator"
     return render_template("index.html",config_data={"source":"VIIRS_NOAA21_NRT","sources":SATELLITE_SOURCES,"area":AREA,"view":{"bounds":[[5.8,47.2],[15.1,55.1]]},"cartoKey":"","operator":operator,"csrf":CSRF if operator else None})
 
+STALE_AFTER_MINUTES=45
+def feed_status(states,now):
+    """Old data from a successful retrieval is 'stale'; only a failed last attempt is 'unavailable'."""
+    for state in states:
+        if state["status"]=="connected" and state.get("last_success_at") and now-timestamp(state["last_success_at"]) > timedelta(minutes=STALE_AFTER_MINUTES): state["status"]="stale"
+    good=sum(x["status"]=="connected" for x in states)
+    if good==len(states): return "connected"
+    if good: return "partial"
+    if any(x["status"]=="stale" for x in states): return "stale"
+    return "configuration_missing" if all(x["status"]=="configuration_missing" for x in states) else "unavailable"
+
 @app.get("/api/observations")
 def observations_api():
     hours=request.args.get("hours","24")
@@ -77,10 +89,8 @@ def observations_api():
     now=datetime.now(timezone.utc)
     records=[x for x in store.all("observations") if x["dataset"] in sources and now-timedelta(hours=int(hours)) <= timestamp(x["acquired_at"]) <= now]
     states=[store.get("sources",x) or {"id":x,"label":SATELLITE_SOURCES[x],"status":"configuration_missing","count":0} for x in sources]
-    for state in states:
-        if state.get("last_success_at") and now-timestamp(state["last_success_at"]) > timedelta(minutes=45): state["status"]="stale"
-    good=sum(x["status"]=="connected" for x in states)
-    return jsonify(observations=sorted(records,key=lambda x:x["acquired_at"],reverse=True),sources=states,status="connected" if good==len(states) else "partial" if good else "configuration_missing" if all(x["status"]=="configuration_missing" for x in states) else "unavailable",checked_at=max((x.get("checked_at","") for x in states),default="") or None,hours=int(hours),source=",".join(sources),area=AREA,message="Persistierte Beobachtungen · Feedstatus beachten")
+    status=feed_status(states,now)
+    return jsonify(observations=sorted(records,key=lambda x:x["acquired_at"],reverse=True),sources=states,status=status,checked_at=max((x.get("checked_at","") for x in states),default="") or None,last_success_at=max((x.get("last_success_at") or "" for x in states),default="") or None,generated_at=now.isoformat(),stale_after_minutes=STALE_AFTER_MINUTES,hours=int(hours),source=",".join(sources),area=AREA,message="Persistierte Beobachtungen · Feedstatus beachten")
 
 @app.get("/api/v1/<resource>")
 def public_api(resource):
@@ -320,7 +330,19 @@ def sensor_artifact(key,artifact):
     path=Path(app.config['DATA_DIR'])/'measurements'/result['id']/allowed[artifact]
     return send_file(path,as_attachment=artifact!='preview')
 
+def collect_periodically(minutes):
+    """Keep the local dashboard current without the operator pressing 'collect'."""
+    while True:
+        if collection_lock.acquire(blocking=False):
+            try: collect(store,os.getenv("FIRMS_MAP_KEY",""),os.getenv("FIRMS_AREA",AREA))
+            except Exception as exc: app.logger.error("Scheduled collection failed: %s",type(exc).__name__)
+            finally: collection_lock.release()
+        time.sleep(minutes*60)
+
 if __name__=="__main__":
     from services.camera import CameraWorker
     worker=CameraWorker(store,Path(app.config["DATA_DIR"])/"evidence")
+    # IGNIS_COLLECT_MINUTES=0 turns the local schedule off; cloud collection is unaffected.
+    interval=float(os.getenv("IGNIS_COLLECT_MINUTES","15"))
+    if interval>0: threading.Thread(target=collect_periodically,args=(max(5,interval),),daemon=True).start()
     app.run(host="127.0.0.1",port=int(os.getenv("PORT","8000")),debug=False)

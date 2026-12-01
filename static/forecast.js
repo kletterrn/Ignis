@@ -1,0 +1,880 @@
+/* Spread-model panel: loads forecast weather, terrain and land cover on request and draws
+   modelled isochrones. Everything shown here is a model scenario, never an observed fire front. */
+(function() {
+  'use strict';
+  const fire = window.IgnisFireModel, spread = window.IgnisSpread, landcover = window.IgnisLandCover, RAD = Math.PI / 180;
+  const COVER = {1: 'Grünland', 2: 'Acker', 3: 'Heide / Gebüsch / Moor', 4: 'Wald (als Laubwald gerechnet)', 5: 'Wald (als Nadel-/Mischwald gerechnet)'};
+  // Scenario definitions and the run procedure live in static/scenarios.js, shared with the hindcast harness.
+  const scenarios = window.IgnisScenarios, {BASE, WORST} = scenarios;
+  const COMPASS = ['N', 'NNO', 'NO', 'ONO', 'O', 'OSO', 'SO', 'SSO', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
+  const PLACE_RADIUS = {city: 1500, town: 800, suburb: 500, village: 400, hamlet: 200};
+  const SUPPRESSION = {1: 'unter 1,2 m · direkter Angriff an Front und Flanken in der Regel möglich', 2: '1,2–2,4 m · für Handwerkzeug an der Front zu intensiv, Löschfahrzeuge und Wasser nötig', 3: '2,4–3,4 m · Front schwer zu halten, Kronen- und Flugfeuer möglich', 4: 'über 3,4 m · Bekämpfung an der Front kaum wirksam'};
+  // Operations view: the active edge by attack class (flame length, US guide values). The colours
+  // run from pale to dark, so the order also reads without colour vision; the unfavourable
+  // scenario is a plain amber edge over a light wash.
+  const ATTACK = {1: 'Flammen unter 1,2 m', 2: 'Flammen 1,2–2,4 m', 3: 'Flammen 2,4–3,4 m', 4: 'Flammen über 3,4 m oder Kronenfeuer'};
+  const ATTACK_KEY = {1: 'unter 1,2 m', 2: '1,2–2,4 m', 3: '2,4–3,4 m', 4: 'über 3,4 m / Krone'};
+  const ATTACK_COLOUR = {1: '#ffe65c', 2: '#ff9628', 3: '#e23428', 4: '#961c96'};
+  const OPS = {
+    base: {classes: [[255, 230, 92, .96], [255, 230, 92, .96], [255, 150, 40, .96], [226, 52, 40, .96], [150, 28, 150, .96]], burned: [38, 32, 30, .46], casing: [20, 20, 20, .65]},
+    worst: {classes: [[255, 206, 120, .85]], burned: [244, 162, 44, .12], casing: null}
+  };
+  const SAMPLES = 72;
+  // Fire picture: colour by minutes since the fire arrived, in units of each run's glow time.
+  // Base: pale flame front, orange, deep red, then dark translucent char. Unfavourable: a light
+  // amber wash with a brighter edge, kept see-through so the base fire reads on top of it.
+  // Vertical exaggeration of the terrain in the fire view: a display aid, areas and distances are unaffected.
+  const RELIEF = 2;
+  const FIRE_SIZE = 384, PALETTE = {
+    base: [[-.15, 255, 236, 160, 0], [0, 255, 246, 205, .96], [.22, 255, 205, 70, .96], [.55, 245, 105, 22, .92], [1, 158, 34, 16, .85], [3, 36, 23, 20, .6]],
+    worst: [[-.15, 255, 226, 140, 0], [0, 255, 228, 140, .8], [.45, 252, 176, 56, .5], [1, 244, 162, 44, .24], [3, 244, 162, 44, .16]]
+  };
+  const tiles = new Map(), coverTiles = new Map();
+  let template = null;
+  let source = null, result = null, runId = 0, picking = false, redraw = null, attempts = 0, at = null, playing = null, busy = false, settle = null, relief = false, orbit = null, marked = '', gliding = null;
+  const live = {};
+  // ---- fire picture on the GPU -------------------------------------------------------------
+  // The picture is computed per pixel by a shader, at GL_SIZE × GL_SIZE over the part of the grid the
+  // fire reaches. Arrival time, front speed and flame length are read through a cubic B-spline over
+  // 4 × 4 cells, so edges are round and stay smooth when the map enlarges the picture. This smoothing
+  // is for display: it can move a drawn edge by up to about half a grid cell. All numbers in the panel
+  // come from the grid itself. Without WebGL 2 the same picture is painted on the CPU at FIRE_SIZE.
+  const GL_SIZE = 1024;
+  const VERTEX = `#version 300 es
+in vec2 corner;
+out vec2 uv;
+void main() { uv = corner * .5 + .5; gl_Position = vec4(corner, 0., 1.); }`;
+  const FRAGMENT = `#version 300 es
+precision highp float;
+precision highp sampler2D;
+uniform sampler2D field;   // per cell: arrival (min), front speed (m/min), flame length (m), 1 if reached
+uniform sampler2D ramp;    // fire-picture colours over time since arrival
+uniform ivec2 cells;
+uniform vec4 window;       // x0, y0, x1, y1 in cell coordinates
+uniform vec4 classes[4];
+uniform vec4 burned;
+uniform vec4 outline;
+uniform float minutes, band, casing, glow, first, span;
+uniform int mode;          // 0 operations view, 1 fire picture
+in vec2 uv;
+out vec4 colour;
+vec4 weights(float t) { float a = 1. - t, t2 = t * t, t3 = t2 * t; return vec4(a * a * a, 4. - 6. * t2 + 3. * t3, 1. + 3. * t + 3. * t2 - 3. * t3, t3) / 6.; }
+void main() {
+  vec2 p = mix(window.xy, window.zw, uv), base = floor(p);
+  vec4 wx = weights(p.x - base.x), wy = weights(p.y - base.y);
+  vec3 sum = vec3(0.);
+  float weight = 0.;
+  for (int j = 0; j < 4; j++) for (int i = 0; i < 4; i++) {
+    ivec2 cell = ivec2(base) + ivec2(i - 1, j - 1), inside = clamp(cell, ivec2(0), cells - 1);
+    vec4 texel = texelFetch(field, inside, 0);
+    float w = wx[i] * wy[j] * texel.a * float(cell == inside);
+    sum += w * texel.rgb; weight += w;
+  }
+  vec3 value = sum / max(weight, 1e-6);
+  // Fades out towards land the fire never reaches (water, built-up land, beyond the horizon).
+  float since = minutes - value.r, cover = smoothstep(.5, .72, weight);
+  if (mode == 1) {
+    float u = (since / glow - first) / span;
+    vec4 c = texture(ramp, vec2(clamp(u, 0., 1.), .5));
+    float alpha = c.a * step(0., u) * cover;
+    colour = vec4(c.rgb * alpha, alpha);
+    return;
+  }
+  // Metres behind the front (negative: ahead of it); a front that does not move has no band.
+  float metres = mix(sign(since) * 1e6, since * value.g, step(1e-4, value.g));
+  float soft = clamp(fwidth(metres), 1e-3, band) * .75;
+  float behind = smoothstep(-soft, soft, metres), spent = smoothstep(.65 * band, 1.25 * band, metres);
+  vec4 edge = mix(mix(mix(classes[0], classes[1], smoothstep(1.08, 1.32, value.b)), classes[2], smoothstep(2.28, 2.52, value.b)), classes[3], smoothstep(3.28, 3.52, value.b));
+  vec4 inner = mix(edge, burned, spent);
+  float rim = max(casing, 1.6 * soft);
+  float ahead = (1. - behind) * (1. - smoothstep(rim - soft, rim + soft, -metres)) * outline.a, lit = behind * inner.a;
+  colour = vec4(inner.rgb * lit + outline.rgb * ahead, lit + ahead) * cover;
+}`;
+  function gpuPicture() {
+    const canvas = document.createElement('canvas'); canvas.width = canvas.height = GL_SIZE;
+    const gl = canvas.getContext('webgl2', {alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true, antialias: false, depth: false, stencil: false});
+    if (!gl) return null;
+    const picture = {canvas, gl, run: null, shown: null, data: null, palette: null, lost: false};
+    const build = () => {
+      const compile = (type, text) => { const shader = gl.createShader(type); gl.shaderSource(shader, text); gl.compileShader(shader); if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader) || 'shader'); return shader; };
+      const program = gl.createProgram();
+      gl.attachShader(program, compile(gl.VERTEX_SHADER, VERTEX)); gl.attachShader(program, compile(gl.FRAGMENT_SHADER, FRAGMENT)); gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program) || 'program');
+      gl.useProgram(program);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      const corner = gl.getAttribLocation(program, 'corner'); gl.enableVertexAttribArray(corner); gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
+      const texture = (unit, filter) => { const made = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, made); for (const [name, value] of [[gl.TEXTURE_MIN_FILTER, filter], [gl.TEXTURE_MAG_FILTER, filter], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, name, value); return made; };
+      texture(0, gl.NEAREST); texture(1, gl.LINEAR);
+      const locations = new Map();
+      picture.at = name => { if (!locations.has(name)) locations.set(name, gl.getUniformLocation(program, name)); return locations.get(name); };
+      gl.uniform1i(picture.at('field'), 0); gl.uniform1i(picture.at('ramp'), 1);
+      gl.viewport(0, 0, GL_SIZE, GL_SIZE); gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 0);
+      picture.data = null; picture.palette = null;
+    };
+    try { build(); } catch { return null; }
+    canvas.addEventListener('webglcontextlost', event => { event.preventDefault(); picture.lost = true; });
+    canvas.addEventListener('webglcontextrestored', () => { try { build(); picture.lost = false; drawMap(); } catch { /* stays blank; the rings and the panel still show the run */ } });
+    return picture;
+  }
+  // Draws one scenario at one moment; `run` null clears the picture.
+  function gpuDraw(picture, run, key, minutes) {
+    const {gl} = picture;
+    if (picture.lost) return;
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    if (!run) return;
+    if (picture.data !== run) {
+      const {arrival, front, grid} = run, cells = new Float32Array(grid.size * 4);
+      for (let k = 0; k < grid.size; k++) if (arrival[k] < Infinity) { cells[k * 4] = arrival[k]; cells[k * 4 + 1] = front.rate[k]; cells[k * 4 + 2] = front.crowned[k] ? 6 : front.flame[k]; cells[k * 4 + 3] = 1; }
+      gl.activeTexture(gl.TEXTURE0); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, grid.nx, grid.ny, 0, gl.RGBA, gl.FLOAT, cells);
+      gl.uniform2i(picture.at('cells'), grid.nx, grid.ny); gl.uniform4fv(picture.at('window'), run.window);
+      picture.data = run;
+    }
+    const unit = colour => [colour[0] / 255, colour[1] / 255, colour[2] / 255, colour[3]], ops = view() === 'ops';
+    gl.uniform1i(picture.at('mode'), ops ? 0 : 1); gl.uniform1f(picture.at('minutes'), minutes);
+    if (ops) {
+      const style = OPS[key], steps = style.classes.length > 1 ? style.classes.slice(1) : Array(4).fill(style.classes[0]);
+      gl.uniform4fv(picture.at('classes'), steps.flatMap(unit)); gl.uniform4fv(picture.at('burned'), unit(style.burned)); gl.uniform4fv(picture.at('outline'), style.casing ? unit(style.casing) : [0, 0, 0, 0]);
+      gl.uniform1f(picture.at('band'), (key === 'base' ? 1.7 : 1.2) * run.grid.cell); gl.uniform1f(picture.at('casing'), .45 * run.grid.cell);
+    } else {
+      if (picture.palette !== key) {
+        const {first, span, colours} = spread.colourRamp(PALETTE[key]);
+        gl.activeTexture(gl.TEXTURE1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(colours));
+        gl.uniform1f(picture.at('first'), first); gl.uniform1f(picture.at('span'), span);
+        picture.palette = key;
+      }
+      gl.uniform1f(picture.at('glow'), run.glow);
+    }
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  const fireCanvas = () => {
+    const gpu = gpuPicture();
+    if (gpu) return gpu;
+    const canvas = document.createElement('canvas'); canvas.width = canvas.height = FIRE_SIZE;
+    const context = canvas.getContext('2d');
+    return {canvas, context, image: context.createImageData(FIRE_SIZE, FIRE_SIZE), run: null};
+  };
+  const pictures = {worst: fireCanvas(), base: fireCanvas()};
+  const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+  const compass = degrees => COMPASS[Math.round(((degrees % 360) + 360) % 360 / 22.5) % 16];
+  const clock = ms => new Date(ms).toLocaleString('de-DE', {timeZone: 'Europe/Berlin', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'}) + ' Uhr';
+  const hhmm = ms => new Date(ms).toLocaleTimeString('de-DE', {timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit'});
+  const span = minutes => { const whole = Math.max(0, Math.round(minutes)); return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`; };
+  const view = () => $('spread-view').value;
+  const distance = metres => metres >= 1000 ? `${number.format(metres / 1000)} km` : `${Math.round(metres / 10) * 10} m`;
+  const status = text => { $('spread-status').textContent = text; };
+  const problem = text => Object.assign(new Error(text), {shown: true});
+
+  // ---- data loaders -------------------------------------------------------------------------
+  async function fetchWeather(lat, lon) {
+    const url = `https://api.open-meteo.com/v1/dwd-icon?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}&hourly=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m,wind_direction_10m,wind_gusts_10m,snow_depth&past_days=3&forecast_days=3&timezone=UTC&wind_speed_unit=kmh`;
+    const hourly = await fetch(url, {signal: AbortSignal.timeout(25000)}).then(response => response.ok ? response.json() : null).then(data => data?.hourly).catch(() => null);
+    if (!hourly) throw problem('Wetterprognose nicht erreichbar');
+    if (!['time', 'temperature_2m', 'relative_humidity_2m', 'precipitation', 'wind_speed_10m', 'wind_direction_10m'].every(key => Array.isArray(hourly[key]))) throw problem('Wetterprognose unvollständig');
+    return hourly.time.map((time, k) => ({time: Date.parse(time + ':00Z'), temp: hourly.temperature_2m[k], humidity: hourly.relative_humidity_2m[k], rain: hourly.precipitation[k], wind: hourly.wind_speed_10m[k], windFrom: hourly.wind_direction_10m[k], gust: hourly.wind_gusts_10m?.[k], snow: hourly.snow_depth?.[k]}));
+  }
+  function customWeather(startMs) {
+    const read = (id, low, high) => { const value = Number($(id).value); if (!Number.isFinite(value) || value < low || value > high) throw problem('Eigenes Szenario: Werte prüfen'); return value; };
+    const wind = read('spread-wind', 0, 150), entry = {temp: read('spread-temp', -20, 50), humidity: read('spread-humidity', 1, 100), rain: 0, wind, windFrom: read('spread-direction', 0, 360), gust: Math.max(wind, read('spread-gust', 0, 200)), snow: 0};
+    const first = Math.floor(startMs / 3600000) * 3600000 - 48 * 3600000;
+    return Array.from({length: 64}, (_, k) => ({...entry, time: first + k * 3600000}));
+  }
+  function scenarioHours(series, startMs, horizon, scenario) {
+    try { return scenarios.scenarioHours(series, startMs, horizon, scenario); }
+    catch (error) { throw error.code === 'weather_coverage' ? problem('Die Wetterprognose deckt den gewählten Zeitraum nicht ab') : error; }
+  }
+  const tileXY = (lon, lat, zoom) => { const k = 2 ** zoom, r = lat * RAD; return [(lon + 180) / 360 * k, (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * k]; };
+  async function loadTile(zoom, x, y) {
+    const key = `${zoom}/${x}/${y}`;
+    if (!tiles.has(key)) tiles.set(key, (async () => {
+      const response = await fetch(`https://elevation-tiles-prod.s3.amazonaws.com/terrarium/${key}.png`, {signal: AbortSignal.timeout(20000)});
+      if (!response.ok) throw problem('Höhendaten nicht erreichbar');
+      const bitmap = await createImageBitmap(await response.blob(), {colorSpaceConversion: 'none', premultiplyAlpha: 'none'});
+      const canvas = document.createElement('canvas'); canvas.width = canvas.height = 256;
+      const context = canvas.getContext('2d', {willReadFrequently: true}); context.drawImage(bitmap, 0, 0);
+      return context.getImageData(0, 0, 256, 256).data;
+    })().catch(error => { tiles.delete(key); throw error; }));
+    return tiles.get(key);
+  }
+  async function loadElevation(grid) {
+    const [west, south, east, north] = grid.bounds();
+    let zoom = clamp(Math.ceil(Math.log2(156543.03 * Math.cos(grid.lat * RAD) / grid.cell)), 8, 13), range;
+    for (;; zoom--) {
+      const [x0, y0] = tileXY(west, north, zoom), [x1, y1] = tileXY(east, south, zoom);
+      range = [Math.floor(x0), Math.floor(y0), Math.floor(x1), Math.floor(y1)];
+      if ((range[2] - range[0] + 1) * (range[3] - range[1] + 1) <= 30 || zoom === 8) break;
+    }
+    const wanted = [];
+    for (let x = range[0]; x <= range[2]; x++) for (let y = range[1]; y <= range[3]; y++) wanted.push([x, y]);
+    const loaded = new Map(await Promise.all(wanted.map(async ([x, y]) => [`${x}/${y}`, await loadTile(zoom, x, y)])));
+    const elevation = new Float32Array(grid.size);
+    for (let j = 0; j < grid.ny; j++) for (let i = 0; i < grid.nx; i++) {
+      const [lon, lat] = grid.lonLat(i, j), [x, y] = tileXY(lon, lat, zoom), tx = Math.floor(x), ty = Math.floor(y), data = loaded.get(`${tx}/${ty}`);
+      const offset = (Math.min(255, Math.floor((y - ty) * 256)) * 256 + Math.min(255, Math.floor((x - tx) * 256))) * 4;
+      elevation[j * grid.nx + i] = data[offset] * 256 + data[offset + 1] + data[offset + 2] / 256 - 32768;
+    }
+    return elevation;
+  }
+  // OpenFreeMap publishes dated tile sets; its TileJSON names the current one.
+  async function coverTemplate() {
+    if (!template) template = (async () => {
+      const response = await fetch('https://tiles.openfreemap.org/planet', {signal: AbortSignal.timeout(15000)});
+      if (!response.ok) throw problem('Landbedeckung nicht erreichbar');
+      const url = (await response.json()).tiles?.[0];
+      if (typeof url !== 'string' || !url.startsWith('https://tiles.openfreemap.org/')) throw problem('Landbedeckung nicht erreichbar');
+      return url;
+    })().catch(error => { template = null; throw error; });
+    return template;
+  }
+  // Mapped land cover, named places and main traffic routes for the grid, from cached OpenStreetMap vector tiles.
+  async function loadCover(grid) {
+    const range = landcover.tileRange(grid.bounds()), url = await coverTemplate(), wanted = [];
+    for (let x = range.x0; x <= range.x1; x++) for (let y = range.y0; y <= range.y1; y++) wanted.push([x, y]);
+    const parts = await Promise.all(wanted.map(([x, y]) => {
+      const key = `${range.zoom}/${x}/${y}`;
+      if (!coverTiles.has(key)) coverTiles.set(key, (async () => {
+        const response = await fetch(url.replace('{z}', range.zoom).replace('{x}', x).replace('{y}', y), {signal: AbortSignal.timeout(20000)});
+        if (response.status === 204 || response.status === 404) return {areas: [], places: [], routes: []};
+        if (!response.ok) throw problem('Landbedeckung nicht erreichbar');
+        return landcover.tileCover(new Uint8Array(await response.arrayBuffer()), range.zoom, x, y);
+      })().catch(error => { coverTiles.delete(key); throw error; }));
+      return coverTiles.get(key);
+    }));
+    return {areas: parts.flatMap(part => part.areas).sort((a, b) => a.rank - b.rank), places: parts.flatMap(part => part.places), routes: parts.flatMap(part => part.routes)};
+  }
+
+  // ---- model run ----------------------------------------------------------------------------
+  const NOTES = {cover: 'Landbedeckung nicht verfügbar · durchgehend Wald angenommen, Gewässer und Ortslagen fehlen', terrain: 'Höhendaten nicht verfügbar · ebenes Gelände angenommen'};
+  const scenarioRun = (context, scenario) => scenarios.scenarioRun(context, scenario);
+  // Main roads and railways the modelled fire reaches: earliest time per scenario and where it first
+  // touches them in the unfavourable scenario. Roads do not stop the model fire.
+  function routeHits(runs, horizonMin) {
+    const groups = new Map();
+    for (const route of runs.worst.routes) {
+      const key = route.kind + '|' + route.name;
+      if (!groups.has(key)) groups.set(key, {name: route.name, kind: route.kind, lines: []});
+      groups.get(key).lines.push(...route.lines);
+    }
+    return [...groups.values()].map(group => {
+      const worst = spread.earliestAlong(runs.worst.grid, runs.worst.arrival, group.lines), base = spread.earliestAlong(runs.base.grid, runs.base.arrival, group.lines);
+      return {name: group.name, kind: group.kind, worst: worst.minutes, base: base.minutes, lon: worst.where?.[0], lat: worst.where?.[1]};
+    }).filter(route => route.worst > 0 && route.worst <= horizonMin).sort((a, b) => a.worst - b.worst).slice(0, 8);
+  }
+  // Key moments of the run for a briefing: wind changes, when the front outgrows an attack method,
+  // and arrivals at places and routes. Sorted by model time.
+  function keyEvents(outcome) {
+    const {hours, runs, places, routes, horizonMin} = outcome, events = [], add = (minutes, kind, text, brief) => { if (minutes <= horizonMin) events.push({minutes, kind, text, brief: brief || text}); };
+    let reference = hours.base[0].sample;
+    for (let k = 1; k < hours.base.length - 1; k++) {
+      const sample = hours.base[k].sample, turn = Math.abs((sample.windFrom - reference.windFrom + 540) % 360 - 180), parts = [];
+      if (turn >= 30 && Math.max(sample.wind, reference.wind) >= 8) parts.push(`dreht von ${compass(reference.windFrom)} auf ${compass(sample.windFrom)}`);
+      if (sample.wind >= reference.wind + 10) parts.push(`frischt auf ${Math.round(sample.wind)} km/h auf`);
+      else if (sample.wind <= reference.wind - 10) parts.push(`lässt auf ${Math.round(sample.wind)} km/h nach`);
+      if (!parts.length) continue;
+      add(k * 60, 'wind', `Wind ${parts.join(' und ')}${parts[0].startsWith('dreht') ? ' · eine Flanke kann zur Front werden' : ''}`, `Wind ${parts.join(' und ')}`);
+      reference = sample;
+    }
+    const beyond = (sample, level) => sample.lengthM.slice(level).reduce((sum, value) => sum + value, 0);
+    for (const [level, text] of [[2, 'Basis: Saum teils über 1,2 m Flammenlänge · dort reicht Handwerkzeug nicht'], [3, 'Basis: Saum teils über 2,4 m Flammenlänge · Front dort schwer zu halten']]) {
+      const first = runs.base.profile.findIndex(sample => sample.totalM > 0 && beyond(sample, level) >= .04 * sample.totalM);
+      if (first >= 0) add(first <= 1 ? 0 : runs.base.profile[first].minutes, 'attack', text);
+    }
+    let crown = Infinity;
+    for (let k = 0; k < runs.worst.arrival.length; k++) if (runs.worst.front.crowned[k] && runs.worst.arrival[k] < crown) crown = runs.worst.arrival[k];
+    add(crown, 'attack', 'Ungünstig: Kronenfeuer möglich · Front nicht direkt angreifbar');
+    // One entry per place or route, at the earliest (unfavourable) arrival, with the base time alongside.
+    for (const item of [...places.slice(0, 5), ...routes.slice(0, 4)]) add(item.worst, 'arrival', `${item.name} frühestens erreicht${item.base <= horizonMin ? ` · Basis ${hhmm(outcome.startMs + item.base * 60000)}` : ' · Basis nicht im Zeitraum'}`, `${item.name} frühestens erreicht`);
+    return events.sort((a, b) => a.minutes - b.minutes);
+  }
+  async function compute(origin, settings, id) {
+    const notes = {}, startMs = origin.startMs, horizonMin = settings.horizon * 60;
+    status(settings.weather === 'custom' ? 'Eigenes Wetterszenario wird vorbereitet …' : 'Wetterprognose wird geladen …');
+    const series = settings.weather === 'custom' ? customWeather(startMs) : await fetchWeather(origin.lat, origin.lon);
+    const hours = {base: scenarioHours(series, startMs, settings.horizon, BASE), worst: scenarioHours(series, startMs, settings.horizon, WORST)};
+    if (id !== runId) return null;
+    status('Landbedeckung und Gelände werden geladen, Ausbreitung wird berechnet …');
+    const context = {origin, notes, hours, horizonMin, crops: scenarios.cropsBurn(settings.crops, startMs), forest: Number(settings.forest), fuel: settings.fuel, loadCover, loadElevation,
+      onFallback: kind => { notes[kind] = NOTES[kind]; }, pause: () => new Promise(resolve => setTimeout(resolve))}; // the pause keeps the page responsive between runs
+    if (settings.fuel !== 'auto') notes.cover = `Einheitlicher Brennstoff: ${COVER[settings.fuel]} · Gewässer und Ortslagen nicht berücksichtigt`;
+    const runs = {base: await scenarioRun(context, BASE), worst: await scenarioRun(context, WORST)};
+    if (id !== runId) return null;
+    if (settings.fuel === 'auto' && !notes.cover && !context.crops) notes.crops = settings.crops === 'auto' ? 'Acker gilt von Oktober bis Mai als nicht brennbar (grün oder kahl). Unter „Acker“ umstellbar.' : 'Acker als nicht brennbar angenommen.';
+    const levels = settings.horizon === 3 ? [1, 2, 3] : settings.horizon === 6 ? [1, 3, 6] : [1, 3, 6, 12];
+    const describe = (run, minutes) => ({...spread.summary(run.grid, run.arrival, minutes, origin.lon, origin.lat), polygons: spread.isochrone(run.grid, run.arrival, minutes)});
+    const thresholds = levels.map(value => ({hours: value, base: describe(runs.base, value * 60), worst: describe(runs.worst, value * 60)}));
+    const elapsed = (Date.now() - startMs) / 60000, shares = {}, seen = new Set();
+    let reached = 0;
+    for (let k = 0; k < runs.worst.classes.length; k++) if (runs.worst.arrival[k] <= horizonMin && runs.worst.classes[k]) { shares[runs.worst.classes[k]] = (shares[runs.worst.classes[k]] || 0) + 1; reached++; }
+    const places = runs.worst.places.filter(place => { const key = `${place.name}|${place.lon.toFixed(3)}|${place.lat.toFixed(3)}`; if (seen.has(key)) return false; seen.add(key); return true; }).map(place => {
+      const near = run => spread.earliestNear(run.grid, run.arrival, place.lon, place.lat, PLACE_RADIUS[place.kind] || 300);
+      const dx = (place.lon - origin.lon) * Math.cos(origin.lat * RAD) * 111195, dy = (place.lat - origin.lat) * 111195;
+      return {...place, worst: near(runs.worst), base: near(runs.base), distanceM: Math.hypot(dx, dy), bearing: (Math.atan2(dx, dy) / RAD + 360) % 360};
+    }).filter(place => place.worst <= horizonMin).sort((a, b) => a.worst - b.worst).slice(0, 12);
+    const startArea = run => spread.summary(run.grid, run.arrival, 0, origin.lon, origin.lat).areaHa;
+    // Glow time of the painted fire front: at least three grid cells at the mean head speed and a
+    // visible share of the horizon. A drawing choice, not a modelled flame residence time.
+    // Each fire picture covers only the part of its grid the fire reaches, so a small fire keeps its detail.
+    for (const run of Object.values(runs)) {
+      run.window = spread.reachedWindow(run.grid, run.arrival, horizonMin);
+      const [west, south] = run.grid.lonLat(run.window[0], run.window[1]), [east, north] = run.grid.lonLat(run.window[2], run.window[3]);
+      run.corners = [[west, north], [east, north], [east, south], [west, south]];
+    }
+    for (const run of Object.values(runs)) { run.line = spread.timeline(run.arrival); run.reach = spread.summary(run.grid, run.arrival, horizonMin, origin.lon, origin.lat).reachM; }
+    for (const run of Object.values(runs)) run.glow = clamp(Math.max(3 * run.grid.cell / Math.max(spread.summary(run.grid, run.arrival, horizonMin, origin.lon, origin.lat).reachM / horizonMin, 1e-6), .06 * horizonMin), 5, horizonMin / 3);
+    // Length of the active edge per attack class and the head speed, sampled over the run.
+    const sampleTimes = Array.from({length: SAMPLES + 1}, (_, k) => k * horizonMin / SAMPLES);
+    for (const run of Object.values(runs)) run.profile = spread.frontProfile(run.grid, run.arrival, run.front, sampleTimes);
+    const outcome = {origin, settings, startMs, horizonMin, thresholds, runs, notes, places, hours, startAreaHa: startArea(runs.base), startWorstHa: startArea(runs.worst),
+      routes: routeHits(runs, horizonMin),
+      now: elapsed > 15 && elapsed < horizonMin ? {minutes: elapsed, polygons: spread.isochrone(runs.base.grid, runs.base.arrival, elapsed)} : null,
+      shares: Object.entries(shares).map(([kind, count]) => [COVER[kind], count / reached]).filter(item => item[1] >= .005).sort((a, b) => b[1] - a[1])};
+    // Places and routes shown on the map and in the countdown table, earliest first.
+    outcome.targets = [...places.slice(0, 8), ...outcome.routes.slice(0, 6)].sort((a, b) => a.worst - b.worst).slice(0, 12);
+    outcome.events = keyEvents(outcome);
+    return outcome;
+  }
+
+  // ---- map ----------------------------------------------------------------------------------
+  const collection = features => ({type: 'FeatureCollection', features});
+  const multi = (polygons, properties) => ({type: 'Feature', geometry: {type: 'MultiPolygon', coordinates: polygons}, properties});
+  function mapData() {
+    const empty = collection([]);
+    if (!result || !$('show-spread').checked) return {base: empty, worst: empty, now: empty, marks: empty, origin: source ? originFeature() : empty};
+    const time = hours => hhmm(result.startMs + hours * 3600000);
+    // Rings are rounded for drawing; the table, the areas and the GeoJSON export use the unsmoothed rings.
+    const multi = (polygons, properties) => ({type: 'Feature', geometry: {type: 'MultiPolygon', coordinates: polygons.map(rings => rings.map(ring => spread.smoothRing(ring)))}, properties});
+    return {
+      marks: marks(),
+      base: collection(result.thresholds.filter(t => t.base.polygons.length).map(t => multi(t.base.polygons, {label: `${time(t.hours)} Uhr · +${t.hours} Std.`}))),
+      worst: collection(result.thresholds.filter(t => t.worst.polygons.length).map(t => multi(t.worst.polygons, {label: `${time(t.hours)} Uhr · +${t.hours} Std. ungünstig`}))),
+      now: collection(result.now?.polygons.length ? [multi(result.now.polygons, {label: 'jetzt · Modell'})] : []),
+      origin: originFeature()
+    };
+  }
+  function originFeature() {
+    return collection(source ? [source.geometry ? {type: 'Feature', geometry: source.geometry, properties: {}} : {type: 'Feature', geometry: {type: 'Point', coordinates: [source.lon, source.lat]}, properties: {}}] : []);
+  }
+  // Places and routes in the path of the modelled fire, with a countdown to the earliest modelled arrival.
+  function marks() {
+    if (!result || !$('show-spread').checked) return collection([]);
+    const minutes = at ?? result.horizonMin;
+    return collection(result.targets.filter(item => Number.isFinite(item.lon) && Number.isFinite(item.lat)).map(item => {
+      const state = item.base <= minutes ? 2 : item.worst <= minutes ? 1 : 0;
+      return {type: 'Feature', geometry: {type: 'Point', coordinates: [item.lon, item.lat]}, properties: {state, label: `${item.name} · ${state === 2 ? 'erreicht' : state === 1 ? 'erreicht (ungünstig)' : `frühestens in ${span(Math.ceil(item.worst - minutes))} Std.`}`}};
+    }));
+  }
+  const marksKey = data => data.features.map(feature => feature.properties.label).join('|');
+  function drawMarks() {
+    const data = marks(), key = marksKey(data), target = typeof map !== 'undefined' && map ? map.getSource('spread-marks') : null;
+    if (!target || key === marked) return;
+    target.setData(data); marked = key;
+  }
+  // The fire itself is painted per pixel into two canvases (unfavourable below, base on top) that
+  // the map stretches over each scenario's grid, so it also drapes over 3D terrain.
+  function drawFire() {
+    if (typeof map === 'undefined' || !map) return;
+    const visible = Boolean(result) && $('show-spread').checked;
+    for (const key of ['worst', 'base']) {
+      const layer = pictures[key], id = 'spread-fire-' + key, run = visible ? result.runs[key] : null;
+      if (layer.gl) gpuDraw(layer, run, key, at ?? result?.horizonMin ?? 0);
+      else if (run && view() === 'ops') spread.paintFront(run.grid, run.arrival, run.front, at ?? result.horizonMin, FIRE_SIZE, {...OPS[key], window: run.window, bandM: (key === 'base' ? 1.7 : 1.2) * run.grid.cell, casingM: .7 * run.grid.cell}, layer.image.data);
+      else if (run) spread.paint(run.grid, run.arrival, at ?? result.horizonMin, FIRE_SIZE, {glow: run.glow, stops: PALETTE[key], window: run.window}, layer.image.data);
+      else layer.image.data.fill(0);
+      if (!layer.gl) layer.context.putImageData(layer.image, 0, 0);
+      const existing = map.getSource(id), placed = run || layer.run;
+      if (!placed) continue; // nothing has been modelled yet, so there is no extent to place the picture on
+      const corners = placed.corners;
+      if (!existing) map.addSource(id, {type: 'canvas', canvas: layer.canvas, coordinates: corners, animate: true});
+      else { if (layer.shown !== placed) existing.setCoordinates(corners); existing.play(); }
+      layer.run = placed; layer.shown = placed;
+    }
+    // The map copies a canvas only while its source is playing; let it rest once nothing changes.
+    clearTimeout(settle);
+    settle = setTimeout(() => { if (!playing) for (const key of ['worst', 'base']) map.getSource('spread-fire-' + key)?.pause(); }, 500);
+  }
+  function drawMap() {
+    if (typeof map === 'undefined' || !map) return;
+    clearTimeout(redraw);
+    const data = mapData();
+    // Existing sources take new data at any time; adding sources fails while a style is still
+    // loading (for example right after a basemap switch), so that case is retried.
+    try {
+      for (const [id, value] of [['spread-base', data.base], ['spread-worst', data.worst], ['spread-now', data.now], ['spread-origin', data.origin], ['spread-marks', data.marks]]) {
+        if (map.getSource(id)) map.getSource(id).setData(value); else map.addSource(id, {type: 'geojson', data: value});
+      }
+      marked = marksKey(data.marks);
+      drawFire(); addLayers(); attempts = 0;
+    } catch { if (++attempts < 60) redraw = setTimeout(drawMap, 300); }
+  }
+  function addLayers() {
+    const font = ['Noto Sans Regular'], halo = {'text-halo-color': '#1b1b1b', 'text-halo-width': 1.4};
+    // Time rings are pale lines on a dark casing so they read on light maps, dark maps and imagery.
+    const layers = [
+      {id: 'spread-fire-worst', type: 'raster', source: 'spread-fire-worst', paint: {'raster-fade-duration': 0}},
+      {id: 'spread-fire-base', type: 'raster', source: 'spread-fire-base', paint: {'raster-fade-duration': 0}},
+      {id: 'spread-worst-casing', type: 'line', source: 'spread-worst', paint: {'line-color': '#1b1b1b', 'line-width': 2.6, 'line-opacity': .35}},
+      {id: 'spread-worst-line', type: 'line', source: 'spread-worst', paint: {'line-color': '#ffd98a', 'line-width': 1.3, 'line-dasharray': [4, 3]}},
+      {id: 'spread-casing', type: 'line', source: 'spread-base', paint: {'line-color': '#1b1b1b', 'line-width': 3, 'line-opacity': .45}},
+      {id: 'spread-line', type: 'line', source: 'spread-base', paint: {'line-color': '#ffffff', 'line-width': 1.4}},
+      {id: 'spread-now-line', type: 'line', source: 'spread-now', paint: {'line-color': '#4d9dff', 'line-width': 2.4}},
+      {id: 'spread-label', type: 'symbol', source: 'spread-base', layout: {'symbol-placement': 'line', 'text-field': ['get', 'label'], 'text-font': font, 'text-size': 11, 'symbol-spacing': 520}, paint: {'text-color': '#ffffff', ...halo}},
+      {id: 'spread-worst-label', type: 'symbol', source: 'spread-worst', layout: {'symbol-placement': 'line', 'text-field': ['get', 'label'], 'text-font': font, 'text-size': 10, 'symbol-spacing': 640}, paint: {'text-color': '#ffe2a6', ...halo}},
+      {id: 'spread-now-label', type: 'symbol', source: 'spread-now', layout: {'symbol-placement': 'line', 'text-field': ['get', 'label'], 'text-font': font, 'text-size': 11, 'symbol-spacing': 420}, paint: {'text-color': '#cfe4ff', ...halo}},
+      {id: 'spread-origin-area', type: 'line', source: 'spread-origin', filter: ['!=', ['geometry-type'], 'Point'], paint: {'line-color': '#111111', 'line-width': 2}},
+      {id: 'spread-origin-point', type: 'circle', source: 'spread-origin', filter: ['==', ['geometry-type'], 'Point'], paint: {'circle-radius': 5, 'circle-color': '#111111', 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2}},
+      {id: 'spread-marks-dot', type: 'circle', source: 'spread-marks', paint: {'circle-radius': 5, 'circle-color': ['match', ['get', 'state'], 2, '#e23428', 1, '#ff9628', '#ffffff'], 'circle-stroke-color': '#1b1b1b', 'circle-stroke-width': 1.5}},
+      {id: 'spread-marks-label', type: 'symbol', source: 'spread-marks', layout: {'text-field': ['get', 'label'], 'text-font': font, 'text-size': 12, 'text-anchor': 'left', 'text-offset': [.8, 0], 'text-max-width': 14, 'symbol-sort-key': ['-', 2, ['get', 'state']]}, paint: {'text-color': ['match', ['get', 'state'], 2, '#ffd2cc', 1, '#ffe0b8', '#ffffff'], 'text-halo-color': '#1b1b1b', 'text-halo-width': 1.6}}
+    ];
+    if (map.getTerrain?.() && !map.getSource('spread-relief')) {
+      // Shading from its own copy of the elevation tiles (sharing the terrain source causes artefacts) and a hazy horizon for depth.
+      map.addSource('spread-relief', {type: 'raster-dem', tiles: ['https://elevation-tiles-prod.s3.amazonaws.com/terrarium/{z}/{x}/{y}.png'], encoding: 'terrarium', tileSize: 256, maxzoom: 13});
+      map.setSky?.({'sky-color': '#9bb9d6', 'horizon-color': '#e6dccb', 'fog-color': '#d8cfc0', 'fog-ground-blend': .55, 'horizon-fog-blend': .7, 'sky-horizon-blend': .7, 'atmosphere-blend': .6});
+    }
+    if (map.getSource('spread-relief')) layers.unshift({id: 'spread-relief', type: 'hillshade', source: 'spread-relief', paint: {'hillshade-exaggeration': .55, 'hillshade-shadow-color': '#16241c', 'hillshade-highlight-color': '#fff7e6', 'hillshade-accent-color': '#2c4136'}});
+    // Keep satellite detections clickable above the model layers.
+    const before = map.getLayer('zone-fill') ? 'zone-fill' : undefined;
+    for (const layer of layers) if (!map.getLayer(layer.id) && map.getSource(layer.source)) map.addLayer(layer, layer.id === 'spread-relief' && map.getLayer('spread-fire-worst') ? 'spread-fire-worst' : before);
+  }
+  function legend() {
+    const box = $('spread-legend'); box.replaceChildren();
+    for (const key of ['clock', 'arrow', 'wind', 'front', 'next']) delete live[key];
+    // Nothing is drawn for a start on ground that cannot burn, so the map needs no model legend then.
+    box.hidden = !result || !$('show-spread').checked || !result.runs.worst.burnableIgnition;
+    if (box.hidden) return;
+    const keys = element('div', 'spread-keys'), key = (style, text, colour) => { const item = element('span', 'spread-key'), swatch = element('i', style); if (colour) swatch.style.background = colour; item.append(swatch, text); keys.append(item); };
+    if (view() === 'ops') {
+      keys.append(element('strong', '', 'Modell, keine Beobachtung · Flammenlänge am Saum'));
+      for (const level of [1, 2, 3, 4]) key('spread-key-class', ATTACK_KEY[level], ATTACK_COLOUR[level]);
+      key('spread-key-worst', 'ungünstig'); key('spread-key-ring', 'Zeitlinien');
+      // Live readout: model time, wind of the hour, head speed and the next key moment.
+      const readout = element('div', 'spread-live'), wind = element('span', 'spread-live-wind');
+      live.clock = element('strong', ''); live.arrow = element('span', 'spread-wind-arrow', '↑'); live.arrow.setAttribute('aria-hidden', 'true'); live.wind = element('span', '');
+      wind.append(live.arrow, live.wind);
+      live.front = element('span', ''); live.next = element('span', 'spread-live-next');
+      readout.append(live.clock, wind, live.front, live.next);
+      box.append(keys, readout);
+    } else {
+      keys.append(element('strong', '', 'Ausbreitungsmodell'));
+      key('spread-key-fire', 'Feuersaum → abgebrannt (Basis)'); key('spread-key-worst', 'ungünstiges Szenario'); key('spread-key-ring', 'Zeitlinien');
+      box.append(keys, element('span', 'spread-key', [view() === 'effects' ? 'Flammen und Rauch illustrativ' : null, relief ? `Gelände ${RELIEF}-fach überhöht` : null, 'keine Beobachtung'].filter(Boolean).join(' · ')));
+    }
+    renderLive();
+  }
+
+  // ---- panel --------------------------------------------------------------------------------
+  function describeSource() {
+    if (!source) { $('spread-source').textContent = 'Kein Startpunkt gewählt. Zündpunkt auf der Karte setzen oder einen Wärmehinweis bzw. eine geprüfte Fläche anklicken.'; return; }
+    $('spread-source').textContent = `Start: ${source.label} · ${source.lat.toFixed(4)}, ${source.lon.toFixed(4)} · Rechnung ab ${clock(source.startMs)}${source.note ? ' · ' + source.note : ''}`;
+  }
+  function row(cells, tag = 'td') { const tr = document.createElement('tr'); for (const cell of cells) tr.append(element(tag, '', cell)); return tr; }
+  function reachText(item) { return item.areaHa > 0 && item.bearingDeg != null ? `${number.format(item.areaHa)} ha · bis ${distance(item.reachM)} nach ${compass(item.bearingDeg)}` : `${number.format(item.areaHa)} ha`; }
+  function renderResult() {
+    const panel = $('spread-result'); panel.replaceChildren();
+    panel.hidden = !result;
+    $('spread-clear').disabled = !result && !source;
+    $('spread-export').disabled = !result;
+    stop(); at = null; legend(); syncEffects();
+    $('spread-player').hidden = !result || !result.runs.worst.burnableIgnition;
+    renderSituation();
+    if (!result) return;
+    $('spread-time').max = result.horizonMin; $('spread-time').value = result.horizonMin; timeLabel();
+    const {runs, thresholds, hours, notes, settings} = result, first = hours.base[0], worstFirst = hours.worst[0], sample = first.sample;
+    const last = thresholds.at(-1), grew = last.worst.areaHa > result.startWorstHa + runs.worst.grid.cell ** 2 / 20000;
+    const wide = Boolean(result.origin.radiusM || result.origin.geometry), headline = element('p', 'spread-headline');
+    if (!runs.worst.burnableIgnition) headline.textContent = 'Der Startpunkt liegt auf nicht brennbarer Fläche (Gewässer, Bebauung, Abbaufläche oder Acker außerhalb der Saison). Keine Ausbreitung berechnet.';
+    else if (!grew) headline.textContent = `Unter diesen Bedingungen breitet sich das Modellfeuer nicht aus (Feinbrennstoff-Feuchte ${number.format(first.moisture.d1)} %${first.blocked ? ', Schneedecke' : ''}). Das ist keine Entwarnung für einen realen Brand.`;
+    else headline.textContent = `Ohne Brandbekämpfung könnte das Feuer nach ${last.hours} Std. zwischen ${number.format(last.base.areaHa)} ha (Basisszenario bei Prognosewind) und ${number.format(last.worst.areaHa)} ha (ungünstiges Szenario) erfassen${last.worst.bearingDeg != null ? ` · Hauptrichtung ${compass(last.worst.bearingDeg)}` : ''}.${wide ? ` Darin enthalten: ${number.format(result.startAreaHa)} ha ${result.origin.geometry ? 'Startfläche' : 'Startannahme'}.` : ''}`;
+    panel.append(headline);
+    const table = element('table', 'spread-table'), head = document.createElement('thead'), body = document.createElement('tbody');
+    head.append(row(['Zeit nach Start', 'Basis · Prognosewind', 'Ungünstig'], 'th'));
+    if (wide) body.append(row([`Start · ${clock(result.startMs)}`, `${number.format(result.startAreaHa)} ha · ${result.origin.geometry ? 'geprüfte Fläche' : 'Sensorumfeld als Startannahme, kein gemessener Brand'}`, 'wie Basis']));
+    for (const threshold of thresholds) body.append(row([`+${threshold.hours} Std. · ${clock(result.startMs + threshold.hours * 3600000)}`, reachText(threshold.base), reachText(threshold.worst)]));
+    table.hidden = !runs.worst.burnableIgnition; // no areas to list when the start cannot burn
+    table.append(head, body); panel.append(table);
+    if (runs.worst.crownFire) panel.append(element('p', 'spread-warning', 'Im ungünstigen Szenario überschreitet das Feuer im Nadelwald die Schwelle für Kronenfeuer. Die Front ist dort nicht direkt angreifbar; Flugfeuer ist dann möglich und im Modell nicht enthalten.'));
+    if (result.now) panel.append(element('p', 'spread-note', `Seit dem Start sind ${number.format(result.now.minutes / 60)} Std. vergangen. Die blaue Linie zeigt den Modellstand des Basisszenarios für jetzt – keine Beobachtung.`));
+    const facts = element('dl', 'spread-facts'), fact = (label, value) => { facts.append(element('dt', '', label), element('dd', '', value)); };
+    if (runs.base.start) {
+      const start = runs.base.start;
+      fact('Front zu Beginn (Basis)', `${number.format(start.rosMPerMin)} m/min nach ${compass(start.directionDeg)} · Brennstoffmodell „${fire.FUEL_MODELS[start.fuelModel].name}“`);
+      fact('Flammenlänge an der Front', `bis ${number.format(Math.max(runs.base.maxFlameM, .1))} m Basis · bis ${number.format(Math.max(runs.worst.maxFlameM, .1))} m ungünstig${runs.worst.crownFire ? ' (Abschnitte ohne Kronenfeuer)' : ''}`);
+      const calm = fire.suppressionClass(runs.base.maxFlameM), severe = runs.worst.crownFire ? 4 : fire.suppressionClass(runs.worst.maxFlameM);
+      fact('Bekämpfbarkeit (US-Richtwerte)', calm === severe ? `Flammenlänge ${SUPPRESSION[calm]}` : `Basis: Flammenlänge ${SUPPRESSION[calm]}. Ungünstig: ${SUPPRESSION[severe]}`);
+    }
+    fact(settings.weather === 'custom' ? 'Eigenes Wetterszenario' : 'Wetter zu Beginn (DWD ICON)', `Wind ${number.format(sample.wind)} km/h aus ${compass(sample.windFrom)}${Number.isFinite(sample.gust) ? `, Böen ${number.format(sample.gust)} km/h` : ''} · ${number.format(sample.temp)} °C · ${number.format(sample.humidity)} % Luftfeuchte`);
+    fact('Feinbrennstoff-Feuchte (berechnet)', `${number.format(first.moisture.d1)} % Basis · ${number.format(worstFirst.moisture.d1)} % ungünstig · ungünstiger Wind ${number.format(worstFirst.wind)} km/h, Richtung ±20°`);
+    if (result.shares.length) fact('Landbedeckung im ungünstigen Gebiet', result.shares.map(([name, share]) => `${name} ${Math.round(share * 100)} %`).join(' · '));
+    fact('Rechengitter', `Basis ${runs.base.grid.cell.toFixed(0)} m Zellen auf ${number.format(runs.base.grid.nx * runs.base.grid.cell / 1000)} km · ungünstig ${runs.worst.grid.cell.toFixed(0)} m auf ${number.format(runs.worst.grid.nx * runs.worst.grid.cell / 1000)} km${notes.terrain ? ' · ' + notes.terrain : ''}`);
+    panel.append(facts);
+    for (const text of [notes.cover, notes.crops, runs.worst.reachedEdge ? 'Das Feuer erreicht im ungünstigen Szenario den Rand des Rechengebiets (höchstens 20 km Kantenlänge). Die äußeren Linien sind dort abgeschnitten.' : null].filter(Boolean)) panel.append(element('p', 'spread-warning', text));
+    if (!result.targets.length && settings.fuel === 'auto' && !notes.cover && grew) panel.append(element('p', 'spread-note', 'Kein kartierter Ort und keine Hauptverkehrslinie im modellierten Ausbreitungsgebiet.'));
+  }
+  // ---- operations readout: the situation at the chosen moment ---------------------------------
+  // Builds the key moments and the situation table once per run; renderLive fills in the numbers.
+  function renderSituation() {
+    const list = $('spread-events'), box = $('spread-situation'), shown = Boolean(result) && result.runs.worst.burnableIgnition > 0;
+    list.replaceChildren(); box.replaceChildren();
+    list.hidden = !shown || !result.events.length; box.hidden = !shown;
+    for (const key of ['events', 'bar', 'edge', 'head', 'weather', 'title', 'rows', 'current']) delete live[key];
+    if (!shown) return;
+    live.events = result.events.map(event => {
+      const item = document.createElement('li'), button = element('button', 'spread-event spread-event-' + event.kind); button.type = 'button';
+      button.append(element('b', '', hhmm(result.startMs + event.minutes * 60000)), ' ' + event.text);
+      button.onclick = () => glide(event.minutes);
+      item.append(button); list.append(item);
+      return button;
+    });
+    live.title = element('h3', '');
+    live.bar = element('div', 'spread-bar'); live.bar.setAttribute('role', 'img');
+    for (const level of [1, 2, 3, 4]) { const part = element('span', ''); part.style.background = ATTACK_COLOUR[level]; live.bar.append(part); }
+    const facts = element('dl', 'spread-facts'), fact = label => { const value = element('dd', ''); facts.append(element('dt', '', label), value); return value; };
+    live.edge = fact('Aktiver Feuersaum (Basis)'); live.head = fact('Kopf des Feuers'); live.weather = fact('Wetter in dieser Stunde');
+    box.append(live.title, live.bar, facts);
+    const targets = result.targets;
+    if (targets.length) {
+      const table = element('table', 'spread-table'), head = document.createElement('thead'), body = document.createElement('tbody');
+      head.append(row(['Ort / Verkehrslinie', 'Basis · Prognosewind', 'Ungünstig'], 'th'));
+      live.rows = targets.map(item => {
+        const line = row([item.distanceM != null ? `${item.name} · ${distance(item.distanceM)} ${compass(item.bearing)}` : `${item.name} · ${item.kind === 'rail' ? 'Bahn' : 'Straße'}`, '', '']);
+        body.append(line);
+        return {item, base: line.children[1], worst: line.children[2]};
+      });
+      table.append(head, body); box.append(table);
+    }
+    box.append(element('p', 'spread-note', 'Flammenlänge aus der Geschwindigkeit, mit der der Saum an dieser Stelle läuft: Kopf, Flanken und Rücken unterscheiden sich. Bedeutung der Stufen nach US-Richtwerten, in Deutschland nicht validiert: unter 1,2 m direkter Angriff in der Regel möglich · bis 2,4 m Fahrzeuge und Wasser nötig · bis 3,4 m Front schwer zu halten · darüber und bei Kronenfeuer kein direkter Angriff an der Front. Die Stufen bewerten nur die Flammenlänge: ein schneller Graskopf bleibt trotz niedriger Flammen gefährlich, deshalb steht die Kopfgeschwindigkeit daneben. Saumlängen sind Näherungen. Orte: Umkreis des Ortsmittelpunkts aus OpenStreetMap; Straßen und Bahnlinien halten das Modellfeuer nicht auf. Alle Zeiten ohne Flugfeuer und ohne Brandbekämpfung – das Modell ersetzt keine Erkundung.'));
+    renderLive();
+  }
+  // Edge lengths and head speed between two samples of the profile.
+  const profileAt = (run, minutes) => {
+    const x = clamp(minutes / result.horizonMin * SAMPLES, 0, SAMPLES), k = Math.min(SAMPLES - 1, Math.floor(x)), t = x - k, a = run.profile[k], b = run.profile[k + 1], blend = (p, q) => p + (q - p) * t;
+    return {lengthM: a.lengthM.map((value, level) => blend(value, b.lengthM[level])), totalM: blend(a.totalM, b.totalM), headRate: blend(a.headRate, b.headRate)};
+  };
+  function renderLive() {
+    if (!result || !result.runs.worst.burnableIgnition) return;
+    const minutes = at ?? result.horizonMin, runs = result.runs, base = profileAt(runs.base, minutes), worst = profileAt(runs.worst, minutes);
+    const hour = clamp(Math.floor(minutes / 60), 0, result.hours.base.length - 2), sample = result.hours.base[hour].sample, now = result.startMs + minutes * 60000;
+    const wind = `Wind ${Math.round(sample.wind)} km/h aus ${compass(sample.windFrom)}${Number.isFinite(sample.gust) && sample.gust > sample.wind + 2 ? `, Böen ${Math.round(sample.gust)} km/h` : ''}`;
+    const speed = profile => profile.totalM > 0 ? `${number.format(profile.headRate)} m/min` : 'steht';
+    const following = result.events.find(event => event.minutes > minutes + .5);
+    if (live.clock) {
+      live.clock.textContent = `${hhmm(now)} Uhr · +${span(minutes)} Std.`;
+      live.arrow.style.transform = `rotate(${Math.round(sample.windFrom + 180 - (typeof map !== 'undefined' && map ? map.getBearing() : 0))}deg)`;
+      live.wind.textContent = wind;
+      live.front.textContent = base.totalM > 0 || worst.totalM > 0 ? `Kopf ${speed(base)} · ungünstig ${speed(worst)} · Saum ca. ${distance(base.totalM)}` : 'kein aktiver Saum';
+      live.next.textContent = following ? `In ${span(following.minutes - minutes)} Std.: ${following.brief}` : '';
+    }
+    if (!live.title) return;
+    live.title.textContent = `Modell-Lage um ${hhmm(now)} Uhr · +${span(minutes)} Std. nach Start`;
+    const parts = [1, 2, 3, 4].filter(level => base.lengthM[level] >= 10).map(level => `${distance(base.lengthM[level])} ${ATTACK[level]}`);
+    live.edge.textContent = base.totalM > 0 ? `ca. ${distance(base.totalM)} · ${parts.join(' · ')}` : 'kein aktiver Saum';
+    [...live.bar.children].forEach((part, k) => { part.style.flexGrow = base.lengthM[k + 1]; });
+    live.bar.hidden = !(base.totalM > 0);
+    live.bar.setAttribute('aria-label', `Anteile des aktiven Saums nach Flammenlänge: ${parts.join(', ')}`);
+    const severe = worst.lengthM[3] + worst.lengthM[4];
+    live.head.textContent = !(worst.totalM > 0) ? `Basis ${speed(base)} · ungünstig steht` : `Basis ${speed(base)} · ungünstig ${speed(worst)}, Saum ca. ${distance(worst.totalM)}${severe >= 10 ? `, davon ${distance(severe)} über 2,4 m Flammenlänge oder Kronenfeuer` : ''}`;
+    live.weather.textContent = `${wind} · ${number.format(sample.temp)} °C · ${number.format(sample.humidity)} % Luftfeuchte · Feinbrennstoff-Feuchte ${number.format(result.hours.base[hour].moisture.d1)} %`;
+    const cell = value => value > result.horizonMin ? 'nicht im Zeitraum' : value <= minutes ? `erreicht · ${hhmm(result.startMs + value * 60000)} Uhr` : `in ${span(Math.ceil(value - minutes))} Std. · ${hhmm(result.startMs + value * 60000)} Uhr`;
+    for (const line of live.rows || []) {
+      const texts = [cell(line.item.base), cell(line.item.worst)];
+      [line.base, line.worst].forEach((target, k) => { if (target.textContent !== texts[k]) { target.textContent = texts[k]; target.className = texts[k].startsWith('erreicht') ? 'spread-reached' : ''; } });
+    }
+    const current = result.events.findLastIndex(event => event.minutes <= minutes + .5);
+    if (current !== live.current) { live.events.forEach((button, k) => button.classList.toggle('spread-event-now', k === current)); live.current = current; }
+  }
+  // ---- flames and smoke -------------------------------------------------------------------
+  // Illustration on a canvas above the map. Where flames stand and which way the smoke drifts come
+  // from the model (the cells burning at the shown minute and the model wind of that hour). The
+  // size, height and density of flames and smoke are drawing choices and carry no measurement.
+  const effects = {canvas: null, context: null, sprites: null, flames: [], smoke: [], frame: null, last: 0};
+  function glowSprite(stops) {
+    const canvas = document.createElement('canvas'); canvas.width = canvas.height = 64;
+    const context = canvas.getContext('2d'), gradient = context.createRadialGradient(32, 32, 0, 32, 32, 32);
+    for (const [offset, colour] of stops) gradient.addColorStop(offset, colour);
+    context.fillStyle = gradient; context.fillRect(0, 0, 64, 64);
+    return canvas;
+  }
+  const effectsWanted = () => Boolean(result) && result.runs.worst.burnableIgnition > 0 && $('show-spread').checked && view() === 'effects' && typeof map !== 'undefined' && Boolean(map);
+  function syncEffects() {
+    if (!effectsWanted()) {
+      cancelAnimationFrame(effects.frame); effects.frame = null; effects.flames.length = effects.smoke.length = 0;
+      effects.context?.clearRect(0, 0, effects.canvas.width, effects.canvas.height);
+      return;
+    }
+    if (!effects.canvas) {
+      effects.canvas = document.createElement('canvas'); effects.canvas.className = 'spread-effects'; effects.canvas.setAttribute('aria-hidden', 'true');
+      map.getCanvasContainer().append(effects.canvas); effects.context = effects.canvas.getContext('2d');
+      effects.sprites = {
+        base: glowSprite([[0, 'rgba(255,252,228,1)'], [.22, 'rgba(255,220,105,.92)'], [.5, 'rgba(252,128,34,.6)'], [1, 'rgba(196,38,10,0)']]),
+        worst: glowSprite([[0, 'rgba(255,236,170,.9)'], [.35, 'rgba(250,176,66,.6)'], [1, 'rgba(226,120,30,0)']]),
+        dark: glowSprite([[0, 'rgba(48,44,42,.95)'], [.5, 'rgba(72,68,66,.55)'], [1, 'rgba(92,88,86,0)']]),
+        pale: glowSprite([[0, 'rgba(206,202,196,.85)'], [.5, 'rgba(188,184,178,.45)'], [1, 'rgba(176,172,166,0)']])
+      };
+    }
+    if (!effects.frame) {
+      // Pre-roll four seconds so the plume is already developed when the picture appears.
+      effects.flames.length = effects.smoke.length = 0; effects.last = performance.now();
+      for (let k = 0; k < 100; k++) effectsFrame(effects.last + 40, true);
+      effects.last = performance.now(); effects.frame = requestAnimationFrame(effectsFrame);
+    }
+  }
+  // `silent` advances the particles without drawing or scheduling the next frame (used for the pre-roll).
+  function effectsFrame(now, silent = false) {
+    if (!silent) {
+      if (!effectsWanted()) { effects.frame = null; syncEffects(); return; }
+      effects.frame = requestAnimationFrame(effectsFrame);
+    }
+    const dt = Math.min(.1, (now - effects.last) / 1000), box = map.getContainer().getBoundingClientRect();
+    effects.last = now;
+    if (!box.width || !silent && (box.bottom < 0 || box.top > innerHeight)) return; // map scrolled out of view
+    const ratio = Math.min(1.5, devicePixelRatio || 1), {canvas, context, sprites} = effects;
+    if (canvas.width !== Math.round(box.width * ratio) || canvas.height !== Math.round(box.height * ratio)) { canvas.width = Math.round(box.width * ratio); canvas.height = Math.round(box.height * ratio); }
+    context.setTransform(ratio, 0, 0, ratio, 0, 0); context.clearRect(0, 0, box.width, box.height);
+    const minutes = at ?? result.horizonMin, origin = result.origin, kx = 111195 * Math.cos(origin.lat * RAD), ky = 111195;
+    const reach = result.thresholds.at(-1).worst.reachM + (origin.radiusM || origin.extentM || 0) + 400, right = (map.getBearing() + 90) * RAD, pitch = Math.sin(map.getPitch() * RAD);
+    // Pixels per metre at nine points of the scene: with a tilted camera distant particles are smaller.
+    const lattice = [];
+    for (const v of [-1, 0, 1]) for (const u of [-1, 0, 1]) {
+      const lon = origin.lon + u * reach / kx, lat = origin.lat + v * reach / ky, p = map.project([lon, lat]), q = map.project([lon + 200 * Math.sin(right) / kx, lat + 200 * Math.cos(right) / ky]);
+      lattice.push(Math.hypot(q.x - p.x, q.y - p.y) / 200);
+    }
+    const scaleAt = (x, y) => {
+      const u = clamp(x / reach + 1, 0, 1.999), v = clamp(y / reach + 1, 0, 1.999), i = Math.floor(u), j = Math.floor(v), tx = u - i, ty = v - j;
+      return (lattice[j * 3 + i] * (1 - tx) + lattice[j * 3 + i + 1] * tx) * (1 - ty) + (lattice[(j + 1) * 3 + i] * (1 - tx) + lattice[(j + 1) * 3 + i + 1] * tx) * ty;
+    };
+    // Particle sizes follow each scenario's own fire, kept within what the current view can show.
+    const view = box.width / Math.max(lattice[4], 1e-9);
+    const hour = result.hours.base[Math.min(result.hours.base.length - 1, Math.floor(minutes / 60))], toward = (hour.windFrom + 180) * RAD, strength = Math.min(1, hour.wind / 45), wx = Math.sin(toward), wy = Math.cos(toward);
+    const some = mean => Math.floor(mean) + (Math.random() < mean % 1 ? 1 : 0), spreadOf = (low, high) => low + Math.random() * (high - low);
+    for (const [key, flameRate, smokeRate] of [['base', 260, 60], ['worst', 130, 36]]) {
+      const run = result.runs[key], grid = run.grid, [from, to] = spread.burning(run.line, minutes, run.glow * .6), cells = to - from;
+      if (!cells) continue;
+      const size = clamp(2.5 * run.reach + 400, .2 * view, Math.min(view, 3 * reach));
+      const share = Math.min(1, cells / 6), vigour = key === 'base' ? .75 + .18 * fire.suppressionClass(run.maxFlameM) : 1.15;
+      const emit = () => { const cell = run.line.cells[from + Math.floor(Math.random() * cells)], i = cell % grid.nx, j = (cell - i) / grid.nx; return [(i + Math.random() - .5 - (grid.nx - 1) / 2) * grid.cell, (j + Math.random() - .5 - (grid.ny - 1) / 2) * grid.cell]; };
+      for (let n = some(flameRate * share * dt); n > 0 && effects.flames.length < 1000; n--) {
+        const [x, y] = emit();
+        effects.flames.push({x, y, z: 0, vx: wx * strength * size * .03, vy: wy * strength * size * .03, vz: size * spreadOf(.02, .05) * vigour, age: 0, life: spreadOf(.28, .75), radius: size * spreadOf(.006, .014) * vigour, key});
+      }
+      for (let n = some(smokeRate * share * dt); n > 0 && effects.smoke.length < 800; n--) {
+        const [x, y] = emit(), drift = size * (.05 + .17 * strength) * spreadOf(.7, 1.3);
+        effects.smoke.push({x, y, z: size * .004, vx: wx * drift + size * spreadOf(-.012, .012), vy: wy * drift + size * spreadOf(-.012, .012), vz: size * .085 * (1 - .5 * strength) * spreadOf(.7, 1.3), age: 0, life: spreadOf(2.8, 5.5), radius: size * .013, grow: size * spreadOf(.05, .1), key});
+      }
+    }
+    const draw = (list, paint) => {
+      let kept = 0;
+      for (const particle of list) {
+        particle.age += dt;
+        if (particle.age >= particle.life) continue;
+        particle.x += particle.vx * dt; particle.y += particle.vy * dt; particle.z += particle.vz * dt;
+        list[kept++] = particle;
+        const point = map.project([origin.lon + particle.x / kx, origin.lat + particle.y / ky]), scale = scaleAt(particle.x, particle.y);
+        paint(particle, point.x, point.y - particle.z * scale * pitch, scale, particle.age / particle.life);
+      }
+      list.length = kept;
+    };
+    const stamp = (sprite, x, y, radius, alpha) => { if (silent || alpha < .01 || x < -radius || y < -radius || x > box.width + radius || y > box.height + radius) return; context.globalAlpha = Math.min(1, alpha); context.drawImage(sprite, x - radius, y - radius, 2 * radius, 2 * radius); };
+    context.globalCompositeOperation = 'source-over';
+    draw(effects.smoke, (particle, x, y, scale, progress) => {
+      particle.vz *= 1 - .22 * dt; // the plume levels off as it cools
+      const radius = clamp((particle.radius + particle.grow * progress) * scale, 3, 260), alpha = Math.min(1, progress / .12) * (1 - progress) ** 1.2 * (particle.key === 'base' ? .52 : .34);
+      stamp(sprites.dark, x, y, radius, alpha * (1 - progress)); stamp(sprites.pale, x, y, radius, alpha * progress * .9);
+    });
+    context.globalCompositeOperation = 'lighter';
+    draw(effects.flames, (particle, x, y, scale, progress) => stamp(sprites[particle.key], x, y, clamp(particle.radius * scale * (1 - .45 * progress), 3.2, 36), Math.sin(Math.PI * progress) * (particle.key === 'base' ? .9 : .5)));
+    context.globalAlpha = 1; context.globalCompositeOperation = 'source-over';
+  }
+
+  // ---- time slider, playback and 3D view ---------------------------------------------------
+  function timeLabel() {
+    const minutes = at === null ? result.horizonMin : at, area = run => number.format(spread.summary(run.grid, run.arrival, minutes, result.origin.lon, result.origin.lat).areaHa);
+    $('spread-time-label').textContent = `${at === null ? 'Endstand ' : ''}+${Math.floor(minutes / 60)}:${String(Math.floor(minutes % 60)).padStart(2, '0')} Std. · ${clock(result.startMs + minutes * 60000)} · Basis ${area(result.runs.base)} ha · ungünstig ${area(result.runs.worst)} ha`;
+  }
+  function setTime(minutes) {
+    minutes = Math.max(0, minutes); // a frame's timestamp can lie just before the click that started it
+    at = minutes >= result.horizonMin ? null : minutes;
+    $('spread-time').value = minutes; timeLabel(); renderLive();
+    try { drawFire(); drawMarks(); } catch { drawMap(); } // a style that is still loading cannot take the picture yet; drawMap retries
+  }
+  function stop() { cancelAnimationFrame(playing); clearTimeout(playing); cancelAnimationFrame(gliding); playing = null; gliding = null; $('spread-play').textContent = '▶ Ablauf zeigen'; }
+  // Moves the model time to a key moment in a short eased sweep instead of a jump.
+  function glide(target) {
+    stop();
+    if (!result) return;
+    const from = at ?? result.horizonMin, began = performance.now(), run = result;
+    if (reducedMotion || Math.abs(target - from) < 1) { setTime(target); return; }
+    const frame = now => {
+      if (result !== run) return;
+      const t = clamp((now - began) / 650, 0, 1);
+      setTime(from + (target - from) * t * t * (3 - 2 * t));
+      gliding = t < 1 ? requestAnimationFrame(frame) : null;
+    };
+    gliding = requestAnimationFrame(frame);
+  }
+  // Plays the whole horizon frame by frame: about 24 seconds in the operations view, so the key moments
+  // can be read, 14 seconds otherwise; with reduced motion in 12 calm steps.
+  function play() {
+    if (playing) { stop(); return; }
+    if (!result) return;
+    const total = result.horizonMin, duration = view() === 'ops' ? 24000 : 14000;
+    let minutes = at === null ? 0 : at, last = performance.now();
+    // In the tilted view the camera sweeps slowly around the fire, until the user moves the map.
+    orbit = !reducedMotion && view() !== 'ops' && map?.getPitch() > 20 ? {bearing: map.getBearing(), from: minutes} : null;
+    // The sweep also pulls back gently as the fire grows, so the front stays in view.
+    const advance = amount => { minutes += amount; if (orbit) map.jumpTo({bearing: orbit.bearing + 26 * Math.sin((minutes - orbit.from) / Math.max(total - orbit.from, 1) * Math.PI), zoom: map.getZoom() + (tiltedZoom(Math.min(minutes, total)) - map.getZoom()) * .08}); if (minutes >= total) { setTime(total); stop(); return false; } setTime(minutes); return true; };
+    const frame = now => { const elapsed = Math.max(0, now - last); last = now; if (advance(Math.min(elapsed, 500) / duration * total)) playing = requestAnimationFrame(frame); };
+    const step = () => { if (advance(total / 12)) playing = setTimeout(step, 700); };
+    if (orbit) map.jumpTo({center: [result.origin.lon, result.origin.lat], zoom: tiltedZoom(minutes)});
+    $('spread-play').textContent = '❚❚ Pause'; setTime(minutes);
+    playing = reducedMotion ? setTimeout(step, 700) : requestAnimationFrame(frame);
+  }
+  // Zoom for the tilted view at one moment: close on the base fire, with part of the unfavourable
+  // spread in view; the rest runs towards the horizon because the camera looks along the spread.
+  function tiltedZoom(minutes) {
+    const origin = result.origin, reach = run => spread.summary(run.grid, run.arrival, minutes, origin.lon, origin.lat).reachM;
+    const far = Math.max(1.5 * reach(result.runs.base), .45 * reach(result.runs.worst)) + (origin.radiusM || origin.extentM || 0) + 500;
+    return clamp(Math.log2(78271.5 * Math.cos(origin.lat * RAD) * map.getContainer().clientWidth / (2.2 * far)), 8, 15.5);
+  }
+  // Frames the modelled area; in 3D the camera looks along the main direction of spread.
+  function frameMap(tilted) {
+    if (!result || typeof map === 'undefined' || !map) return;
+    const grid = result.runs.worst.grid, [west, south, east, north] = grid.bounds(), last = result.thresholds.at(-1).worst, far = last.reachM + (result.origin.radiusM || result.origin.extentM || 0) + 400, share = Math.min(1, far / (grid.nx * grid.cell / 2));
+    const pad = (a, b) => [(a + b) / 2 - (b - a) / 2 * share, (a + b) / 2 + (b - a) / 2 * share], [w, e] = pad(west, east), [s, n] = pad(south, north), duration = reducedMotion ? 0 : 700;
+    if (tilted) map.easeTo({center: [result.origin.lon, result.origin.lat], zoom: tiltedZoom(at ?? result.horizonMin), pitch: relief ? 70 : 60, bearing: last.bearingDeg ?? 0, duration});
+    else { const corners = result.runs.worst.corners; map.fitBounds(corners ? [corners[3], corners[1]] : [[w, s], [e, n]], {padding: {top: 120, bottom: 56, left: 36, right: 56}, duration, maxZoom: 15}); }
+  }
+  async function toggle3d() {
+    const select = $('map-dimension'), on = select.value !== '3d';
+    select.value = on ? '3d' : '2d';
+    relief = on && view() !== 'ops'; label3d();
+    if (on) map.setMaxPitch(75);
+    await changeDimension();
+    applyRelief(); legend();
+    if (on) frameMap(true);
+  }
+  // The illustrative fire views exaggerate the relief; a basemap switch rebuilds the style at 1:1, so it is
+  // re-applied. The operations view keeps the terrain at true scale.
+  function applyRelief() {
+    if (!map.getTerrain?.()) return;
+    if (!relief) {
+      // Back to true scale, for example after switching to the operations view.
+      if (map.getTerrain().exaggeration === RELIEF) { map.setTerrain({source: 'terrain-dem', exaggeration: 1}); $('terrain-note').textContent = '3D-Gelände · Höhenmaßstab 1:1 · Höhenmodell, keine Liveaufnahme.'; }
+      return;
+    }
+    if (map.getTerrain().exaggeration !== RELIEF) map.setTerrain({source: 'terrain-dem', exaggeration: RELIEF});
+    $('terrain-note').textContent = `Brandansicht: Geländehöhen ${RELIEF}-fach überhöht (nur Darstellung). Flächen- und Entfernungsangaben bleiben unverändert.`;
+  }
+  async function run(options = {}) {
+    if (!source) return;
+    if (source.live) { source.startMs = Date.now(); describeSource(); }
+    const id = ++runId, settings = {horizon: Number($('spread-horizon').value), fuel: $('spread-fuel').value, weather: $('spread-weather').value, crops: $('spread-crops').value, forest: $('spread-forest').value};
+    $('spread-run').disabled = true; busy = true; result = null; renderResult(); drawMap();
+    try {
+      const outcome = await compute({...source}, settings, id);
+      if (id !== runId || !outcome) return;
+      result = outcome; status(`Modellrechnung vom ${clock(Date.now())}. Zeigt eine mögliche Ausbreitung ohne Brandbekämpfung, keine beobachtete Feuerfront.`);
+      renderResult(); drawMap();
+      if (!options.quiet) frameMap($('map-dimension').value === '3d');
+    } catch (error) {
+      if (id === runId) status(`Berechnung nicht möglich: ${error.shown ? error.message : 'unerwarteter Fehler bei Daten oder Berechnung'}.`);
+    } finally { if (id === runId) { $('spread-run').disabled = !source; busy = false; } }
+  }
+  function setSource(next, start) {
+    source = next; result = null; runId++;
+    describeSource(); renderResult(); drawMap(); status('');
+    $('spread-run').disabled = false; $('spread-clear').disabled = false;
+    // start: true scrolls to the panel and frames the map; 'map' only frames; 'background' leaves the view alone.
+    if (start === true) $('spread').scrollIntoView({behavior: reducedMotion ? 'auto' : 'smooth', block: 'nearest'});
+    if (start) run({quiet: start === 'background'});
+  }
+  // Observations older than a day cannot anchor a forecast; the run then starts now.
+  function startTime(observed) {
+    const time = Date.parse(observed), now = Date.now();
+    return Number.isFinite(time) && now - time < 24 * 3600000 && time <= now ? {startMs: time} : {startMs: now, note: Number.isFinite(time) ? 'Beobachtung älter als 24 Std., Rechnung startet jetzt' : undefined};
+  }
+  function offerObservation(container, observation) {
+    const button = element('button', 'spread-offer', 'Ausbreitung von hier modellieren'); button.type = 'button';
+    button.onclick = () => setSource(observationSource(observation), true);
+    container.append(button);
+  }
+  function observationSource(observation) {
+    const dimensions = [observation.scan_km, observation.track_km].map(Number), supplied = dimensions.every(v => Number.isFinite(v) && v > 0 && v <= 10);
+    const radiusM = supplied ? Math.hypot(...dimensions) * 500 : String(observation.sensor).toUpperCase().includes('VIIRS') ? 375 : 1000;
+    const observed = observation.acquired_at || String(observation.detected_at).replace(' UTC', 'Z').replace(' ', 'T');
+    return {lat: Number(observation.latitude), lon: Number(observation.longitude), radiusM, key: observation.id || `${observation.latitude}|${observation.longitude}|${observation.detected_at}`, label: `Wärmehinweis ${observation.satellite || ''} (Sensorumfeld ${Math.round(radiusM)} m, ungeprüft)`, ...startTime(observed)};
+  }
+  // ---- automatic mode -------------------------------------------------------------------------
+  // With "Automatisch" on, selecting a thermal observation models it at once, and after each feed
+  // update the most significant observation outside industrial context is modelled in the background
+  // unless the user has chosen a start themselves.
+  function observationSelected(observation) {
+    if (!$('spread-auto').checked || window.IgnisZones.industrial(observation)) return;
+    const next = observationSource(observation);
+    if (source?.key === next.key && (result || busy)) return;
+    setSource(next, 'map');
+  }
+  function observationsUpdated(observations) {
+    if (!$('spread-auto').checked || (source && !source.auto)) return;
+    const pick = window.IgnisVerification.mostSignificant(observations || []);
+    if (!pick) { if (source?.auto) clear(); return; }
+    const next = {...observationSource(pick), auto: true};
+    if (source?.key === next.key && (result || busy)) return;
+    next.label = `automatisch gewählt · ${next.label}`;
+    setSource(next, 'background');
+  }
+  function clear() { source = null; result = null; runId++; busy = false; describeSource(); renderResult(); drawMap(); status(''); $('spread-run').disabled = true; $('spread-clear').disabled = true; }
+  function offerPerimeter(container, perimeter, incident) {
+    const button = element('button', 'spread-offer', 'Ausbreitung ab dieser Fläche modellieren'); button.type = 'button';
+    button.onclick = () => {
+      const ring = perimeter.geometry.type === 'Polygon' ? perimeter.geometry.coordinates[0] : perimeter.geometry.coordinates[0][0];
+      const lons = ring.map(point => point[0]), lats = ring.map(point => point[1]);
+      const lat = (Math.min(...lats) + Math.max(...lats)) / 2, lon = (Math.min(...lons) + Math.max(...lons)) / 2;
+      const extentM = Math.hypot((Math.max(...lons) - lon) * Math.cos(lat * RAD), Math.max(...lats) - lat) * 111195;
+      setSource({lat, lon, extentM, geometry: perimeter.geometry, label: `geprüfte Fläche „${incident?.title || 'Ereignis'}“`, ...startTime(perimeter.acquired_at)}, true);
+    };
+    container.append(button);
+  }
+  $('spread-pick').onclick = () => {
+    if (typeof map === 'undefined' || !map) { status('Die Karte ist nicht verfügbar.'); return; }
+    picking = !picking;
+    $('spread-pick').textContent = picking ? 'Jetzt in die Karte klicken … (Abbrechen)' : 'Zündpunkt auf Karte setzen';
+    map.getCanvas().style.cursor = picking ? 'crosshair' : '';
+    if (picking) $('map').scrollIntoView({behavior: reducedMotion ? 'auto' : 'smooth', block: 'center'});
+  };
+  if (typeof map !== 'undefined' && map) {
+    map.on('click', event => {
+      if (!picking) return;
+      picking = false; $('spread-pick').textContent = 'Zündpunkt auf Karte setzen'; map.getCanvas().style.cursor = '';
+      setSource({lat: event.lngLat.lat, lon: event.lngLat.lng, radiusM: 0, live: true, label: 'angenommener Zündpunkt', startMs: Date.now()}, false);
+      status('Zündpunkt gesetzt. „Berechnen“ startet die Modellrechnung.');
+    });
+    // A basemap or terrain switch replaces the style and drops the model layers: put them back.
+    for (const event of ['styledata', 'idle']) map.on(event, () => { if (!map.getSource('spread-base') && (source || result)) drawMap(); applyRelief(); });
+    map.on('sourcedata', event => { if (event.sourceId === 'terrain-dem' && event.isSourceLoaded) applyRelief(); });
+    for (const event of ['dragstart', 'rotatestart', 'pitchstart', 'zoomstart']) map.on(event, change => { if (change.originalEvent) orbit = null; });
+    map.on('rotate', () => { if (live.clock) renderLive(); }); // keeps the wind arrow pointing true
+  }
+  $('spread-run').onclick = () => run();
+  $('spread-clear').onclick = clear;
+  $('spread-play').onclick = play;
+  $('spread-time').oninput = () => { stop(); if (result) setTime(Number($('spread-time').value)); };
+  $('spread-3d').onclick = toggle3d;
+  const label3d = () => { $('spread-3d').textContent = $('map-dimension').value === '3d' ? '2D-Ansicht' : '3D-Ansicht'; };
+  $('map-dimension').addEventListener('change', () => { if ($('map-dimension').value !== '3d') relief = false; label3d(); legend(); });
+  $('spread-view').onchange = () => {
+    stop(); orbit = null;
+    relief = $('map-dimension').value === '3d' && view() !== 'ops';
+    applyRelief(); syncEffects(); legend(); drawMap();
+  };
+  try { $('spread-auto').checked = localStorage.getItem('ignis-spread-auto') !== '0'; } catch { /* storage unavailable: keep the default */ }
+  $('spread-auto').onchange = () => { try { localStorage.setItem('ignis-spread-auto', $('spread-auto').checked ? '1' : '0'); } catch { /* not persisted */ } };
+  $('show-spread').onchange = () => { stop(); drawMap(); legend(); syncEffects(); };
+  $('spread-weather').onchange = () => { $('spread-custom').hidden = $('spread-weather').value !== 'custom'; };
+  $('spread-export').onclick = () => {
+    if (!result) return;
+    const shared = {model: 'Ignis Ausbreitungsmodell (Rothermel-Bodenfeuer, Minimum-Travel-Time)', validated: false, unsuppressed: true, start: new Date(result.startMs).toISOString(), origin: result.origin.label, weather: result.settings.weather === 'custom' ? 'custom scenario' : 'DWD ICON via Open-Meteo', computed_at: new Date().toISOString()};
+    const features = result.thresholds.flatMap(threshold => ['base', 'worst'].filter(key => threshold[key].polygons.length).map(key => multi(threshold[key].polygons, {...shared, scenario: key === 'base' ? 'Basis (Prognosewind)' : 'ungünstig', hours_after_start: threshold.hours, area_ha: Math.round(threshold[key].areaHa * 10) / 10, reach_m: Math.round(threshold[key].reachM)})));
+    const link = document.createElement('a'); link.href = URL.createObjectURL(new Blob([JSON.stringify(collection(features), null, 2)], {type: 'application/geo+json'}));
+    link.download = 'ignis-ausbreitungsmodell.geojson'; link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  };
+  describeSource();
+  window.IgnisForecast = {offerObservation, offerPerimeter, observationSelected, observationsUpdated};
+})();
