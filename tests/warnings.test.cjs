@@ -22,3 +22,16 @@ test('DWD warnings are read with their warned gust, and raise gusts of the unfav
   assert.ok(base.every(hour=>hour.wind===15));
   assert.ok(worst[4].wind>plain[4].wind&&worst[0].wind===plain[0].wind);
 });
+
+test('the system status lists every source with its state and age, and summarises failures',()=>{
+  const health=require('../static/health.js'),now=Date.parse('2026-12-02T12:00:00Z');
+  const state={online:true,feedsError:false,services:{weather:{ok:true,time:now-5*60000,detail:''},forest:{ok:false,time:now-60000,detail:''}},
+    feeds:[{id:'VIIRS_NOAA21_NRT',label:'NOAA-21 · VIIRS',status:'stale',last_success_at:'2026-12-02T00:00:00Z'},{id:'industrial_context',status:'stale',last_success_at:'2026-11-23T11:13:27Z'}]};
+  const lines=health.lines(now,state);
+  assert.equal(lines[0].label,'Internetverbindung');assert.equal(lines[0].ok,true);
+  assert.ok(lines.some(line=>line.label==='NOAA-21 · VIIRS'&&line.ok===false&&/veraltet · letzter Erfolg vor 12 Std\./.test(line.text)));
+  assert.ok(lines.some(line=>line.label.startsWith('Industrieabgleich')&&/vor 9 Tagen/.test(line.text)));
+  assert.ok(lines.some(line=>line.label.startsWith('Wetterprognose')&&line.ok===true&&/vor 5 Min\./.test(line.text)));
+  assert.ok(lines.some(line=>line.label.startsWith('Höhenmodell')&&line.ok===null&&/noch nicht genutzt/.test(line.text)));
+  assert.equal(health.lines(now,{...state,online:false})[0].ok,false);
+});

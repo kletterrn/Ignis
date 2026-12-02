@@ -66,6 +66,7 @@
   async function fetchWeather(lat, lon) {
     const url = `https://api.open-meteo.com/v1/dwd-icon?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}&hourly=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m,wind_direction_10m,wind_gusts_10m,snow_depth&past_days=3&forecast_days=3&timezone=UTC&wind_speed_unit=kmh`;
     const hourly = await fetch(url, {signal: AbortSignal.timeout(25000)}).then(response => response.ok ? response.json() : null).then(data => data?.hourly).catch(() => null);
+    window.IgnisHealth?.report('weather', Boolean(hourly));
     if (!hourly) throw problem('Wetterprognose nicht erreichbar');
     if (!['time', 'temperature_2m', 'relative_humidity_2m', 'precipitation', 'wind_speed_10m', 'wind_direction_10m'].every(key => Array.isArray(hourly[key]))) throw problem('Wetterprognose unvollständig');
     return hourly.time.map((time, k) => ({time: Date.parse(time + ':00Z'), temp: hourly.temperature_2m[k], humidity: hourly.relative_humidity_2m[k], rain: hourly.precipitation[k], wind: hourly.wind_speed_10m[k], windFrom: hourly.wind_direction_10m[k], gust: hourly.wind_gusts_10m?.[k], snow: hourly.snow_depth?.[k]}));
@@ -74,11 +75,21 @@
   async function fetchWarnings(lat, lon) {
     const url = `https://maps.dwd.de/geoserver/dwd/ows?service=WFS&version=2.0.0&request=GetFeature&typeName=dwd:Warnungen_Gemeinden&outputFormat=application/json&propertyName=EVENT,HEADLINE,ONSET,EFFECTIVE,EXPIRES,SEVERITY,EC_GROUP,PARAMETERNAME,PARAMETERVALUE&CQL_FILTER=${encodeURIComponent(`INTERSECTS(THE_GEOM,POINT(${lat.toFixed(5)} ${lon.toFixed(5)}))`)}`;
     const data = await fetch(url, {signal: AbortSignal.timeout(15000)}).then(response => response.ok ? response.json() : null).catch(() => null);
+    window.IgnisHealth?.report('warnings', Boolean(data && Array.isArray(data.features)));
     if (!data || !Array.isArray(data.features)) return null;
     return scenarios.readWarnings(data.features);
   }
   function customWeather(startMs) {
-    const read = (id, low, high) => { const value = Number($(id).value); if (!Number.isFinite(value) || value < low || value > high) throw problem('Eigenes Szenario: Werte prüfen'); return value; };
+    // An empty or out-of-range field is named with its allowed range and marked for assistive technology.
+    for (const id of ['spread-wind', 'spread-direction', 'spread-gust', 'spread-temp', 'spread-humidity']) $(id).removeAttribute('aria-invalid');
+    const read = (id, low, high) => {
+      const raw = String($(id).value).trim().replace(',', '.'), value = raw === '' ? NaN : Number(raw);
+      if (!Number.isFinite(value) || value < low || value > high) {
+        $(id).setAttribute('aria-invalid', 'true'); $(id).focus();
+        throw problem(`Eigenes Szenario: „${$(id).closest('label')?.firstChild?.textContent.trim() || id}“ muss zwischen ${low} und ${high} liegen`);
+      }
+      return value;
+    };
     const wind = read('spread-wind', 0, 150), entry = {temp: read('spread-temp', -20, 50), humidity: read('spread-humidity', 1, 100), rain: 0, wind, windFrom: read('spread-direction', 0, 360), gust: Math.max(wind, read('spread-gust', 0, 200)), snow: 0};
     const first = Math.floor(startMs / 3600000) * 3600000 - 48 * 3600000;
     return Array.from({length: 64}, (_, k) => ({...entry, time: first + k * 3600000}));
@@ -110,7 +121,9 @@
     }
     const wanted = [];
     for (let x = range[0]; x <= range[2]; x++) for (let y = range[1]; y <= range[3]; y++) wanted.push([x, y]);
-    const loaded = new Map(await Promise.all(wanted.map(async ([x, y]) => [`${x}/${y}`, await loadTile(zoom, x, y)])));
+    let loaded;
+    try { loaded = new Map(await Promise.all(wanted.map(async ([x, y]) => [`${x}/${y}`, await loadTile(zoom, x, y)]))); window.IgnisHealth?.report('terrain', true); }
+    catch (error) { window.IgnisHealth?.report('terrain', false); throw error; }
     const elevation = new Float32Array(grid.size);
     for (let j = 0; j < grid.ny; j++) for (let i = 0; i < grid.nx; i++) {
       const [lon, lat] = grid.lonLat(i, j), [x, y] = tileXY(lon, lat, zoom), tx = Math.floor(x), ty = Math.floor(y), data = loaded.get(`${tx}/${ty}`);
@@ -123,7 +136,7 @@
   async function coverTemplate() {
     if (!template) template = (async () => {
       const response = await fetch('https://tiles.openfreemap.org/planet', {signal: AbortSignal.timeout(15000)});
-      if (!response.ok) throw problem('Landbedeckung nicht erreichbar');
+      if (!response.ok) { window.IgnisHealth?.report('cover', false); throw problem('Landbedeckung nicht erreichbar'); }
       const url = (await response.json()).tiles?.[0];
       if (typeof url !== 'string' || !url.startsWith('https://tiles.openfreemap.org/')) throw problem('Landbedeckung nicht erreichbar');
       return url;
@@ -133,6 +146,7 @@
   // Forest type per cell from CORINE Land Cover 5 ha (2018, BKG WMS): 4 broadleaf, 5 conifer or mixed, 0 unknown.
   async function loadForestType(grid) {
     const size = clamp(grid.nx, 64, 1024), response = await fetch(landcover.forestTypeUrl(grid, size), {signal: AbortSignal.timeout(20000)}).catch(() => null);
+    window.IgnisHealth?.report('forest', response?.ok && (response.headers.get('content-type') || '').startsWith('image/png'));
     if (!response?.ok || !(response.headers.get('content-type') || '').startsWith('image/png')) throw problem('Waldart-Karte nicht erreichbar');
     const bitmap = await createImageBitmap(await response.blob(), {colorSpaceConversion: 'none', premultiplyAlpha: 'none'});
     const canvas = document.createElement('canvas'); canvas.width = canvas.height = size;
@@ -155,6 +169,7 @@
       })().catch(error => { coverTiles.delete(key); throw error; }));
       return coverTiles.get(key);
     }));
+    window.IgnisHealth?.report('cover', true, coverDate ? 'Kartenstand ' + new Date(coverDate + 'T12:00:00Z').toLocaleDateString('de-DE') : '');
     return {areas: parts.flatMap(part => part.areas).sort((a, b) => a.rank - b.rank), places: parts.flatMap(part => part.places), routes: parts.flatMap(part => part.routes), barriers: parts.flatMap(part => part.barriers)};
   }
 

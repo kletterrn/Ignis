@@ -21,6 +21,7 @@
         else if (cached && Date.now() - cached.fetched < 7 * 86400000) { records[satellite.id] = cached.omm; ages.push(cached.fetched); }
       }));
       const missing = passes.SATELLITES.filter(satellite => !records[satellite.id]).map(satellite => satellite.name);
+      window.IgnisHealth?.report('orbits', missing.length < passes.SATELLITES.length, missing.length ? `fehlend: ${missing.join(', ')}` : '');
       elementsNote = missing.length === passes.SATELLITES.length ? 'Bahndaten (CelesTrak) nicht erreichbar · Überflugzeiten unbekannt.' : missing.length ? `Bahndaten fehlen für ${missing.join(', ')}.` : '';
       if (ages.length && Date.now() - Math.min(...ages) > 2 * 86400000) elementsNote += ' Bahndaten älter als zwei Tage · Zeiten ungenauer.';
       return records;

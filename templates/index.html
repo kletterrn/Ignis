@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="{{ asset_url('styles.css') }}">
   <script src="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.js" defer></script>
   <script id="app-config" type="application/json">{{ config_data|tojson }}</script>
+  <script src="{{ asset_url('health.js') }}" defer></script>
   <script src="{{ asset_url('hotzones.js') }}" defer></script>
   <script src="{{ asset_url('maps.js') }}" defer></script>
   <script src="{{ asset_url('verification.js') }}" defer></script>
@@ -47,6 +48,9 @@
       <div class="connection-main"><i id="connection-dot" aria-hidden="true"></i><strong id="connection-label">Satellitendaten werden geladen …</strong></div>
       <span id="checked-at">Noch nicht aktualisiert</span>
     </div>
+
+    <div id="offline-banner" class="offline-banner" role="alert" hidden></div>
+    <details class="system-status"><summary id="system-summary">Systemstatus wird geprüft …</summary><ul id="system-list" class="system-list"></ul><p class="system-note">Zeigt, ob jede Quelle bei ihrer letzten Nutzung geantwortet hat und wie alt ihre Daten sind, nicht ob die Daten stimmen. Gesammelte Quellen stammen aus dem Datendienst, die übrigen fragt dieser Browser selbst ab.</p></details>
 
     <section class="metrics" aria-label="Überblick">
       <article class="metric-card"><span class="metric-label">Wärmehinweise</span><div id="total" class="metric-value">–</div><p id="window-caption" class="metric-caption">Letzte 24 Stunden</p></article>
