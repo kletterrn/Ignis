@@ -99,7 +99,9 @@ test('the stored hindcast belongs to the scenario definitions that are shipped',
   const results=JSON.parse(fs.readFileSync(path.join(folder,'results.json'),'utf8')),catalogue=JSON.parse(fs.readFileSync(path.join(folder,'fires.json'),'utf8'));
   // Changing a scenario without rerunning `node validation/hindcast/run.cjs` fails here.
   assert.deepEqual(results.scenarios.after,JSON.parse(JSON.stringify([scenarios.BASE,scenarios.WORST])));
-  assert.deepEqual(results.scenarios.before,JSON.parse(JSON.stringify([require('../validation/hindcast/scenarios-before.cjs').BASE,require('../validation/hindcast/scenarios-before.cjs').WORST])));
+  const earlier=require('../validation/hindcast/scenarios-before.cjs');
+  assert.deepEqual(results.scenarios.before,JSON.parse(JSON.stringify([earlier.BASE,earlier.WORST])));
+  assert.deepEqual(results.scenarios.previous,JSON.parse(JSON.stringify([earlier.PREVIOUS.BASE,earlier.PREVIOUS.WORST])));
   assert.deepEqual(results.fires.map(fire=>fire.id),catalogue.fires.map(fire=>fire.id));
   for(const fire of catalogue.fires){
     assert.ok(['tuning','test'].includes(fire.role)&&!Number.isNaN(Date.parse(fire.startUtc))&&fire.startBasis&&fire.observations.length,fire.id);

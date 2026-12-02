@@ -233,13 +233,13 @@ void main() {
       const key = `${range.zoom}/${x}/${y}`;
       if (!coverTiles.has(key)) coverTiles.set(key, (async () => {
         const response = await fetch(url.replace('{z}', range.zoom).replace('{x}', x).replace('{y}', y), {signal: AbortSignal.timeout(20000)});
-        if (response.status === 204 || response.status === 404) return {areas: [], places: [], routes: []};
+        if (response.status === 204 || response.status === 404) return {areas: [], places: [], routes: [], barriers: []};
         if (!response.ok) throw problem('Landbedeckung nicht erreichbar');
         return landcover.tileCover(new Uint8Array(await response.arrayBuffer()), range.zoom, x, y);
       })().catch(error => { coverTiles.delete(key); throw error; }));
       return coverTiles.get(key);
     }));
-    return {areas: parts.flatMap(part => part.areas).sort((a, b) => a.rank - b.rank), places: parts.flatMap(part => part.places), routes: parts.flatMap(part => part.routes)};
+    return {areas: parts.flatMap(part => part.areas).sort((a, b) => a.rank - b.rank), places: parts.flatMap(part => part.places), routes: parts.flatMap(part => part.routes), barriers: parts.flatMap(part => part.barriers)};
   }
 
   // ---- model run ----------------------------------------------------------------------------

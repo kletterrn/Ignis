@@ -6,6 +6,10 @@
   const SHRUB = new Set(['heath', 'scrub', 'shrubbery', 'fell', 'tundra']);
   const PLACES = new Set(['city', 'town', 'suburb', 'village', 'hamlet']);
   const ROADS = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary']);
+  // Linear features that interrupt fuel but are narrower than a model cell, with an assumed
+  // vegetation-free width in metres (paved or ballasted width, open water; verges count as fuel).
+  // Assumptions from typical German cross-sections, not mapped widths: OpenStreetMap rarely records them.
+  const BARRIER_WIDTH = {motorway: 25, trunk: 15, primary: 10, secondary: 8, tertiary: 6, minor: 5, service: 4, track: 3, rail: 8, river: 15, canal: 15, stream: 3, drain: 2, ditch: 1.5};
   // Cover classes: 0 cannot burn, 1 grassland, 2 arable land, 3 heath / scrub / bog, 5 forest.
   // The second number is the paint order: later classes overwrite earlier ones.
   function classify(layer, properties) {
@@ -123,7 +127,7 @@
   // One decoded tile → land-cover areas (closed rings in lon/lat, with class and paint order), named places
   // and main traffic routes.
   function tileCover(bytes, zoom, x, y) {
-    const layers = decodeTile(bytes, ['landcover', 'landuse', 'water', 'place', 'transportation', 'transportation_name']), areas = [], places = [], routes = [];
+    const layers = decodeTile(bytes, ['landcover', 'landuse', 'water', 'waterway', 'place', 'transportation', 'transportation_name']), areas = [], places = [], routes = [], barriers = [];
     for (const [name, layer] of Object.entries(layers)) {
       const convert = point => lonLat(x + point[0] / layer.extent, y + point[1] / layer.extent, zoom);
       for (const feature of layer.features) {
@@ -133,6 +137,13 @@
             const [lon, lat] = convert(point); places.push({name: String(label).slice(0, 80), kind: feature.properties.class, lon, lat});
           }
           continue;
+        }
+        if ((name === 'transportation' || name === 'waterway') && feature.type === 2 && feature.properties.brunnel !== 'tunnel') {
+          // Roads, tracks, railways and watercourses as barriers; tunnels and culverts do not interrupt fuel.
+          const kind = feature.properties.class, rail = kind === 'rail' && (!feature.properties.subclass || feature.properties.subclass === 'rail');
+          const widthM = kind === 'rail' ? (rail ? BARRIER_WIDTH.rail : 0) : BARRIER_WIDTH[kind] || 0, lines = feature.lines.filter(line => line.length >= 2);
+          if (widthM && lines.length) barriers.push({kind, widthM, lines: lines.map(line => line.map(convert))});
+          if (name === 'waterway') continue;
         }
         if (name === 'transportation' || name === 'transportation_name') {
           // Numbered or named main roads (from the label layer) and railways, as lines in lon/lat.
@@ -146,8 +157,13 @@
         if (kind) areas.push({cover: kind[0], rank: kind[1], lines: feature.lines.filter(line => line.length >= 4).map(line => line.map(convert))});
       }
     }
-    return {areas, places, routes};
+    return {areas, places, routes, barriers};
   }
-  const api = {classify, decodeTile, tileXY, lonLat, tileRange, tileCover};
+  // Date of an OpenFreeMap tile set from its address (planet/20261122_124456_pt/...), or null.
+  function tileSetDate(url) {
+    const match = /\/(\d{4})(\d{2})(\d{2})_\d{6}/.exec(String(url || ''));
+    return match ? `${match[1]}-${match[2]}-${match[3]}` : null;
+  }
+  const api = {BARRIER_WIDTH, tileSetDate, classify, decodeTile, tileXY, lonLat, tileRange, tileCover};
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.IgnisLandCover = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -124,8 +124,22 @@
     const bed = fuelBed(10, moisture);
     return 3.34 * bed.r0 * (1 + windFactor(bed, .4 * wind20FtMin));
   }
+  // Maximum spotting distance (m) from a wind-driven surface fire on flat terrain: Albini (1983,
+  // RP INT-309) as extended by Chase (1984, RN INT-346), transcribed from BehavePlus (public-domain
+  // behave library, spot.cpp). flameM: flame length at the head; wind20FtMin: open wind at 20 ft;
+  // coverHeightM: height of the tree cover downwind (0 for open land). An outer limit for where
+  // firebrands can start new fires, not a prediction that they do.
+  function spotDistance(flameM, wind20FtMin, coverHeightM) {
+    const wind = wind20FtMin / FTMIN_PER_MPH, flame = flameM * FT_PER_M;
+    if (!(wind > 1e-7 && flame > 1e-7)) return 0;
+    const f = 322 * Math.pow(.474 * wind, -1.01), byram = Math.pow(flame / .45, 1 / .46), lofted = 1.055 * Math.sqrt(f * byram);
+    const cover = Math.max(Math.max(0, coverHeightM) * FT_PER_M, 2.2 * Math.pow(lofted, .337) - 4);
+    if (!(cover > 1e-7)) return 0;
+    const miles = .000718 * wind * Math.sqrt(cover) * (.362 + Math.sqrt(lofted / cover) / 2 * Math.log(lofted / cover)) + .000278 * wind * Math.pow(lofted, .643);
+    return Math.max(0, miles) * 1609.344;
+  }
   // Fire-suppression interpretation of flame length (Andrews & Rothermel 1982).
   function suppressionClass(flameM) { return flameM < 1.2 ? 1 : flameM < 2.4 ? 2 : flameM < 3.4 ? 3 : 4; }
-  const api = {FUEL_MODELS, FT_PER_M, FTMIN_PER_MPH, CHAINS_PER_HOUR, fuelBed, windFactor, slopeFactor, effectiveWind, intensity, spreadVector, combine, directional, wind20ft, windAdjustment, equilibriumMoisture, deadMoistureSeries, crownThreshold, crownRate, suppressionClass};
+  const api = {FUEL_MODELS, FT_PER_M, FTMIN_PER_MPH, CHAINS_PER_HOUR, fuelBed, windFactor, slopeFactor, effectiveWind, intensity, spreadVector, combine, directional, wind20ft, windAdjustment, equilibriumMoisture, deadMoistureSeries, crownThreshold, crownRate, spotDistance, suppressionClass};
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.IgnisFireModel = api;
 })(typeof window !== 'undefined' ? window : globalThis);

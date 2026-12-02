@@ -116,11 +116,11 @@ async function loadCover(grid) {
     const key = `${range.zoom}/${x}/${y}`;
     if (!coverTiles.has(key)) {
       const bytes = await cachedFile(path.join(CACHE, 'openfreemap', version, range.zoom + '', x + '', y + '.pbf'), url.replace('{z}', range.zoom).replace('{x}', x).replace('{y}', y), true);
-      coverTiles.set(key, bytes.length ? landcover.tileCover(new Uint8Array(bytes), range.zoom, x, y) : {areas: [], places: [], routes: []});
+      coverTiles.set(key, bytes.length ? landcover.tileCover(new Uint8Array(bytes), range.zoom, x, y) : {areas: [], places: [], routes: [], barriers: []});
     }
     parts.push(coverTiles.get(key));
   }
-  return {areas: parts.flatMap(part => part.areas).sort((a, b) => a.rank - b.rank), places: parts.flatMap(part => part.places), routes: parts.flatMap(part => part.routes)};
+  return {areas: parts.flatMap(part => part.areas).sort((a, b) => a.rank - b.rank), places: parts.flatMap(part => part.places), routes: parts.flatMap(part => part.routes), barriers: parts.flatMap(part => part.barriers)};
 }
 
 // ---- weather: Open-Meteo historical archive (reanalysis), hourly, UTC ---------------------------

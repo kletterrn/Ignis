@@ -1,5 +1,7 @@
 /* Minimum-travel-time fire growth on a terrain / land-cover grid (after Finney 2002).
-   Unsuppressed model scenario: no spotting, no fire-fighting, no barriers narrower than a cell. */
+   Unsuppressed model scenario: no fire-fighting except lines the user draws. Barriers narrower than a
+   cell (roads, railways, watercourses, drawn lines) stop the fire where they are wider than its flame
+   length; optional spotting carries the fire across gaps up to the maximum spotting distance. */
 (function(root) {
   'use strict';
   const fire = typeof module !== 'undefined' && module.exports ? require('./firemodel.js') : root.IgnisFireModel;
@@ -49,6 +51,65 @@
     if (!cells.length && i >= 0 && j >= 0 && i < grid.nx && j < grid.ny) cells.push(j * grid.nx + i);
     return cells;
   }
+  // Linear barriers narrower than a cell. `barriers` = [{widthM, lines: [[[lon, lat], ...], ...]}].
+  // Segments are kept in cell coordinates and listed for every cell they pass through, so a move between
+  // two cells is tested against the few segments nearby. `near` marks cells within two cells of a
+  // barrier: moves that start or end elsewhere need no test.
+  function barrierIndex(grid, barriers) {
+    const {nx, ny} = grid, segments = [], bins = new Map(), near = new Uint8Array(grid.size);
+    for (const barrier of barriers || []) {
+      if (!(barrier.widthM > 0)) continue;
+      for (const line of barrier.lines) for (let k = 0; k + 1 < line.length; k++) {
+        const x0 = grid.col(line[k][0]), y0 = grid.row(line[k][1]), x1 = grid.col(line[k + 1][0]), y1 = grid.row(line[k + 1][1]);
+        if (Math.max(x0, x1) < -1 || Math.min(x0, x1) > nx || Math.max(y0, y1) < -1 || Math.min(y0, y1) > ny) continue;
+        const id = segments.length, steps = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 10));
+        segments.push([x0, y0, x1, y1, barrier.widthM]);
+        for (let n = 0; n <= steps; n++) {
+          const i = Math.round(x0 + (x1 - x0) * n / steps), j = Math.round(y0 + (y1 - y0) * n / steps);
+          if (i < 0 || j < 0 || i >= nx || j >= ny) continue;
+          const cell = j * nx + i;
+          let list = bins.get(cell);
+          if (!list) bins.set(cell, list = []);
+          if (list.at(-1) === id) continue;
+          list.push(id);
+          for (let b = Math.max(0, j - 2); b <= Math.min(ny - 1, j + 2); b++) for (let a = Math.max(0, i - 2); a <= Math.min(nx - 1, i + 2); a++) near[b * nx + a] = 1;
+        }
+      }
+    }
+    const stamp = new Int32Array(segments.length).fill(-1);
+    let query = 0;
+    // Widest barrier crossed by the straight move from the centre of cell (i, j) to that of (ni, nj); 0 if
+    // none. `index.normal` then holds the bearing (radians) perpendicular to that barrier, towards the side
+    // the move goes to: the fire meets the barrier with the part of its front that faces this way.
+    const index = {near, crossing, count: segments.length, normal: 0};
+    function crossing(i, j, ni, nj) {
+      query++;
+      let widest = 0;
+      for (let b = Math.max(0, Math.min(j, nj) - 1); b <= Math.min(ny - 1, Math.max(j, nj) + 1); b++) for (let a = Math.max(0, Math.min(i, ni) - 1); a <= Math.min(nx - 1, Math.max(i, ni) + 1); a++) {
+        const list = bins.get(b * nx + a);
+        if (!list) continue;
+        for (const id of list) {
+          if (stamp[id] === query) continue;
+          stamp[id] = query;
+          const segment = segments[id];
+          if (segment[4] > widest && intersects(i, j, ni, nj, segment[0], segment[1], segment[2], segment[3])) {
+            widest = segment[4];
+            const sx = segment[2] - segment[0], sy = segment[3] - segment[1], side = sy * (ni - i) - sx * (nj - j) >= 0 ? 1 : -1;
+            index.normal = Math.atan2(side * sy, -side * sx);
+          }
+        }
+      }
+      return widest;
+    }
+    return index;
+  }
+  // Whether segment p1-p2 and segment p3-p4 intersect (touching counts; parallel segments do not).
+  function intersects(x1, y1, x2, y2, x3, y3, x4, y4) {
+    const d = (x2 - x1) * (y4 - y3) - (y2 - y1) * (x4 - x3);
+    if (Math.abs(d) < 1e-12) return false;
+    const t = ((x3 - x1) * (y4 - y3) - (y3 - y1) * (x4 - x3)) / d, u = ((x3 - x1) * (y2 - y1) - (y3 - y1) * (x2 - x1)) / d;
+    return t >= 0 && t <= 1 && u >= 0 && u <= 1;
+  }
   // Slope steepness (tan) and upslope bearing from elevations in metres (central differences).
   function terrain(grid, elevation) {
     const {nx, ny, cell} = grid, tan = new Float32Array(grid.size), upslope = new Float32Array(grid.size);
@@ -85,7 +146,15 @@
   }
   /* input: {grid, fuel: Uint8Array of fuel-model numbers (0 = cannot burn), tan, upslope (optional),
      ignition: [cell indices], horizonMin, hours: [{wind km/h at 10 m, windFrom degrees, moisture, blocked}],
-     shelteredFactor, windOffsetDeg, crown: {models: [..], canopyBaseM, foliarMoisture} | null}.
+     shelteredFactor, windOffsetDeg, crown: {models: [..], canopyBaseM, foliarMoisture} | null,
+     barriers: barrierIndex(...) (optional), spotting: {coverHeightM: {[fuel model]: metres}, delayMin} (optional)}.
+     A barrier stops a move that crosses it unless the flame length of the front facing it (the
+     elliptical rate perpendicular to the barrier, so a flank running along a road meets it with flank
+     intensity) exceeds its width: Wilson (1988) found flame length a fair estimate of the firebreak width a grass fire
+     breaches by flame contact. Crown fire breaches every barrier. With spotting, each burning cell
+     throws firebrands downwind up to the Albini (1983) maximum spotting distance; where that path
+     crosses unburnable ground or a barrier, the first burnable cell beyond it ignites after the
+     brands' flight time plus `delayMin`. Spotting into continuous fuel is not modelled separately.
      Returns arrival times in minutes after ignition. Infinity = not reached; cells bordering the
      front may carry times slightly beyond the horizon, so compare against the wanted threshold. */
   function simulate(input) {
@@ -114,7 +183,8 @@
     const crownLimit = crown ? fire.crownThreshold(crown.canopyBaseM, crown.foliarMoisture) : Infinity;
     // Lazily cached per cell and hour: heading rate (m/min), heading bearing, eccentricity.
     const cache = new Float32Array(grid.size * steps * 3).fill(NaN);
-    const result = {arrival: new Float64Array(grid.size).fill(Infinity), maxFlameM: 0, maxIntensityKw: 0, crownFire: false, reachedEdge: false, burnableIgnition: 0, start: null};
+    const result = {arrival: new Float64Array(grid.size).fill(Infinity), maxFlameM: 0, maxIntensityKw: 0, crownFire: false, reachedEdge: false, burnableIgnition: 0, start: null, held: 0, spots: 0, spotCells: []};
+    const barriers = input.barriers && input.barriers.count ? input.barriers : null, spotting = input.spotting || null;
     const crowned = new Uint8Array(grid.size * steps);
     function state(index, h) {
       const base = (index * steps + h) * 3;
@@ -165,6 +235,40 @@
       else { result.maxFlameM = Math.max(result.maxFlameM, behaviour.flameM); result.maxIntensityKw = Math.max(result.maxIntensityKw, behaviour.kwPerM); }
       return {rosMPerMin: ros, directionDeg: (cache[base + 1] / RAD % 360 + 360) % 360, flameM: crown ? null : behaviour.flameM, intensityKw: crown ? null : behaviour.kwPerM, crownFire: crown, fuelModel: fuel[index]};
     }
+    // Flame length (m) of the fire leaving `index` on `bearing` at `time`; crown fire counts as unlimited.
+    function flameToward(index, bearing, time) {
+      const h = Math.min(steps - 1, Math.floor(time / 60)), base = state(index, h), ros = cache[base];
+      if (!(ros > 0)) return 0;
+      if (crowned[index * steps + h]) return Infinity;
+      const e = cache[base + 2], rate = ros * (1 - e) / (1 - e * Math.cos(bearing - cache[base + 1]));
+      return fire.intensity(bedFor(h, fuel[index]).bed, rate * fire.FT_PER_M).flameM;
+    }
+    // Firebrands from a burning cell: across unburnable ground or a barrier to the first fuel beyond.
+    function spot(index, time) {
+      const h = Math.min(steps - 1, Math.floor(time / 60)), base = state(index, h), ros = cache[base], entry = beds[h];
+      if (!(ros > 0)) return;
+      const flame = fire.intensity(bedFor(h, fuel[index]).bed, ros * fire.FT_PER_M).flameM;
+      const reach = fire.spotDistance(flame, entry.wind20, spotting.coverHeightM?.[fuel[index]] || 0) / cell;
+      if (!(reach > 1)) return;
+      const dx = Math.sin(entry.windTo), dy = Math.cos(entry.windTo), i0 = index % nx, j0 = (index - i0) / nx;
+      let pi = i0, pj = j0, gap = false;
+      for (let s = .5; s <= reach; s += .5) {
+        const ci = Math.round(i0 + dx * s), cj = Math.round(j0 + dy * s);
+        if (ci === pi && cj === pj) continue;
+        if (ci < 0 || cj < 0 || ci >= nx || cj >= ny) return;
+        const target = cj * nx + ci;
+        if (!fuel[target] || (barriers && barriers.near[target] && barriers.crossing(pi, pj, ci, cj) > 0)) gap = true;
+        else if (gap) {
+          const arrive = time + s * cell / Math.max(entry.wind20 / fire.FT_PER_M, 1) + (spotting.delayMin ?? 10);
+          if (arrive < result.arrival[target]) {
+            if (result.arrival[target] === Infinity) { result.spots++; if (result.spotCells.length < 200) result.spotCells.push({from: index, to: target, minutes: arrive}); }
+            result.arrival[target] = arrive; heap.push(arrive, target);
+          }
+          return;
+        }
+        pi = ci; pj = cj;
+      }
+    }
     const heap = new Heap();
     for (const index of ignition) {
       if (!(index >= 0 && index < grid.size)) throw new Error('Ignition outside the grid');
@@ -178,7 +282,9 @@
       if (time > result.arrival[index] || !fuel[index]) continue;
       const i = index % nx, j = (index - i) / nx;
       if (time > 0) record(index, time);
+      if (spotting) spot(index, time);
       if (i === 0 || j === 0 || i === nx - 1 || j === ny - 1) result.reachedEdge = true;
+      const guarded = barriers && barriers.near[index];
       for (const step of NEIGHBOURS) {
         const ni = i + step.dx, nj = j + step.dy;
         if (ni < 0 || nj < 0 || ni >= nx || nj >= ny) continue;
@@ -188,6 +294,10 @@
         // not pass the corner between two unburnable cells.
         const sx = Math.sign(step.dx), sy = Math.sign(step.dy);
         if (step.length > 2 ? !fuel[(j + (Math.abs(step.dy) > 1 ? sy : 0)) * nx + i + (Math.abs(step.dx) > 1 ? sx : 0)] || !fuel[(j + sy) * nx + i + sx] : step.length > 1 && !fuel[j * nx + i + sx] && !fuel[(j + sy) * nx + i]) continue;
+        if (guarded && barriers.near[next]) {
+          const width = barriers.crossing(i, j, ni, nj);
+          if (width > 0 && !(flameToward(index, barriers.normal, time) > width)) { result.held++; continue; }
+        }
         const half = step.length * cell / 2, arrive = advance(next, step.bearing, half, advance(index, step.bearing, half, time));
         if (arrive < result.arrival[next]) { result.arrival[next] = arrive; heap.push(arrive, next); }
       }
@@ -461,6 +571,6 @@
     for (const index of cellsInCircle(grid, lon, lat, radiusM)) if (arrival[index] < best) best = arrival[index];
     return best;
   }
-  const api = {createGrid, rasterize, cellsInCircle, terrain, simulate, envelope, isochrone, paint, colourRamp, smoothRing, behaviour, paintFront, frontProfile, earliestAlong, reachedWindow, timeline, burning, summary, earliestNear};
+  const api = {createGrid, rasterize, cellsInCircle, barrierIndex, intersects, terrain, simulate, envelope, isochrone, paint, colourRamp, smoothRing, behaviour, paintFront, frontProfile, earliestAlong, reachedWindow, timeline, burning, summary, earliestNear};
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.IgnisSpread = api;
 })(typeof window !== 'undefined' ? window : globalThis);

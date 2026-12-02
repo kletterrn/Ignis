@@ -14,8 +14,12 @@
   // validation/hindcast for the comparison and its limits.
   // Base: forecast wind. Unfavourable: same fuels, wind a quarter of the way to the gusts,
   // direction ±20°, drier dead and live fuel; crown fire is flagged above the initiation threshold.
-  const BASE = {key: 'base', fuels: {1: 1, 2: 1, 3: 5, 4: 8, 5: 2}, shelteredFactor: .2, live: {herb: 90, woody: 100}, drier: 0, gustShare: 0, offsets: [0], crown: null};
-  const WORST = {key: 'worst', fuels: {1: 1, 2: 1, 3: 5, 4: 9, 5: 2}, shelteredFactor: .3, live: {herb: 60, woody: 80}, drier: 2, gustShare: .25, offsets: [-20, 0, 20], crown: {models: [2], canopyBaseM: 2, foliarMoisture: 100}};
+  // Both: roads, railways, watercourses and drawn lines stop the fire where they are wider than its
+  // flame length. Unfavourable only: spotting carries it across gaps up to the Albini (1983) maximum
+  // spotting distance, with 15 m tree cover assumed downwind of forest and 10 minutes to take hold.
+  const SPOTTING = {coverHeightM: {2: 15, 8: 15, 9: 15, 10: 15}, delayMin: 10};
+  const BASE = {key: 'base', fuels: {1: 1, 2: 1, 3: 5, 4: 8, 5: 2}, shelteredFactor: .2, live: {herb: 90, woody: 100}, drier: 0, gustShare: 0, offsets: [0], crown: null, barriers: true, spotting: null};
+  const WORST = {key: 'worst', fuels: {1: 1, 2: 1, 3: 5, 4: 9, 5: 2}, shelteredFactor: .3, live: {herb: 60, woody: 80}, drier: 2, gustShare: .25, offsets: [-20, 0, 20], crown: {models: [2], canopyBaseM: 2, foliarMoisture: 100}, barriers: true, spotting: SPOTTING};
   const fail = (code, message) => Object.assign(new Error(message), {code});
 
   // One entry per simulated hour (plus one beyond the horizon) for a scenario definition.
@@ -66,30 +70,47 @@
     return spread.cellsInCircle(grid, origin.lon, origin.lat, origin.radiusM || 0);
   }
   /* context = {origin, hours: {[scenario.key]: scenarioHours(...)}, horizonMin, forest (4 | 5: class
-     that mapped forest takes), crops (boolean), fuel ('auto' or a uniform cover class),
-     loadCover(grid) → {areas, places, routes}, loadElevation(grid) → Float32Array of metres,
-     onFallback(kind) (optional; 'cover' or 'terrain' when a loader failed), pause() (optional; lets
-     a page stay responsive between runs), maxHalfM (optional; default 10 km)}. */
+     that mapped forest takes where no forest-type map answers), crops (boolean), fuel ('auto' or a
+     uniform cover class), loadCover(grid) → {areas, places, routes, barriers},
+     loadElevation(grid) → Float32Array of metres, loadForestType(grid) (optional) → Uint8Array per
+     cell: 4 broadleaf, 5 conifer or mixed, 0 unknown, lines (optional; drawn containment lines
+     [{widthM, lines}]), onFallback(kind) (optional; 'cover', 'terrain' or 'forest' when a loader
+     failed), pause() (optional; lets a page stay responsive between runs), maxHalfM (optional;
+     default 10 km)}. */
   async function scenarioPass(context, scenario, half) {
     const {origin} = context, grid = spread.createGrid(origin.lat, origin.lon, half, clamp(2 * half / 200, 15, 100));
     const classes = new Uint8Array(grid.size).fill(context.fuel === 'auto' ? 1 : Number(context.fuel));
-    let places = [], routes = [], land = {};
+    let places = [], routes = [], land = {}, mapped = [], forestShare = null;
     if (context.fuel === 'auto') {
-      // The tiles carry no leaf type, so mapped forest takes the forest type chosen by the caller.
-      try { const cover = await context.loadCover(grid); for (const area of cover.areas) spread.rasterize(grid, classes, area.lines, area.cover === 5 ? context.forest : area.cover); places = cover.places; routes = cover.routes; }
+      // The vector tiles carry no leaf type: a forest-type map decides where it answers, the caller's choice elsewhere.
+      try {
+        const cover = await context.loadCover(grid);
+        for (const area of cover.areas) spread.rasterize(grid, classes, area.lines, area.cover === 5 ? context.forest : area.cover);
+        places = cover.places; routes = cover.routes; mapped = cover.barriers || [];
+        if (context.loadForestType) {
+          try {
+            const types = await context.loadForestType(grid);
+            let forest = 0, typed = 0;
+            for (let k = 0; k < grid.size; k++) if (classes[k] === 4 || classes[k] === 5) { forest++; if (types[k]) { classes[k] = types[k]; typed++; } }
+            forestShare = forest ? typed / forest : null;
+          } catch (error) { context.onFallback?.('forest', error); }
+        }
+      }
       catch (error) { classes.fill(context.forest); context.onFallback?.('cover', error); }
     }
     try { land = spread.terrain(grid, await context.loadElevation(grid)); }
     catch (error) { context.onFallback?.('terrain', error); }
     const fuels = {...scenario.fuels, 2: context.crops ? scenario.fuels[2] : 0}, fuel = Uint8Array.from(classes, value => fuels[value] || 0), parts = [];
+    const lines = context.lines || [], barriers = scenario.barriers ? spread.barrierIndex(grid, [...mapped, ...lines]) : null;
     for (const offset of scenario.offsets) {
-      parts.push(spread.simulate({grid, fuel, ...land, ignition: ignitionCells(grid, origin), hours: context.hours[scenario.key], horizonMin: context.horizonMin, shelteredFactor: scenario.shelteredFactor, windOffsetDeg: offset, crown: scenario.crown}));
+      parts.push(spread.simulate({grid, fuel, ...land, ignition: ignitionCells(grid, origin), hours: context.hours[scenario.key], horizonMin: context.horizonMin, shelteredFactor: scenario.shelteredFactor, windOffsetDeg: offset, crown: scenario.crown, barriers, spotting: scenario.spotting || null}));
       if (context.pause) await context.pause();
     }
     const centre = parts[Math.floor(parts.length / 2)], arrival = spread.envelope(parts.map(part => part.arrival));
     // Behaviour at the front as it passes each cell: local speed, flame length and attack class.
     const front = spread.behaviour({grid, fuel, ...land, hours: context.hours[scenario.key], shelteredFactor: scenario.shelteredFactor, crown: scenario.crown}, arrival);
-    return {grid, classes, fuel, half, places, routes, arrival, front, start: centre.start, burnableIgnition: centre.burnableIgnition, maxFlameM: Math.max(...parts.map(part => part.maxFlameM)), crownFire: parts.some(part => part.crownFire), reachedEdge: parts.some(part => part.reachedEdge)};
+    return {grid, classes, fuel, half, places, routes, arrival, front, start: centre.start, burnableIgnition: centre.burnableIgnition, maxFlameM: Math.max(...parts.map(part => part.maxFlameM)), crownFire: parts.some(part => part.crownFire), reachedEdge: parts.some(part => part.reachedEdge),
+      barrierCount: mapped.length, lineCount: lines.length, held: centre.held, spots: Math.max(...parts.map(part => part.spots)), spotCells: centre.spotCells, forestShare};
   }
   // Each scenario gets its own grid: a slow surface fire is resolved finely, a fast run widely.
   async function scenarioRun(context, scenario) {
@@ -102,6 +123,6 @@
     }
     return pass;
   }
-  const api = {BASE, WORST, scenarioHours, potentialReach, cropsBurn, ignitionCells, scenarioPass, scenarioRun};
+  const api = {BASE, WORST, SPOTTING, scenarioHours, potentialReach, cropsBurn, ignitionCells, scenarioPass, scenarioRun};
   if (node) module.exports = api; else root.IgnisScenarios = api;
 })(typeof window !== 'undefined' ? window : globalThis);

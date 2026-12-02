@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Runs the hindcast for the fires in fires.json and writes results.json and RESULTS.md.
 
-     node validation/hindcast/run.cjs                 all fires, scenarios before and after calibration
+     node validation/hindcast/run.cjs                 all fires, three generations of scenario definitions
      node validation/hindcast/run.cjs --fire <id>     one fire, printed only
      node validation/hindcast/run.cjs --sweep         candidate definitions on the tuning fires (writes SWEEP.txt)
      node validation/hindcast/run.cjs --sweep all     the same on all fires, printed only
@@ -17,7 +17,9 @@ const {BASE, WORST} = lib.scenarios;
 
 const args = process.argv.slice(2), option = name => { const at = args.indexOf(name); return at < 0 ? null : args[at + 1] ?? true; };
 const catalogue = JSON.parse(fs.readFileSync(path.join(__dirname, 'fires.json'), 'utf8'));
-const SETS = {before: [before.BASE, before.WORST], after: [BASE, WORST]};
+// before: first published (2de19a1); previous: shipped on 1 December 2026 (2ce9ce1); after: shipped now.
+const SETS = {before: [before.BASE, before.WORST], previous: [before.PREVIOUS.BASE, before.PREVIOUS.WORST], after: [BASE, WORST]};
+const SET_NAMES = {before: 'first', previous: '1 Dec', after: 'now'};
 const evaluateHours = fireCase => [...new Set([1, 3, 6, 12, fireCase.spreadHours, ...(fireCase.observations || []).map(item => item.hours)].filter(Boolean))].sort((a, b) => a - b);
 const horizonOf = fireCase => Math.ceil(Math.max(...evaluateHours(fireCase)));
 const at = (scenario, hours) => scenario.at.find(item => Math.abs(item.minutes - hours * 60) < 1);
@@ -43,40 +45,47 @@ function observationError(fires, set, key, role) {
   if (!perFire.length) return null;
   const mean = values => values.reduce((sum, value) => sum + value, 0) / values.length, round = value => Math.round(value * 100) / 100;
   const absolute = mean(perFire.map(values => mean(values.map(Math.abs)))), bias = mean(perFire.map(mean));
-  return {fires: perFire.length, observations: perFire.flat().length, meanAbsLog: round(absolute), typicalFactor: round(Math.exp(absolute)), meanLog: round(bias), biasFactor: round(Math.exp(bias)), withinFactor3: perFire.flat().filter(value => Math.abs(value) <= Math.log(3)).length};
+  return {fires: perFire.length, observations: perFire.flat().length, meanAbsLog: round(absolute), typicalFactor: round(Math.exp(absolute)), meanLog: round(bias), biasFactor: round(Math.exp(bias)), withinFactor3: perFire.flat().filter(value => Math.abs(value) <= Math.log(3)).length, above: perFire.flat().filter(value => value > 0).length};
 }
 function report(output) {
   const lines = [], number = value => value === null || value === undefined ? '–' : new Intl.NumberFormat('en-US', {maximumFractionDigits: value < 10 ? 1 : 0}).format(value), percent = value => value === null || value === undefined ? '–' : Math.round(value * 100) + ' %';
   const ratio = value => value >= 10 ? '×' + Math.round(value) : '×' + (Math.round(value * 100) / 100);
+  const sets = Object.keys(SET_NAMES), roles = [...new Set(output.fires.map(fire => fire.role))];
   lines.push('# Hindcast results', '', `Generated ${output.generatedAt.slice(0, 10)} by \`node validation/hindcast/run.cjs\`; do not edit by hand. Method, sources and limits are in [README.md](README.md), the discussion in [VALIDATION.md](../../VALIDATION.md).`, '',
-    'Every figure compares the **unsuppressed** model with a fire that was fought, at least in part. "Before" is the scenario definition first published with the spread model (commit 2de19a1); "after" is the definition now shipped. The three *tuning* fires were used to choose the new definition, the two *test* fires were run only afterwards.', '');
+    'Every figure compares the **unsuppressed** model with a fire that was fought, at least in part. Three generations of scenario definitions are shown: **first** as first published with the spread model (commit 2de19a1), **1 Dec** as shipped on 1 December 2026 after the first comparison (commit 2ce9ce1: conifer forest as fuel model 2), and **now** as shipped (roads, railways and watercourses as barriers by width; spotting across gaps in the unfavourable scenario). The *tuning* fires were used to choose the 1 December definitions; the *test* fires were looked at only afterwards and were not used to choose anything.', '');
   lines.push('## Fires', '', '| Fire | Set | Start (UTC) | Start location | EFFIS scar | Official area | Weather over the run (reanalysis) |', '| --- | --- | --- | --- | ---: | ---: | --- |');
   for (const fire of output.fires) lines.push(`| ${fire.name} | ${fire.role} | ${fire.startUtc.slice(0, 16).replace('T', ' ')} | ${fire.ignition.basis.startsWith('inferred') ? `inferred: upwind end of the scar (${fire.ignition.lat}, ${fire.ignition.lon})` : 'documented'} | ${number(fire.scar.effisHa)} ha | ${number(fire.scar.officialHa)} ha | wind ${fire.weather.windKmh} km/h, gusts ${fire.weather.gustKmh} km/h, ${fire.weather.tempC} °C, ${fire.weather.humidity} % |`);
   lines.push('', '## Modelled area at the times for which an area was reported', '', 'Model area in hectares, and in brackets the factor between model and report. A factor below 1 means the model burned less than was reported.', '',
-    '| Fire | Set | Time after start | Reported | Base before | Base after | Unfavourable before | Unfavourable after |', '| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |');
+    `| Fire | Set | Time after start | Reported | ${sets.map(set => 'Base ' + SET_NAMES[set]).join(' | ')} | ${sets.map(set => 'Unfavourable ' + SET_NAMES[set]).join(' | ')} |`, `| --- | --- | ---: | ---: | ${sets.map(() => '---:').join(' | ')} | ${sets.map(() => '---:').join(' | ')} |`);
   for (const fire of output.fires) for (const item of fire.observations) {
     const cell = (set, key) => `${number(item[set][key].ha)} (${ratio(item[set][key].ha / item.ha)})`;
-    lines.push(`| ${fire.name} | ${fire.role} | ${item.hours} h | ${number(item.ha)} ha | ${cell('before', 'base')} | ${cell('after', 'base')} | ${cell('before', 'worst')} | ${cell('after', 'worst')} |`);
+    lines.push(`| ${fire.name} | ${fire.role} | ${item.hours} h | ${number(item.ha)} ha | ${sets.map(set => cell(set, 'base')).join(' | ')} | ${sets.map(set => cell(set, 'worst')).join(' | ')} |`);
   }
   lines.push('', 'What was reported, and by whom:', '');
   for (const fire of output.fires) for (const item of fire.observations) lines.push(`- ${fire.name}, ${item.hours} h: ${item.basis}.`);
   lines.push('', '## Error of the modelled area', '', 'Mean absolute logarithmic error over the timed reports, every fire weighted equally; the "typical factor" is its exponential (2 means: off by a factor of two, in either direction). The bias factor is above 1 when the model burns more than was reported.', '',
-    '| Scenario | Fires | Reports | Typical factor before | Typical factor after | Bias factor before | Bias factor after | Reports within a factor of 3, before → after |', '| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |');
-  for (const [key, name] of [['base', 'Base'], ['worst', 'Unfavourable']]) for (const role of ['tuning', 'test']) {
-    const a = output.summary.before[key][role], b = output.summary.after[key][role];
-    if (a) lines.push(`| ${name} | ${role} | ${a.observations} | ${a.typicalFactor} | ${b.typicalFactor} | ${a.biasFactor} | ${b.biasFactor} | ${a.withinFactor3} → ${b.withinFactor3} of ${a.observations} |`);
+    `| Scenario | Fires | Reports | Typical factor ${sets.map(set => SET_NAMES[set]).join(' → ')} | Bias factor ${sets.map(set => SET_NAMES[set]).join(' → ')} | Reports within a factor of 3, ${sets.map(set => SET_NAMES[set]).join(' → ')} | Reports the model exceeds, now |`,'| --- | --- | ---: | --- | --- | --- | ---: |');
+  for (const [key, name] of [['base', 'Base'], ['worst', 'Unfavourable']]) for (const role of roles) {
+    const rows = sets.map(set => output.summary[set][key][role]);
+    if (rows[0]) lines.push(`| ${name} | ${role} | ${rows[0].observations} | ${rows.map(row => row.typicalFactor).join(' → ')} | ${rows.map(row => row.biasFactor).join(' → ')} | ${rows.map(row => row.withinFactor3).join(' → ')} of ${rows[0].observations} | ${rows.at(-1).above} of ${rows[0].observations} |`);
   }
   lines.push('', '## Area by model hour', '', '| Fire | Scenario | 1 h | 3 h | 6 h | 12 h |', '| --- | --- | ---: | ---: | ---: | ---: |');
-  for (const fire of output.fires) for (const [set, key, name] of [['before', 'base', 'Base before'], ['after', 'base', 'Base after'], ['before', 'worst', 'Unfavourable before'], ['after', 'worst', 'Unfavourable after']])
-    lines.push(`| ${fire.name} | ${name} | ${[1, 3, 6, 12].map(hours => number(at(fire[set][key], hours)?.modelHa) + ' ha').join(' | ')} |`);
+  for (const fire of output.fires) for (const key of ['base', 'worst']) for (const set of sets)
+    lines.push(`| ${fire.name} | ${key === 'base' ? 'Base' : 'Unfavourable'} ${SET_NAMES[set]} | ${[1, 3, 6, 12].map(hours => number(at(fire[set][key], hours)?.modelHa) + ' ha').join(' | ')} |`);
   lines.push('', '## Shape and direction against the final scar', '', `At the reference time of each fire (the last timed report). "Scar covered" is the share of the EFFIS scar the model has reached; "inside scar" is the share of the modelled area that lies on the scar; the direction error is the angle between the bearings from the start to the centre of the scar and to the centre of the modelled area. Where the start is inferred from the scar, agreement in direction is partly built in.`, '',
-    '| Fire | Reference time | Base before: covered / inside / direction | Base after | Unfavourable before | Unfavourable after | Base reaches the scar area, before → after |', '| --- | ---: | --- | --- | --- | --- | --- |');
+    '| Fire | Reference time | Base 1 Dec: covered / inside / direction | Base now | Unfavourable 1 Dec | Unfavourable now | Base reaches the scar area, 1 Dec → now |', '| --- | ---: | --- | --- | --- | --- | --- |');
   for (const fire of output.fires) {
     const text = (set, key) => { const item = at(fire[set][key], fire.referenceHours); return `${percent(item.scarCovered)} / ${percent(item.modelInsideScar)} / ${item.directionErrorDeg === null ? '–' : item.directionErrorDeg + '°'}`; };
     const reach = set => fire[set].base.minutesToScarArea ? `after ${(fire[set].base.minutesToScarArea / 60).toFixed(1)} h` : `not within ${fire.horizonHours} h`;
-    lines.push(`| ${fire.name} | ${fire.referenceHours} h | ${text('before', 'base')} | ${text('after', 'base')} | ${text('before', 'worst')} | ${text('after', 'worst')} | ${reach('before')} → ${reach('after')} |`);
+    lines.push(`| ${fire.name} | ${fire.referenceHours} h | ${text('previous', 'base')} | ${text('after', 'base')} | ${text('previous', 'worst')} | ${text('after', 'worst')} | ${reach('previous')} → ${reach('after')} |`);
   }
-  lines.push('', `Inputs: weather from the Open-Meteo historical archive (reanalysis, hourly); elevation from Terrain Tiles; land cover from the OpenFreeMap tile set \`${output.landCoverTiles}\`, which is the map of today and not of the fire year; scars from EFFIS. Runs that reach the edge of the 20 km model area are cut off there: ${output.fires.flatMap(fire => ['before', 'after'].flatMap(set => fire[set].worst.reachedEdge ? [`${fire.name} (unfavourable ${set})`] : [])).join(', ') || 'none'}.`, '');
+  const timed = output.fires.filter(fire => fire.progression?.length);
+  if (timed.length) {
+    lines.push('', '## Timing against dated satellite detections', '', 'Where satellite thermal detections of the fire are dated (EFFIS active-fire layers, VIIRS and MODIS overpasses), each overpass that saw the fire gives a point the fire had reached by then. "Model time" is when the model first reaches within one sensor pixel of that point; a model time later than the overpass means the model is too slow there. Only detections inside or within 500 m of the EFFIS scar are used.', '',
+      '| Fire | Overpass (UTC) | Hours after start | Detections | Reached by base now (share) | Reached by unfavourable now (share) | Median lag of base (h) |', '| --- | --- | ---: | ---: | ---: | ---: | ---: |');
+    for (const fire of timed) for (const pass of fire.progression) lines.push(`| ${fire.name} | ${pass.time.slice(0, 16).replace('T', ' ')} | ${pass.hours} | ${pass.count} | ${percent(pass.base.reachedShare)} | ${percent(pass.worst.reachedShare)} | ${pass.base.medianLagHours ?? '–'} |`);
+  }
+  lines.push('', `Inputs: weather from the Open-Meteo historical archive (reanalysis, hourly); elevation from Terrain Tiles; land cover from the OpenFreeMap tile set \`${output.landCoverTiles}\`, which is the map of today and not of the fire year; scars from EFFIS. Runs that reach the edge of the 20 km model area are cut off there: ${output.fires.flatMap(fire => sets.flatMap(set => fire[set].worst.reachedEdge ? [`${fire.name} (unfavourable ${SET_NAMES[set]})`] : [])).join(', ') || 'none'}.`, '');
   return lines.join('\n');
 }
 
@@ -84,7 +93,7 @@ function report(output) {
   if (option('--fire')) {
     const fireCase = catalogue.fires.find(item => item.id === option('--fire'));
     if (!fireCase) throw new Error('Unknown fire id');
-    printFire(await runFire(fireCase, [...SETS.before.map(item => ({...item, key: item.key + '_before'})), ...SETS.after]));
+    printFire(await runFire(fireCase, [...SETS.previous.map(item => ({...item, key: item.key + '_1dec'})), ...SETS.after]));
     return;
   }
   if (option('--sweep')) {
@@ -94,20 +103,21 @@ function report(output) {
     console.log(text);
     return;
   }
-  const fires = [];
-  for (const fireCase of catalogue.fires) {
+  const fires = [], only = option('--only');
+  for (const fireCase of catalogue.fires.filter(item => !only || only.split(',').includes(item.id))) {
     const sets = {};
     for (const [name, list] of Object.entries(SETS)) sets[name] = await runFire(fireCase, list);
-    const {scenarios: _, ...shared} = sets.after, observations = (fireCase.observations || []).map(item => ({...item, before: {}, after: {}}));
-    for (const item of observations) for (const set of ['before', 'after']) for (const key of ['base', 'worst']) item[set][key] = {ha: at(sets[set].scenarios[key], item.hours).modelHa};
-    fires.push({...shared, startBasis: fireCase.startBasis, suppression: fireCase.suppression ?? null, officialSource: fireCase.officialSource ?? null, referenceHours: fireCase.spreadHours, spreadBasis: fireCase.spreadBasis ?? null, observations, before: sets.before.scenarios, after: sets.after.scenarios});
-    printFire({...sets.after, scenarios: {base_before: sets.before.scenarios.base, base_after: sets.after.scenarios.base, worst_before: sets.before.scenarios.worst, worst_after: sets.after.scenarios.worst}});
+    const {scenarios: _, ...shared} = sets.after, observations = (fireCase.observations || []).map(item => ({...item, before: {}, previous: {}, after: {}}));
+    for (const item of observations) for (const set of Object.keys(SETS)) for (const key of ['base', 'worst']) item[set][key] = {ha: at(sets[set].scenarios[key], item.hours).modelHa};
+    fires.push({...shared, startBasis: fireCase.startBasis, suppression: fireCase.suppression ?? null, officialSource: fireCase.officialSource ?? null, referenceHours: fireCase.spreadHours, spreadBasis: fireCase.spreadBasis ?? null, observations, before: sets.before.scenarios, previous: sets.previous.scenarios, after: sets.after.scenarios});
+    printFire({...sets.after, scenarios: {base_1dec: sets.previous.scenarios.base, base_now: sets.after.scenarios.base, worst_1dec: sets.previous.scenarios.worst, worst_now: sets.after.scenarios.worst}});
   }
+  if (only) return;
   const summary = {};
-  for (const set of ['before', 'after']) { summary[set] = {}; for (const key of ['base', 'worst']) summary[set][key] = {tuning: observationError(fires, set, key, 'tuning'), test: observationError(fires, set, key, 'test')}; }
+  for (const set of Object.keys(SETS)) { summary[set] = {}; for (const key of ['base', 'worst']) summary[set][key] = Object.fromEntries([...new Set(fires.map(fire => fire.role))].map(role => [role, observationError(fires, set, key, role)])); }
   const template = path.join(lib.CACHE, 'openfreemap', 'template.txt');
   const output = {generatedAt: new Date().toISOString(), landCoverTiles: fs.existsSync(template) ? fs.readFileSync(template, 'utf8').trim().replace('https://tiles.openfreemap.org/', '').replace('/{z}/{x}/{y}.pbf', '') : null,
-    scenarios: {before: SETS.before, after: SETS.after}, summary, fires};
+    scenarios: Object.fromEntries(Object.entries(SETS)), summary, fires};
   fs.writeFileSync(path.join(__dirname, 'results.json'), JSON.stringify(output, null, 1) + '\n');
   fs.writeFileSync(path.join(__dirname, 'RESULTS.md'), report(output));
   console.log('\nWrote validation/hindcast/results.json and RESULTS.md');
