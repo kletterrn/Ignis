@@ -59,3 +59,5 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           COLLECT_CHAIN: ${{ vars.IGNIS_COLLECT_CHAIN }}
+          # A chained run that did not wait for the timer starts no successor (scripts/chain.py).
+          COLLECT_CHAINED: ${{ inputs.chained }}

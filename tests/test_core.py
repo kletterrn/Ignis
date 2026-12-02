@@ -227,6 +227,15 @@ def test_collection_chain_starts_exactly_one_successor():
     calls.clear()
     assert chain.ensure_successor({**env,'COLLECT_CHAIN':'off'},api(done))=='disabled'
     assert chain.ensure_successor({**env,'GITHUB_TOKEN':''},api(done))=='configuration_missing' and not calls
+    # A chained run that did not wait for the timer starts nothing, so a missing timer cannot make the chain spin.
+    at=lambda minutes:(datetime.now(timezone.utc)-timedelta(minutes=minutes)).isoformat().replace('+00:00','Z')
+    own=lambda minutes:[{'id':5,'status':'completed'},{'id':7,'status':'in_progress','created_at':at(minutes)}]
+    calls.clear()
+    assert chain.ensure_successor({**env,'COLLECT_CHAINED':'true'},api(own(1)))=='timer_missing' and [c[0] for c in calls]==['GET']
+    assert chain.ensure_successor({**env,'COLLECT_CHAINED':'true'},api(own(15)))=='started'
+    # Scheduled and manual runs start at once and may always start the chain.
+    assert chain.ensure_successor({**env,'COLLECT_CHAINED':'false'},api(own(1)))=='started'
+    assert chain.ensure_successor(env,api(own(1)))=='started'
     # A short outage is retried; a lasting one is reported and ends after three attempts.
     pauses=[]
     assert chain.ensure_successor(env,api(done,fail=1),pauses.append)=='started' and pauses==[5]
@@ -237,15 +246,16 @@ def test_collection_chain_reports_without_the_token(monkeypatch,capsys):
     from scripts import chain
     monkeypatch.setattr(chain,'ensure_successor',lambda:'started')
     chain.main();assert capsys.readouterr().out=='Next collection: started\n'
-    monkeypatch.setattr(chain,'ensure_successor',lambda:'failed')
-    with pytest.raises(SystemExit):chain.main()
+    for status in ('failed','timer_missing','configuration_missing'):
+        monkeypatch.setattr(chain,'ensure_successor',lambda:status)
+        with pytest.raises(SystemExit):chain.main()
 
 def test_collect_workflow_keeps_watchdog_single_group_and_bounded_rounds():
     text=open('.github/workflows/collect.yml',encoding='utf-8').read()
     assert "cron: '7,22,37,52 * * * *'" in text and 'group: ignis-collector' in text and 'cancel-in-progress: false' in text
     assert "inputs.chained && 'collector-takt' || ''" in text and 'deployment: false' in text
     assert 'actions: write' in text and 'contents: read' in text
-    assert "if: ${{ !cancelled() }}" in text and 'python -m scripts.chain' in text
+    assert "if: ${{ !cancelled() }}" in text and 'python -m scripts.chain' in text and 'COLLECT_CHAINED: ${{ inputs.chained }}' in text
     assert "vars.IGNIS_COLLECT_CHAIN == 'off' && (vars.IGNIS_COLLECT_ROUNDS || '3') || '1'" in text
 
 def test_outbox_network_recovery(tmp_path,monkeypatch):
