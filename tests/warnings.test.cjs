@@ -35,3 +35,12 @@ test('the system status lists every source with its state and age, and summarise
   assert.ok(lines.some(line=>line.label.startsWith('Höhenmodell')&&line.ok===null&&/noch nicht genutzt/.test(line.text)));
   assert.equal(health.lines(now,{...state,online:false})[0].ok,false);
 });
+
+test('the status summary groups collected sources and failed browser services',()=>{
+  const health=require('../static/health.js'),now=Date.parse('2026-12-02T12:00:00Z');
+  const feeds=[{id:'VIIRS_NOAA21_NRT',status:'stale',last_success_at:'2026-12-02T00:00:00Z'},{id:'industrial_context',status:'stale',last_success_at:'2026-11-23T12:00:00Z'},{id:'weather_north',status:'connected',last_success_at:'2026-12-02T11:50:00Z'}];
+  const text=health.summary([],now,{online:true,feedsError:false,feeds,services:{forest:{ok:false,time:now}}});
+  assert.equal(text,'Systemstatus: 2 von 3 gesammelten Quellen nicht aktuell, ältester Erfolg vor 9 Tagen · nicht erreichbar: Waldart');
+  assert.equal(health.summary([],now,{online:true,feedsError:false,feeds:[feeds[2]],services:{}}),'Systemstatus: alle genutzten Quellen aktuell und erreichbar');
+  assert.match(health.summary([],now,{online:false,feeds:[],services:{}}),/Keine Internetverbindung/);
+});

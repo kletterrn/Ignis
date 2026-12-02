@@ -36,11 +36,18 @@
     }
     return out;
   }
-  function summary(list) {
-    const failed = list.filter(item => item.ok === false), stale = (state.feeds || []).filter(source => source.status === 'stale').length;
-    if (!state.online) return 'Keine Internetverbindung · angezeigter Stand kann veraltet sein';
-    if (!failed.length) return `Systemstatus: alle genutzten Dienste erreichbar${stale ? ` · ${stale} gesammelte Quellen veraltet` : ''}`;
-    return `Systemstatus: ${failed.length} ${failed.length === 1 ? 'Dienst' : 'Dienste'} gestört oder veraltet · ${failed.map(item => item.label.replace(/ \(.*\)$/, '')).slice(0, 3).join(', ')}${failed.length > 3 ? ' …' : ''}`;
+  // One line: network, collected sources that are not current (with the oldest last success), failed browser services.
+  function summary(list, now = Date.now(), current = state) {
+    if (!current.online) return 'Keine Internetverbindung · angezeigter Stand kann veraltet sein';
+    const parts = [], behind = (current.feeds || []).filter(source => source.status !== 'connected');
+    if (current.feedsError) parts.push('Datendienst nicht erreichbar');
+    if (behind.length) {
+      const oldest = Math.min(...behind.map(source => Date.parse(source.last_success_at || '') || 0));
+      parts.push(`${behind.length} von ${current.feeds.length} gesammelten Quellen nicht aktuell${oldest ? `, ältester Erfolg ${ageText(now - oldest)}` : ''}`);
+    }
+    const failed = Object.entries(current.services).filter(([, entry]) => !entry.ok).map(([id]) => SERVICES[id].label.replace(/ \(.*\)$/, ''));
+    if (failed.length) parts.push(`nicht erreichbar: ${failed.join(', ')}`);
+    return parts.length ? `Systemstatus: ${parts.join(' · ')}` : 'Systemstatus: alle genutzten Quellen aktuell und erreichbar';
   }
   function render() {
     if (typeof document === 'undefined') return;
