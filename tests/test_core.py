@@ -176,6 +176,8 @@ def test_scheduled_collection_rounds_are_bounded_and_yield_to_a_recent_run(tmp_p
     calls.clear();sleeps.clear();job.main();assert not calls and not sleeps
     health.json.return_value={'sources':[{'id':'VIIRS_NOAA21_NRT','checked_at':at(20)}],'perimeters':[]}
     job.main();assert len(calls)==4
+    # The run log names how many sources of each provider answered, and nothing else.
+    assert job.provider_summary([{'id':'VIIRS_NOAA21_NRT','status':'connected'},{'id':'MODIS_NRT','status':'unavailable'},{'id':'industrial_context','status':'unavailable'},{'id':'weather_north','status':'connected'}])=='satellite 1/2, industrial_context 0/1, weather 1/1'
     # A final round that is not published still fails the run.
     published['status']='pending'
     with pytest.raises(SystemExit):job.main()
