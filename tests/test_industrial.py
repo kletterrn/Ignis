@@ -30,5 +30,20 @@ def test_industry_context_preserves_raw_observations_and_reports_outages(monkeyp
     assert annotate_industry(fresh,tmp_path/'missing.json')['status']=='unavailable'
     assert fresh[0]['context_kind']=='unknown' and fresh[0]['context_checked_at'] is None
     cache.write_text(json.dumps({'time':1,'facilities':[{'name':'Old reference','latitude':50,'longitude':10,'identifier':'old'}]}))
-    stale=cache.read_bytes();assert annotate_industry(fresh,cache)['status']=='unavailable'
-    assert fresh[0]['context_kind']=='industrial' and cache.read_bytes()==stale
+    calls=[]
+    def fail_counted():calls.append(1);raise httpx.ReadTimeout('unavailable')
+    monkeypatch.setattr('providers.industrial.fetch_facilities',fail_counted)
+    monkeypatch.setattr('providers.industrial.fetch_border_facilities',fail_counted)
+    assert annotate_industry(fresh,cache)['status']=='unavailable'
+    # The old facilities survive a failed refresh, and the failed attempt is remembered.
+    kept=json.loads(cache.read_text())
+    assert fresh[0]['context_kind']=='industrial' and kept['de']['facilities'][0]['identifier']=='old' and kept['de']['time']==1 and len(calls)==2
+    # The next collections do not ask the failing registries again until the retry interval has passed.
+    assert annotate_industry(fresh,cache)['status']=='unavailable' and fresh[0]['context_kind']=='industrial' and len(calls)==2
+    from providers import industrial
+    waited=json.loads(cache.read_text())
+    for entry in waited.values():entry['attempt']-=industrial.RETRY_SECONDS+1
+    cache.write_text(json.dumps(waited))
+    monkeypatch.setattr('providers.industrial.fetch_facilities',lambda:[{'name':'New reference','latitude':50,'longitude':10,'identifier':'new'}])
+    monkeypatch.setattr('providers.industrial.fetch_border_facilities',lambda:[{'name':'Border reference','latitude':47.5,'longitude':9,'identifier':'border'}])
+    assert annotate_industry(fresh,cache)['status']=='connected' and 'New reference' in fresh[0]['context_name']
