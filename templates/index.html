@@ -15,6 +15,8 @@
   <script src="{{ asset_url('maps.js') }}" defer></script>
   <script src="{{ asset_url('verification.js') }}" defer></script>
   <script src="{{ asset_url('feedstatus.js') }}" defer></script>
+  <script src="{{ asset_url('passes.js') }}" defer></script>
+  <script src="{{ asset_url('coverage.js') }}" defer></script>
   <script src="{{ asset_url('app.js') }}" defer></script>
   <script src="{{ asset_url('platform.js') }}" defer></script>
   <script src="{{ asset_url('firemodel.js') }}" defer></script>
@@ -65,6 +67,7 @@
         <div class="layer-row"><label class="layer-toggle"><input type="checkbox" id="show-hotspots" checked> Wärmehinweise</label><label class="layer-toggle"><input type="checkbox" id="show-zones" checked> Sensorumfelder</label><label class="layer-toggle"><input type="checkbox" id="show-industry" checked> Industrie</label></div>
         <div class="map-wrap"><div id="map" aria-label="Interaktive Karte mit Wärmehinweisen"></div><div id="map-error" class="map-message" role="alert" hidden></div><div id="spread-legend" class="spread-legend" hidden></div><div class="map-legend"><span><i class="legend-dot high"></i> Hoch</span><span><i class="legend-dot nominal"></i> Mittel</span><span><i class="legend-dot low"></i> Niedrig / unbekannt</span><span><i class="zone-key"></i> Sensorumfeld · keine Brandgrenze</span></div></div>
         <div class="map-footer"><span id="mapped-count">0 Hinweise</span><strong id="zone-count">0 Sensorumfelder</strong></div>
+        <div id="coverage" class="coverage" aria-live="polite">Satellitenüberflüge werden berechnet …</div>
         <details class="map-details"><summary>Kartendetails · Hinweise sind unbestätigt</summary><p id="basemap-note" class="basemap-note" role="status">Kartendaten werden geladen …</p><p id="terrain-note" class="basemap-note" role="status">2D-Ansicht · Flächenangaben werden unabhängig von der Ansicht berechnet.</p><p id="verification-summary" class="basemap-note" aria-live="polite"></p></details>
       </article>
 
