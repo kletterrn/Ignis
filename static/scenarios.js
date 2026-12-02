@@ -14,12 +14,13 @@
   // validation/hindcast for the comparison and its limits.
   // Base: forecast wind. Unfavourable: same fuels, wind a quarter of the way to the gusts,
   // direction ±20°, drier dead and live fuel; crown fire is flagged above the initiation threshold.
-  // Both: roads, railways, watercourses and drawn lines stop the fire where they are wider than its
+  // Both: forest type from CORINE Land Cover 2018 where it is mapped (forestMap). Roads, railways,
+  // watercourses and drawn lines stop the fire where they are wider than its
   // flame length. Unfavourable only: spotting carries it across gaps up to the Albini (1983) maximum
   // spotting distance, with 15 m tree cover assumed downwind of forest and 10 minutes to take hold.
   const SPOTTING = {coverHeightM: {2: 15, 8: 15, 9: 15, 10: 15}, delayMin: 10};
-  const BASE = {key: 'base', fuels: {1: 1, 2: 1, 3: 5, 4: 8, 5: 2}, shelteredFactor: .2, live: {herb: 90, woody: 100}, drier: 0, gustShare: 0, offsets: [0], crown: null, barriers: true, spotting: null};
-  const WORST = {key: 'worst', fuels: {1: 1, 2: 1, 3: 5, 4: 9, 5: 2}, shelteredFactor: .3, live: {herb: 60, woody: 80}, drier: 2, gustShare: .25, offsets: [-20, 0, 20], crown: {models: [2], canopyBaseM: 2, foliarMoisture: 100}, barriers: true, spotting: SPOTTING};
+  const BASE = {key: 'base', fuels: {1: 1, 2: 1, 3: 5, 4: 8, 5: 2}, shelteredFactor: .2, live: {herb: 90, woody: 100}, drier: 0, gustShare: 0, offsets: [0], crown: null, barriers: true, spotting: null, forestMap: true};
+  const WORST = {key: 'worst', fuels: {1: 1, 2: 1, 3: 5, 4: 9, 5: 2}, shelteredFactor: .3, live: {herb: 60, woody: 80}, drier: 2, gustShare: .25, offsets: [-20, 0, 20], crown: {models: [2], canopyBaseM: 2, foliarMoisture: 100}, barriers: true, spotting: SPOTTING, forestMap: true};
   const fail = (code, message) => Object.assign(new Error(message), {code});
 
   // One entry per simulated hour (plus one beyond the horizon) for a scenario definition.
@@ -87,7 +88,7 @@
         const cover = await context.loadCover(grid);
         for (const area of cover.areas) spread.rasterize(grid, classes, area.lines, area.cover === 5 ? context.forest : area.cover);
         places = cover.places; routes = cover.routes; mapped = cover.barriers || [];
-        if (context.loadForestType) {
+        if (scenario.forestMap && context.loadForestType) {
           try {
             const types = await context.loadForestType(grid);
             let forest = 0, typed = 0;

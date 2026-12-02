@@ -99,3 +99,16 @@ test('drawn containment lines act as barriers in the shared scenario run',async(
   const beyond=run=>{let count=0;for(let k=0;k<run.arrival.length;k++){const i=k%run.grid.nx,j=(k-i)/run.grid.nx;if(run.arrival[k]<=180&&run.grid.lonLat(i,j)[0]>east)count++;}return count;};
   assert.ok(beyond(free)>0&&beyond(held)===0&&held.lineCount===1&&held.held>0,`free ${beyond(free)}, held ${beyond(held)}`);
 });
+
+test('forest type is read from the CORINE legend colours, with unknown pixels left to the user choice',()=>{
+  assert.equal(cover.forestTypeOf(2,197,0),4);assert.equal(cover.forestTypeOf(0,141,111),5);assert.equal(cover.forestTypeOf(1,141,0),5);
+  assert.equal(cover.forestTypeOf(4,195,3),4,'small rendering differences are tolerated');
+  assert.equal(cover.forestTypeOf(254,252,141),0);assert.equal(cover.forestTypeOf(115,178,115),0);
+  const grid=spread.createGrid(52,13,500,50),size=40,pixels=new Uint8Array(size*size*4);
+  // West half broadleaf, east half conifer, a transparent column in the middle (no data).
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){const k=(y*size+x)*4,colour=x<size/2?[2,197,0]:[0,141,111];pixels.set([...colour,x===size/2?0:255],k);}
+  const types=cover.forestTypeGrid(grid,pixels,size);
+  assert.equal(types[cellOf(grid,1,5)],4);assert.equal(types[cellOf(grid,grid.nx-2,5)],5);
+  const url=cover.forestTypeUrl(grid,256),[west,south,east,north]=grid.bounds();
+  assert.ok(url.startsWith(cover.FOREST_WMS+'?')&&url.includes('CRS=EPSG:4326')&&url.includes('BBOX='+[south,west,north,east].map(v=>v.toFixed(6)).join(','))&&url.includes('WIDTH=256'));
+});

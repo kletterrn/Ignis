@@ -94,8 +94,15 @@
         <label>Zeitraum <select id="spread-horizon"><option value="3">3 Stunden</option><option value="6" selected>6 Stunden</option><option value="12">12 Stunden</option></select></label>
         <label>Wetter <select id="spread-weather"><option value="forecast" selected>Prognose DWD ICON</option><option value="custom">Eigenes Szenario</option></select></label>
         <label>Brennstoff <select id="spread-fuel"><option value="auto" selected>Landbedeckung (OpenStreetMap)</option><option value="5">Einheitlich: Nadel-/Mischwald</option><option value="4">Einheitlich: Laubwald</option><option value="1">Einheitlich: Gras / Getreide</option><option value="3">Einheitlich: Heide / Gebüsch</option></select></label>
-        <label>Wald <select id="spread-forest"><option value="5" selected>Nadel- / Mischwald</option><option value="4">Laubwald</option></select></label>
+        <label>Wald <select id="spread-forest"><option value="map" selected>nach Karte (CORINE 2018), sonst Nadel- / Mischwald</option><option value="5">überall Nadel- / Mischwald</option><option value="4">überall Laubwald</option></select></label>
         <label>Acker <select id="spread-crops"><option value="auto" selected>nach Jahreszeit</option><option value="yes">brennbar (reif / Stoppeln)</option><option value="no">nicht brennbar (grün / kahl)</option></select></label>
+      </div>
+      <div class="spread-controls spread-lines" role="group" aria-label="Sperrlinien">
+        <button id="spread-draw" type="button" aria-pressed="false">Sperrlinie zeichnen</button>
+        <label>Breite der Linie <select id="spread-line-width"><option value="5">5 m (Weg, Schneise)</option><option value="10" selected>10 m (Riegel, Wundstreifen)</option><option value="20">20 m</option><option value="50">50 m (bewässerter Streifen)</option></select></label>
+        <button id="spread-draw-undo" type="button" disabled>Letzte Linie entfernen</button>
+        <button id="spread-draw-clear" type="button" disabled>Alle Linien entfernen</button>
+        <span id="spread-lines-note" class="spread-note">Keine Sperrlinien. Gezeichnete Linien gelten als gehalten, wo sie breiter als die modellierte Flammenlänge sind.</span>
       </div>
       <div id="spread-custom" class="spread-controls" hidden>
         <label>Wind km/h <input id="spread-wind" type="number" min="0" max="150" value="25"></label>
@@ -108,6 +115,7 @@
         <button id="spread-run" class="spread-primary" type="button" disabled>Berechnen</button>
         <button id="spread-clear" type="button" disabled>Entfernen</button>
         <button id="spread-export" type="button" disabled>GeoJSON</button>
+        <button id="spread-report" type="button" disabled>Lagebericht</button>
         <label class="spread-toggle"><input id="show-spread" type="checkbox" checked> Auf Karte zeigen</label>
         <label class="spread-toggle" title="Rechnet angeklickte Wärmehinweise sofort und nach jeder Aktualisierung den auffälligsten Hinweis außerhalb von Industriekontext"><input id="spread-auto" type="checkbox" checked> Automatisch für Wärmehinweise</label>
       </div>

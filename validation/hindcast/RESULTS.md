@@ -20,14 +20,14 @@ Model area in hectares, and in brackets the factor between model and report. A f
 
 | Fire | Set | Time after start | Reported | Base first | Base 1 Dec | Base now | Unfavourable first | Unfavourable 1 Dec | Unfavourable now |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Treuenbrietzen 2018 | tuning | 8 h | 334 ha | 9.1 (×0.03) | 223 (×0.67) | 169 (×0.51) | 2,299 (×6.88) | 1,415 (×4.24) | 1,507 (×4.51) |
+| Treuenbrietzen 2018 | tuning | 8 h | 334 ha | 9.1 (×0.03) | 223 (×0.67) | 169 (×0.51) | 2,299 (×6.88) | 1,415 (×4.24) | 1,500 (×4.49) |
 | Lübtheen 2019 | tuning | 3 h | 35 ha | 3.4 (×0.1) | 98 (×2.79) | 98 (×2.79) | 665 (×19) | 656 (×19) | 681 (×19) |
-| Lübtheen 2019 | tuning | 4.27 h | 180 ha | 7 (×0.04) | 271 (×1.51) | 271 (×1.51) | 1,564 (×8.69) | 1,575 (×8.75) | 1,615 (×8.97) |
-| Lübtheen 2019 | tuning | 19 h | 430 ha | 47 (×0.11) | 1,458 (×3.39) | 1,452 (×3.38) | 10,213 (×24) | 9,750 (×23) | 9,948 (×23) |
-| Beelitz 2022 | tuning | 5 h | 180 ha | 26 (×0.14) | 303 (×1.68) | 179 (×0.99) | 3,623 (×20) | 2,264 (×13) | 3,566 (×20) |
-| Beelitz 2022 | tuning | 12 h | 233 ha | 103 (×0.44) | 862 (×3.7) | 464 (×1.99) | 9,315 (×40) | 8,430 (×36) | 9,643 (×41) |
-| Lübtheen 2023 | test | 9 h | 100 ha | 10 (×0.1) | 413 (×4.13) | 391 (×3.91) | 5,233 (×52) | 3,180 (×32) | 3,113 (×31) |
-| Falkenberg (Kölsa-Rehfeld) 2022 | test | 7 h | 850 ha | 7.6 (×0.01) | 215 (×0.25) | 200 (×0.24) | 2,495 (×2.93) | 1,664 (×1.96) | 1,458 (×1.72) |
+| Lübtheen 2019 | tuning | 4.27 h | 180 ha | 7 (×0.04) | 271 (×1.51) | 271 (×1.51) | 1,564 (×8.69) | 1,575 (×8.75) | 1,602 (×8.9) |
+| Lübtheen 2019 | tuning | 19 h | 430 ha | 47 (×0.11) | 1,458 (×3.39) | 1,452 (×3.38) | 10,213 (×24) | 9,750 (×23) | 9,936 (×23) |
+| Beelitz 2022 | tuning | 5 h | 180 ha | 26 (×0.14) | 303 (×1.68) | 179 (×0.99) | 3,623 (×20) | 2,264 (×13) | 3,526 (×20) |
+| Beelitz 2022 | tuning | 12 h | 233 ha | 103 (×0.44) | 862 (×3.7) | 446 (×1.92) | 9,315 (×40) | 8,430 (×36) | 9,619 (×41) |
+| Lübtheen 2023 | test | 9 h | 100 ha | 10 (×0.1) | 413 (×4.13) | 391 (×3.91) | 5,233 (×52) | 3,180 (×32) | 3,031 (×30) |
+| Falkenberg (Kölsa-Rehfeld) 2022 | test | 7 h | 850 ha | 7.6 (×0.01) | 215 (×0.25) | 200 (×0.24) | 2,495 (×2.93) | 1,664 (×1.96) | 1,450 (×1.71) |
 
 What was reported, and by whom:
 
@@ -46,10 +46,10 @@ Mean absolute logarithmic error over the timed reports, every fire weighted equa
 
 | Scenario | Fires | Reports | Typical factor first → 1 Dec → now | Bias factor first → 1 Dec → now | Reports within a factor of 3, first → 1 Dec → now | Reports the model exceeds, now |
 | --- | --- | ---: | --- | --- | --- | ---: |
-| Base | tuning | 6 | 12.52 → 2.08 → 1.89 | 0.08 → 1.59 → 1.2 | 1 → 4 → 5 of 6 | 4 of 6 |
+| Base | tuning | 6 | 12.52 → 2.08 → 1.88 | 0.08 → 1.59 → 1.19 | 1 → 4 → 5 of 6 | 4 of 6 |
 | Base | test | 2 | 32.95 → 4.04 → 4.07 | 0.03 → 1.02 → 0.96 | 0 → 0 → 0 of 2 | 1 of 2 |
-| Unfavourable | tuning | 6 | 14.55 → 11.19 → 12.72 | 14.55 → 11.19 → 12.72 | 0 → 0 → 0 of 6 | 6 of 6 |
-| Unfavourable | test | 2 | 12.39 → 7.89 → 7.31 | 12.39 → 7.89 → 7.31 | 1 → 1 → 1 of 2 | 2 of 2 |
+| Unfavourable | tuning | 6 | 14.55 → 11.19 → 12.66 | 14.55 → 11.19 → 12.66 | 0 → 0 → 0 of 6 | 6 of 6 |
+| Unfavourable | test | 2 | 12.39 → 7.89 → 7.19 | 12.39 → 7.89 → 7.19 | 1 → 1 → 1 of 2 | 2 of 2 |
 
 ## Area by model hour
 
@@ -57,34 +57,34 @@ Mean absolute logarithmic error over the timed reports, every fire weighted equa
 | --- | --- | ---: | ---: | ---: | ---: |
 | Treuenbrietzen 2018 | Base first | 0.6 ha | 1.9 ha | 6.5 ha | 15 ha |
 | Treuenbrietzen 2018 | Base 1 Dec | 4.1 ha | 33 ha | 151 ha | 320 ha |
-| Treuenbrietzen 2018 | Base now | 4.3 ha | 32 ha | 124 ha | 225 ha |
+| Treuenbrietzen 2018 | Base now | 4.3 ha | 32 ha | 124 ha | 223 ha |
 | Treuenbrietzen 2018 | Unfavourable first | 38 ha | 309 ha | 1,618 ha | 2,998 ha |
 | Treuenbrietzen 2018 | Unfavourable 1 Dec | 31 ha | 206 ha | 1,014 ha | 2,041 ha |
-| Treuenbrietzen 2018 | Unfavourable now | 31 ha | 213 ha | 1,086 ha | 2,123 ha |
+| Treuenbrietzen 2018 | Unfavourable now | 31 ha | 211 ha | 1,076 ha | 2,105 ha |
 | Lübtheen 2019 | Base first | 0.9 ha | 3.4 ha | 13 ha | 34 ha |
 | Lübtheen 2019 | Base 1 Dec | 9.9 ha | 98 ha | 643 ha | 1,442 ha |
 | Lübtheen 2019 | Base now | 9.9 ha | 98 ha | 643 ha | 1,436 ha |
 | Lübtheen 2019 | Unfavourable first | 50 ha | 665 ha | 3,386 ha | 9,580 ha |
 | Lübtheen 2019 | Unfavourable 1 Dec | 53 ha | 656 ha | 3,414 ha | 9,317 ha |
-| Lübtheen 2019 | Unfavourable now | 53 ha | 681 ha | 3,541 ha | 9,511 ha |
+| Lübtheen 2019 | Unfavourable now | 53 ha | 681 ha | 3,540 ha | 9,490 ha |
 | Beelitz 2022 | Base first | 0.9 ha | 5.7 ha | 38 ha | 103 ha |
 | Beelitz 2022 | Base 1 Dec | 7.5 ha | 129 ha | 391 ha | 862 ha |
-| Beelitz 2022 | Base now | 4.7 ha | 98 ha | 224 ha | 464 ha |
+| Beelitz 2022 | Base now | 4.7 ha | 98 ha | 224 ha | 446 ha |
 | Beelitz 2022 | Unfavourable first | 61 ha | 734 ha | 5,216 ha | 9,315 ha |
 | Beelitz 2022 | Unfavourable 1 Dec | 55 ha | 754 ha | 3,250 ha | 8,430 ha |
-| Beelitz 2022 | Unfavourable now | 119 ha | 1,269 ha | 4,707 ha | 9,643 ha |
+| Beelitz 2022 | Unfavourable now | 119 ha | 1,269 ha | 4,666 ha | 9,619 ha |
 | Lübtheen 2023 | Base first | 0.6 ha | 1.3 ha | 4.6 ha | 18 ha |
 | Lübtheen 2023 | Base 1 Dec | 4.2 ha | 38 ha | 138 ha | 686 ha |
 | Lübtheen 2023 | Base now | 4.9 ha | 39 ha | 140 ha | 531 ha |
 | Lübtheen 2023 | Unfavourable first | 35 ha | 328 ha | 1,633 ha | 6,487 ha |
 | Lübtheen 2023 | Unfavourable 1 Dec | 31 ha | 275 ha | 930 ha | 4,620 ha |
-| Lübtheen 2023 | Unfavourable now | 31 ha | 277 ha | 909 ha | 4,399 ha |
+| Lübtheen 2023 | Unfavourable now | 31 ha | 277 ha | 909 ha | 4,262 ha |
 | Falkenberg (Kölsa-Rehfeld) 2022 | Base first | 0.6 ha | 2.5 ha | 6.3 ha | 22 ha |
 | Falkenberg (Kölsa-Rehfeld) 2022 | Base 1 Dec | 6.1 ha | 45 ha | 164 ha | 810 ha |
 | Falkenberg (Kölsa-Rehfeld) 2022 | Base now | 5 ha | 44 ha | 159 ha | 418 ha |
 | Falkenberg (Kölsa-Rehfeld) 2022 | Unfavourable first | 31 ha | 353 ha | 2,132 ha | 7,210 ha |
 | Falkenberg (Kölsa-Rehfeld) 2022 | Unfavourable 1 Dec | 29 ha | 263 ha | 1,312 ha | 4,541 ha |
-| Falkenberg (Kölsa-Rehfeld) 2022 | Unfavourable now | 29 ha | 263 ha | 1,182 ha | 4,264 ha |
+| Falkenberg (Kölsa-Rehfeld) 2022 | Unfavourable now | 29 ha | 263 ha | 1,182 ha | 4,257 ha |
 
 ## Shape and direction against the final scar
 
@@ -94,8 +94,8 @@ At the reference time of each fire (the last timed report). "Scar covered" is th
 | --- | ---: | --- | --- | --- | --- | --- |
 | Treuenbrietzen 2018 | 8 h | 48 % / 53 % / 3° | 30 % / 44 % / 6° | 99 % / 18 % / 0° | 99 % / 16 % / 2° | after 9.3 h → not within 12 h |
 | Lübtheen 2019 | 19 h | 99 % / 48 % / 3° | 99 % / 49 % / 3° | 99 % / 7 % / 13° | 99 % / 7 % / 13° | after 6.5 h → after 6.5 h |
-| Beelitz 2022 | 12 h | 99 % / 25 % / 20° | 41 % / 19 % / 38° | 99 % / 3 % / 16° | 99 % / 2 % / 12° | after 4.0 h → after 6.0 h |
-| Lübtheen 2023 | 9 h | 100 % / 25 % / 1° | 100 % / 26 % / 5° | 100 % / 3 % / 6° | 100 % / 3 % / 5° | after 5.2 h → after 5.2 h |
-| Falkenberg (Kölsa-Rehfeld) 2022 | 7 h | 34 % / 63 % / 41° | 35 % / 70 % / 35° | 95 % / 23 % / 45° | 95 % / 26 % / 43° | after 9.0 h → after 11.5 h |
+| Beelitz 2022 | 12 h | 99 % / 25 % / 20° | 41 % / 20 % / 37° | 99 % / 3 % / 16° | 99 % / 2 % / 12° | after 4.0 h → after 6.0 h |
+| Lübtheen 2023 | 9 h | 100 % / 25 % / 1° | 100 % / 26 % / 5° | 100 % / 3 % / 6° | 100 % / 3 % / 4° | after 5.2 h → after 5.2 h |
+| Falkenberg (Kölsa-Rehfeld) 2022 | 7 h | 34 % / 63 % / 41° | 35 % / 70 % / 35° | 95 % / 23 % / 45° | 95 % / 26 % / 42° | after 9.0 h → after 11.5 h |
 
 Inputs: weather from the Open-Meteo historical archive (reanalysis, hourly); elevation from Terrain Tiles; land cover from the OpenFreeMap tile set `planet/20261122_124456_pt`, which is the map of today and not of the fire year; scars from EFFIS. Runs that reach the edge of the 20 km model area are cut off there: Lübtheen 2019 (unfavourable first), Lübtheen 2019 (unfavourable 1 Dec), Lübtheen 2019 (unfavourable now), Beelitz 2022 (unfavourable first), Beelitz 2022 (unfavourable 1 Dec), Beelitz 2022 (unfavourable now).

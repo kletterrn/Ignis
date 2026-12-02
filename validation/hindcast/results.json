@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-02T22:50:22.765Z",
+ "generatedAt": "2026-12-02T22:52:16.870Z",
  "landCoverTiles": "planet/20261122_124456_pt",
  "scenarios": {
   "before": [
@@ -128,7 +128,8 @@
     ],
     "crown": null,
     "barriers": true,
-    "spotting": null
+    "spotting": null,
+    "forestMap": true
    },
    {
     "key": "worst",
@@ -167,7 +168,8 @@
       "10": 15
      },
      "delayMin": 10
-    }
+    },
+    "forestMap": true
    }
   ]
  },
@@ -269,10 +271,10 @@
     "tuning": {
      "fires": 3,
      "observations": 6,
-     "meanAbsLog": 0.64,
-     "typicalFactor": 1.89,
+     "meanAbsLog": 0.63,
+     "typicalFactor": 1.88,
      "meanLog": 0.18,
-     "biasFactor": 1.2,
+     "biasFactor": 1.19,
      "withinFactor3": 5,
      "above": 4
     },
@@ -292,19 +294,19 @@
      "fires": 3,
      "observations": 6,
      "meanAbsLog": 2.54,
-     "typicalFactor": 12.72,
+     "typicalFactor": 12.66,
      "meanLog": 2.54,
-     "biasFactor": 12.72,
+     "biasFactor": 12.66,
      "withinFactor3": 0,
      "above": 6
     },
     "test": {
      "fires": 2,
      "observations": 2,
-     "meanAbsLog": 1.99,
-     "typicalFactor": 7.31,
-     "meanLog": 1.99,
-     "biasFactor": 7.31,
+     "meanAbsLog": 1.97,
+     "typicalFactor": 7.19,
+     "meanLog": 1.97,
+     "biasFactor": 7.19,
      "withinFactor3": 1,
      "above": 2
     }
@@ -327,7 +329,7 @@
    "scar": {
     "effisHa": 251,
     "officialHa": 334,
-    "forestCountedAs": "conifer / mixed"
+    "forestCountedAs": "CORINE 2018 type where mapped, otherwise conifer / mixed"
    },
    "weather": {
     "windKmh": 10.6,
@@ -370,7 +372,7 @@
        "ha": 169.3
       },
       "worst": {
-       "ha": 1507.2
+       "ha": 1499.8
       }
      }
     }
@@ -382,6 +384,10 @@
      "crownFire": false,
      "reachedEdge": false,
      "burnableIgnition": true,
+     "forestTypedShare": null,
+     "barriers": 30,
+     "heldCrossings": 0,
+     "spotFires": 0,
      "headRateStartMPerMin": 0.64,
      "minutesToScarArea": null,
      "atScarArea": null,
@@ -470,6 +476,10 @@
      "crownFire": true,
      "reachedEdge": false,
      "burnableIgnition": true,
+     "forestTypedShare": null,
+     "barriers": 360,
+     "heldCrossings": 0,
+     "spotFires": 0,
      "headRateStartMPerMin": 15.52,
      "minutesToScarArea": 160,
      "atScarArea": {
@@ -574,6 +584,10 @@
      "crownFire": false,
      "reachedEdge": false,
      "burnableIgnition": true,
+     "forestTypedShare": null,
+     "barriers": 222,
+     "heldCrossings": 0,
+     "spotFires": 0,
      "headRateStartMPerMin": 4.8,
      "minutesToScarArea": 560,
      "atScarArea": {
@@ -676,6 +690,10 @@
      "crownFire": true,
      "reachedEdge": false,
      "burnableIgnition": true,
+     "forestTypedShare": null,
+     "barriers": 360,
+     "heldCrossings": 0,
+     "spotFires": 0,
      "headRateStartMPerMin": 11.33,
      "minutesToScarArea": 200,
      "atScarArea": {
@@ -780,6 +798,10 @@
      "crownFire": false,
      "reachedEdge": false,
      "burnableIgnition": true,
+     "forestTypedShare": 0.95,
+     "barriers": 139,
+     "heldCrossings": 155,
+     "spotFires": 0,
      "headRateStartMPerMin": 4.81,
      "minutesToScarArea": null,
      "atScarArea": null,
@@ -846,18 +868,18 @@
       },
       {
        "minutes": 720,
-       "modelHa": 225,
+       "modelHa": 223.4,
        "scarHa": 250.3,
        "overlapHa": 74.7,
-       "areaRatio": 0.9,
+       "areaRatio": 0.89,
        "scarCovered": 0.3,
        "modelInsideScar": 0.33,
        "iou": 0.19,
        "modelReachM": 1574,
        "scarReachM": 4391,
-       "modelCentreBearing": 54,
+       "modelCentreBearing": 55,
        "scarCentreBearing": 49,
-       "directionErrorDeg": 5
+       "directionErrorDeg": 6
       }
      ],
      "checkpoints": []
@@ -868,6 +890,10 @@
      "crownFire": true,
      "reachedEdge": false,
      "burnableIgnition": true,
+     "forestTypedShare": 0.85,
+     "barriers": 360,
+     "heldCrossings": 369,
+     "spotFires": 20,
      "headRateStartMPerMin": 11.33,
      "minutesToScarArea": 200,
      "atScarArea": {
@@ -903,13 +929,13 @@
       },
       {
        "minutes": 180,
-       "modelHa": 212.6,
+       "modelHa": 211.3,
        "scarHa": 250.3,
        "overlapHa": 116.1,
-       "areaRatio": 0.85,
+       "areaRatio": 0.84,
        "scarCovered": 0.46,
        "modelInsideScar": 0.55,
-       "iou": 0.33,
+       "iou": 0.34,
        "modelReachM": 1779,
        "scarReachM": 4391,
        "modelCentreBearing": 31,
@@ -918,10 +944,10 @@
       },
       {
        "minutes": 360,
-       "modelHa": 1085.9,
+       "modelHa": 1076.4,
        "scarHa": 250.3,
        "overlapHa": 224.2,
-       "areaRatio": 4.34,
+       "areaRatio": 4.3,
        "scarCovered": 0.9,
        "modelInsideScar": 0.21,
        "iou": 0.2,
@@ -933,10 +959,10 @@
       },
       {
        "minutes": 480,
-       "modelHa": 1507.2,
+       "modelHa": 1499.8,
        "scarHa": 250.3,
        "overlapHa": 247.2,
-       "areaRatio": 6.02,
+       "areaRatio": 5.99,
        "scarCovered": 0.99,
        "modelInsideScar": 0.16,
        "iou": 0.16,
@@ -948,10 +974,10 @@
       },
       {
        "minutes": 720,
-       "modelHa": 2123.1,
+       "modelHa": 2105.2,
        "scarHa": 250.3,
        "overlapHa": 248.5,
-       "areaRatio": 8.48,
+       "areaRatio": 8.41,
        "scarCovered": 0.99,
        "modelInsideScar": 0.12,
        "iou": 0.12,
@@ -981,7 +1007,7 @@
    "scar": {
     "effisHa": 715,
     "officialHa": 950,
-    "forestCountedAs": "conifer / mixed"
+    "forestCountedAs": "CORINE 2018 type where mapped, otherwise conifer / mixed"
    },
    "weather": {
     "windKmh": 16.1,
@@ -1053,7 +1079,7 @@
        "ha": 271.1
       },
       "worst": {
-       "ha": 1614.8
+       "ha": 1601.6
       }
      }
     },
@@ -1082,7 +1108,7 @@
        "ha": 1452.3
       },
       "worst": {
-       "ha": 9947.8
+       "ha": 9936.2
       }
      }
     }
@@ -1094,6 +1120,10 @@
      "crownFire": false,
      "reachedEdge": false,
      "burnableIgnition": true,
+     "forestTypedShare": null,
+     "barriers": 170,
+     "heldCrossings": 0,
+     "spotFires": 0,
      "headRateStartMPerMin": 0.95,
      "minutesToScarArea": null,
      "atScarArea": null,
@@ -1197,6 +1227,10 @@
      "crownFire": true,
      "reachedEdge": true,
      "burnableIgnition": true,
+     "forestTypedShare": null,
+     "barriers": 253,
+     "heldCrossings": 0,
+     "spotFires": 0,
      "headRateStartMPerMin": 18.42,
      "minutesToScarArea": 190,
      "atScarArea": {
@@ -1316,6 +1350,10 @@
      "crownFire": false,
      "reachedEdge": false,
      "burnableIgnition": true,
+     "forestTypedShare": null,
+     "barriers": 253,
+     "heldCrossings": 0,
+     "spotFires": 0,
      "headRateStartMPerMin": 7.68,
      "minutesToScarArea": 390,
      "atScarArea": {
@@ -1433,6 +1471,10 @@
      "crownFire": true,
      "reachedEdge": true,
      "burnableIgnition": true,
+     "forestTypedShare": null,
+     "barriers": 253,
+     "heldCrossings": 0,
+     "spotFires": 0,
      "headRateStartMPerMin": 15.66,
      "minutesToScarArea": 190,
      "atScarArea": {
@@ -1552,6 +1594,10 @@
      "crownFire": false,
      "reachedEdge": false,
      "burnableIgnition": true,
+     "forestTypedShare": 0.9,
+     "barriers": 253,
+     "heldCrossings": 8,
+     "spotFires": 0,
      "headRateStartMPerMin": 7.68,
      "minutesToScarArea": 390,
      "atScarArea": {
@@ -1669,6 +1715,10 @@
      "crownFire": true,
      "reachedEdge": true,
      "burnableIgnition": true,
+     "forestTypedShare": 0.9,
+     "barriers": 253,
+     "heldCrossings": 834,
+     "spotFires": 213,
      "headRateStartMPerMin": 15.66,
      "minutesToScarArea": 190,
      "atScarArea": {
@@ -1719,22 +1769,22 @@
       },
       {
        "minutes": 256.2,
-       "modelHa": 1614.8,
+       "modelHa": 1601.6,
        "scarHa": 712.1,
        "overlapHa": 606.6,
-       "areaRatio": 2.27,
+       "areaRatio": 2.25,
        "scarCovered": 0.85,
        "modelInsideScar": 0.38,
-       "iou": 0.35,
+       "iou": 0.36,
        "modelReachM": 5166,
        "scarReachM": 3469,
-       "modelCentreBearing": 64,
+       "modelCentreBearing": 65,
        "scarCentreBearing": 97,
-       "directionErrorDeg": 33
+       "directionErrorDeg": 32
       },
       {
        "minutes": 360,
-       "modelHa": 3541,
+       "modelHa": 3540.3,
        "scarHa": 712.1,
        "overlapHa": 706,
        "areaRatio": 4.97,
@@ -1749,10 +1799,10 @@
       },
       {
        "minutes": 720,
-       "modelHa": 9510.6,
+       "modelHa": 9490.1,
        "scarHa": 712.1,
        "overlapHa": 706,
-       "areaRatio": 13.36,
+       "areaRatio": 13.33,
        "scarCovered": 0.99,
        "modelInsideScar": 0.07,
        "iou": 0.07,
@@ -1764,10 +1814,10 @@
       },
       {
        "minutes": 1140,
-       "modelHa": 9947.8,
+       "modelHa": 9936.2,
        "scarHa": 712.1,
        "overlapHa": 706,
-       "areaRatio": 13.97,
+       "areaRatio": 13.95,
        "scarCovered": 0.99,
        "modelInsideScar": 0.07,
        "iou": 0.07,
@@ -1797,7 +1847,7 @@
    "scar": {
     "effisHa": 220,
     "officialHa": 233,
-    "forestCountedAs": "conifer / mixed"
+    "forestCountedAs": "CORINE 2018 type where mapped, otherwise conifer / mixed"
    },
    "weather": {
     "windKmh": 19.2,
@@ -1840,7 +1890,7 @@
        "ha": 178.9
       },
       "worst": {
-       "ha": 3566
+       "ha": 3525.6
       }
      }
     },
@@ -1866,10 +1916,10 @@
      },
      "after": {
       "base": {
-       "ha": 463.7
+       "ha": 446.2
       },
       "worst": {
-       "ha": 9643.4
+       "ha": 9619.1
       }
      }
     }
@@ -1881,6 +1931,10 @@
      "crownFire": false,
      "reachedEdge": false,
      "burnableIgnition": true,
+     "forestTypedShare": null,
+     "barriers": 625,
+     "heldCrossings": 0,
+     "spotFires": 0,
      "headRateStartMPerMin": 7.97,
      "minutesToScarArea": null,
      "atScarArea": null,
@@ -1969,6 +2023,10 @@
      "crownFire": true,
      "reachedEdge": true,
      "burnableIgnition": true,
+     "forestTypedShare": null,
+     "barriers": 1087,
+     "heldCrossings": 0,
+     "spotFires": 0,
      "headRateStartMPerMin": 23.51,
      "minutesToScarArea": 110,
      "atScarArea": {
@@ -2073,6 +2131,10 @@
      "crownFire": false,
      "reachedEdge": false,
      "burnableIgnition": true,
+     "forestTypedShare": null,
+     "barriers": 896,
+     "heldCrossings": 0,
+     "spotFires": 0,
      "headRateStartMPerMin": 7.97,
      "minutesToScarArea": 240,
      "atScarArea": {
@@ -2175,6 +2237,10 @@
      "crownFire": true,
      "reachedEdge": true,
      "burnableIgnition": true,
+     "forestTypedShare": null,
+     "barriers": 1087,
+     "heldCrossings": 0,
+     "spotFires": 0,
      "headRateStartMPerMin": 17.14,
      "minutesToScarArea": 110,
      "atScarArea": {
@@ -2279,6 +2345,10 @@
      "crownFire": false,
      "reachedEdge": false,
      "burnableIgnition": true,
+     "forestTypedShare": 0.89,
+     "barriers": 896,
+     "heldCrossings": 460,
+     "spotFires": 0,
      "headRateStartMPerMin": 7.97,
      "minutesToScarArea": 360,
      "atScarArea": {
@@ -2359,18 +2429,18 @@
       },
       {
        "minutes": 720,
-       "modelHa": 463.7,
+       "modelHa": 446.2,
        "scarHa": 219.3,
        "overlapHa": 89.8,
-       "areaRatio": 2.11,
+       "areaRatio": 2.04,
        "scarCovered": 0.41,
-       "modelInsideScar": 0.19,
-       "iou": 0.15,
+       "modelInsideScar": 0.2,
+       "iou": 0.16,
        "modelReachM": 3321,
        "scarReachM": 2629,
        "modelCentreBearing": 165,
        "scarCentreBearing": 127,
-       "directionErrorDeg": 38
+       "directionErrorDeg": 37
       }
      ],
      "checkpoints": []
@@ -2381,6 +2451,10 @@
      "crownFire": true,
      "reachedEdge": true,
      "burnableIgnition": true,
+     "forestTypedShare": 0.91,
+     "barriers": 1087,
+     "heldCrossings": 3255,
+     "spotFires": 296,
      "headRateStartMPerMin": 17.14,
      "minutesToScarArea": 80,
      "atScarArea": {
@@ -2431,10 +2505,10 @@
       },
       {
        "minutes": 300,
-       "modelHa": 3566,
+       "modelHa": 3525.6,
        "scarHa": 219.3,
        "overlapHa": 217.4,
-       "areaRatio": 16.26,
+       "areaRatio": 16.08,
        "scarCovered": 0.99,
        "modelInsideScar": 0.06,
        "iou": 0.06,
@@ -2442,29 +2516,29 @@
        "scarReachM": 2629,
        "modelCentreBearing": 127,
        "scarCentreBearing": 127,
-       "directionErrorDeg": 1
+       "directionErrorDeg": 0
       },
       {
        "minutes": 360,
-       "modelHa": 4707.3,
+       "modelHa": 4665.5,
        "scarHa": 219.3,
        "overlapHa": 217.4,
-       "areaRatio": 21.47,
+       "areaRatio": 21.28,
        "scarCovered": 0.99,
        "modelInsideScar": 0.05,
        "iou": 0.05,
        "modelReachM": 9648,
        "scarReachM": 2629,
-       "modelCentreBearing": 130,
+       "modelCentreBearing": 131,
        "scarCentreBearing": 127,
        "directionErrorDeg": 3
       },
       {
        "minutes": 720,
-       "modelHa": 9643.4,
+       "modelHa": 9619.1,
        "scarHa": 219.3,
        "overlapHa": 217.4,
-       "areaRatio": 43.98,
+       "areaRatio": 43.87,
        "scarCovered": 0.99,
        "modelInsideScar": 0.02,
        "iou": 0.02,
@@ -2494,7 +2568,7 @@
    "scar": {
     "effisHa": 103,
     "officialHa": 100,
-    "forestCountedAs": "conifer / mixed"
+    "forestCountedAs": "CORINE 2018 type where mapped, otherwise conifer / mixed"
    },
    "weather": {
     "windKmh": 13.2,
@@ -2537,7 +2611,7 @@
        "ha": 390.6
       },
       "worst": {
-       "ha": 3113.4
+       "ha": 3031.1
       }
      }
     }
@@ -2549,6 +2623,10 @@
      "crownFire": false,
      "reachedEdge": false,
      "burnableIgnition": true,
+     "forestTypedShare": null,
+     "barriers": 197,
+     "heldCrossings": 0,
+     "spotFires": 0,
      "headRateStartMPerMin": 0.69,
      "minutesToScarArea": null,
      "atScarArea": null,
@@ -2637,6 +2715,10 @@
      "crownFire": true,
      "reachedEdge": false,
      "burnableIgnition": true,
+     "forestTypedShare": null,
+     "barriers": 253,
+     "heldCrossings": 0,
+     "spotFires": 0,
      "headRateStartMPerMin": 13.86,
      "minutesToScarArea": 110,
      "atScarArea": {
@@ -2741,6 +2823,10 @@
      "crownFire": false,
      "reachedEdge": false,
      "burnableIgnition": true,
+     "forestTypedShare": null,
+     "barriers": 197,
+     "heldCrossings": 0,
+     "spotFires": 0,
      "headRateStartMPerMin": 4.83,
      "minutesToScarArea": 310,
      "atScarArea": {
@@ -2843,6 +2929,10 @@
      "crownFire": true,
      "reachedEdge": false,
      "burnableIgnition": true,
+     "forestTypedShare": null,
+     "barriers": 253,
+     "heldCrossings": 0,
+     "spotFires": 0,
      "headRateStartMPerMin": 10.36,
      "minutesToScarArea": 120,
      "atScarArea": {
@@ -2947,6 +3037,10 @@
      "crownFire": false,
      "reachedEdge": false,
      "burnableIgnition": true,
+     "forestTypedShare": 0.96,
+     "barriers": 103,
+     "heldCrossings": 204,
+     "spotFires": 0,
      "headRateStartMPerMin": 4.83,
      "minutesToScarArea": 310,
      "atScarArea": {
@@ -3049,6 +3143,10 @@
      "crownFire": true,
      "reachedEdge": false,
      "burnableIgnition": true,
+     "forestTypedShare": 0.9,
+     "barriers": 253,
+     "heldCrossings": 1291,
+     "spotFires": 51,
      "headRateStartMPerMin": 10.36,
      "minutesToScarArea": 120,
      "atScarArea": {
@@ -3114,25 +3212,25 @@
       },
       {
        "minutes": 540,
-       "modelHa": 3113.4,
+       "modelHa": 3031.1,
        "scarHa": 102.6,
        "overlapHa": 102.6,
-       "areaRatio": 30.36,
+       "areaRatio": 29.55,
        "scarCovered": 1,
        "modelInsideScar": 0.03,
        "iou": 0.03,
        "modelReachM": 7481,
        "scarReachM": 1458,
-       "modelCentreBearing": 246,
+       "modelCentreBearing": 247,
        "scarCentreBearing": 251,
-       "directionErrorDeg": 5
+       "directionErrorDeg": 4
       },
       {
        "minutes": 720,
-       "modelHa": 4399.1,
+       "modelHa": 4261.9,
        "scarHa": 102.6,
        "overlapHa": 102.6,
-       "areaRatio": 42.89,
+       "areaRatio": 41.55,
        "scarCovered": 1,
        "modelInsideScar": 0.02,
        "iou": 0.02,
@@ -3162,7 +3260,7 @@
    "scar": {
     "effisHa": 405,
     "officialHa": 822,
-    "forestCountedAs": "conifer / mixed"
+    "forestCountedAs": "CORINE 2018 type where mapped, otherwise conifer / mixed"
    },
    "weather": {
     "windKmh": 14.1,
@@ -3205,7 +3303,7 @@
        "ha": 200.3
       },
       "worst": {
-       "ha": 1457.8
+       "ha": 1450.2
       }
      }
     }
@@ -3217,6 +3315,10 @@
      "crownFire": false,
      "reachedEdge": false,
      "burnableIgnition": true,
+     "forestTypedShare": null,
+     "barriers": 65,
+     "heldCrossings": 0,
+     "spotFires": 0,
      "headRateStartMPerMin": 0.71,
      "minutesToScarArea": null,
      "atScarArea": null,
@@ -3305,6 +3407,10 @@
      "crownFire": true,
      "reachedEdge": false,
      "burnableIgnition": true,
+     "forestTypedShare": null,
+     "barriers": 242,
+     "heldCrossings": 0,
+     "spotFires": 0,
      "headRateStartMPerMin": 13.66,
      "minutesToScarArea": 190,
      "atScarArea": {
@@ -3409,6 +3515,10 @@
      "crownFire": false,
      "reachedEdge": false,
      "burnableIgnition": true,
+     "forestTypedShare": null,
+     "barriers": 242,
+     "heldCrossings": 0,
+     "spotFires": 0,
      "headRateStartMPerMin": 5.46,
      "minutesToScarArea": 540,
      "atScarArea": {
@@ -3511,6 +3621,10 @@
      "crownFire": true,
      "reachedEdge": false,
      "burnableIgnition": true,
+     "forestTypedShare": null,
+     "barriers": 242,
+     "heldCrossings": 0,
+     "spotFires": 0,
      "headRateStartMPerMin": 10.75,
      "minutesToScarArea": 220,
      "atScarArea": {
@@ -3615,6 +3729,10 @@
      "crownFire": false,
      "reachedEdge": false,
      "burnableIgnition": true,
+     "forestTypedShare": 0.91,
+     "barriers": 149,
+     "heldCrossings": 419,
+     "spotFires": 0,
      "headRateStartMPerMin": 5.46,
      "minutesToScarArea": 690,
      "atScarArea": {
@@ -3717,6 +3835,10 @@
      "crownFire": true,
      "reachedEdge": false,
      "burnableIgnition": true,
+     "forestTypedShare": 0.82,
+     "barriers": 242,
+     "heldCrossings": 1384,
+     "spotFires": 76,
      "headRateStartMPerMin": 10.75,
      "minutesToScarArea": 220,
      "atScarArea": {
@@ -3782,10 +3904,10 @@
       },
       {
        "minutes": 420,
-       "modelHa": 1457.8,
+       "modelHa": 1450.2,
        "scarHa": 403.5,
        "overlapHa": 383.2,
-       "areaRatio": 3.61,
+       "areaRatio": 3.59,
        "scarCovered": 0.95,
        "modelInsideScar": 0.26,
        "iou": 0.26,
@@ -3793,14 +3915,14 @@
        "scarReachM": 3407,
        "modelCentreBearing": 35,
        "scarCentreBearing": 352,
-       "directionErrorDeg": 43
+       "directionErrorDeg": 42
       },
       {
        "minutes": 720,
-       "modelHa": 4263.9,
+       "modelHa": 4256.7,
        "scarHa": 403.5,
        "overlapHa": 403.5,
-       "areaRatio": 10.57,
+       "areaRatio": 10.55,
        "scarCovered": 1,
        "modelInsideScar": 0.09,
        "iou": 0.09,

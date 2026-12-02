@@ -123,6 +123,15 @@ async function loadCover(grid) {
   return {areas: parts.flatMap(part => part.areas).sort((a, b) => a.rank - b.rank), places: parts.flatMap(part => part.places), routes: parts.flatMap(part => part.routes), barriers: parts.flatMap(part => part.barriers)};
 }
 
+// ---- forest type: CORINE Land Cover 5 ha (2018) from the BKG WMS, as in the browser -------------
+async function loadForestType(grid) {
+  const size = Math.min(1024, Math.max(64, grid.nx)), url = landcover.forestTypeUrl(grid, size);
+  const key = url.replace(/^.*BBOX=/, '').replace(/[^0-9.,]+/g, '_').replace(/[.,]/g, '_');
+  const image = decodePng(await cachedFile(path.join(CACHE, 'clc5', key + '.png'), url, true));
+  if (image.width !== size || image.height !== size) throw new Error('Unexpected forest-type picture');
+  return landcover.forestTypeGrid(grid, image.pixels, size, image.channels);
+}
+
 // ---- weather: Open-Meteo historical archive (reanalysis), hourly, UTC ---------------------------
 const day = ms => new Date(ms).toISOString().slice(0, 10);
 async function loadWeather(fireCase, startMs, horizonHours) {
@@ -240,7 +249,7 @@ async function hindcast(fireCase, scenarioList, options = {}) {
   origin.radiusM = fireCase.ignition.radiusM ?? 30;
   const hours = Object.fromEntries(scenarioList.map(scenario => [scenario.key, scenarios.scenarioHours(series, startMs, horizon, scenario)]));
   const fallbacks = [];
-  const context = {origin, hours, horizonMin, forest, crops, fuel: 'auto', loadCover, loadElevation, maxHalfM: options.maxHalfM,
+  const context = {origin, hours, horizonMin, forest, crops, fuel: 'auto', loadCover, loadElevation, loadForestType: fireCase.forestMap === false ? undefined : loadForestType, maxHalfM: options.maxHalfM,
     onFallback: (kind, error) => { if (options.strict !== false) throw error; fallbacks.push(kind); }};
   const runs = {};
   for (const scenario of scenarioList) runs[scenario.key] = await scenarios.scenarioRun(context, scenario);
@@ -250,12 +259,12 @@ async function hindcast(fireCase, scenarioList, options = {}) {
   const mean = key => Math.round(weather.reduce((sum, sample) => sum + sample[key], 0) / weather.length * 10) / 10;
   const result = {id: fireCase.id, name: fireCase.name, role: fireCase.role, startUtc: fireCase.startUtc, horizonHours: horizon,
     ignition: {lon: origin.lon, lat: origin.lat, radiusM: origin.radiusM, basis: fireCase.ignition.lon !== undefined ? 'documented or chosen: ' + fireCase.ignition.basis : `inferred: upwind end of the burnable part of the scar for the mean wind of the first six hours (towards ${origin.windToDeg}°)`},
-    scar: {effisHa: scarHa, officialHa: fireCase.officialHa ?? null, forestCountedAs: forest === 5 ? 'conifer / mixed' : 'broadleaf'},
+    scar: {effisHa: scarHa, officialHa: fireCase.officialHa ?? null, forestCountedAs: (fireCase.forestMap === false ? '' : 'CORINE 2018 type where mapped, otherwise ') + (forest === 5 ? 'conifer / mixed' : 'broadleaf')},
     weather: {windKmh: mean('wind'), gustKmh: mean('gust'), tempC: mean('temp'), humidity: mean('humidity'), rainMm: Math.round(weather.reduce((sum, sample) => sum + (sample.rain || 0), 0) * 10) / 10, windToDeg: Math.round(meanWindTo(series, startMs, Math.min(horizon, 12))), fineFuelMoistureStart: Math.round(first[0].moisture.d1 * 10) / 10},
     fallbacks, scenarios: {}};
   for (const scenario of scenarioList) {
     const run = runs[scenario.key], reach = timeToArea(run, scarHa, horizonMin);
-    result.scenarios[scenario.key] = {gridCellM: run.grid.cell, gridKm: Math.round(run.grid.nx * run.grid.cell / 100) / 10, crownFire: run.crownFire, reachedEdge: run.reachedEdge, burnableIgnition: run.burnableIgnition > 0,
+    result.scenarios[scenario.key] = {gridCellM: run.grid.cell, gridKm: Math.round(run.grid.nx * run.grid.cell / 100) / 10, crownFire: run.crownFire, reachedEdge: run.reachedEdge, burnableIgnition: run.burnableIgnition > 0, forestTypedShare: run.forestShare === null ? null : Math.round(run.forestShare * 100) / 100, barriers: run.barrierCount, heldCrossings: run.held, spotFires: run.spots,
       headRateStartMPerMin: run.start ? Math.round(run.start.rosMPerMin * 100) / 100 : 0,
       minutesToScarArea: reach, atScarArea: reach ? compare(reference, run, reach, origin) : null,
       at: times.map(value => compare(reference, run, value * 60, origin)),
@@ -264,4 +273,4 @@ async function hindcast(fireCase, scenarioList, options = {}) {
   return {result, runs, reference, origin};
 }
 
-module.exports = {ROOT, CACHE, INPUTS, decodePng, loadElevation, loadCover, loadWeather, loadPerimeter, ringsOf, meanWindTo, upwindEnd, referenceGrid, compare, areaAt, timeToArea, hindcast, fire, spread, scenarios};
+module.exports = {ROOT, CACHE, INPUTS, decodePng, loadElevation, loadCover, loadForestType, loadWeather, loadPerimeter, ringsOf, meanWindTo, upwindEnd, referenceGrid, compare, areaAt, timeToArea, hindcast, fire, spread, scenarios};

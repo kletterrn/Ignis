@@ -159,11 +159,36 @@
     }
     return {areas, places, routes, barriers};
   }
+  // Forest type from CORINE Land Cover 5 ha (2018) for Germany, as rendered by the WMS of the Federal
+  // Agency for Cartography and Geodesy (BKG; Datenlizenz Deutschland – Namensnennung 2.0). The map has
+  // no class values, so the legend colours are read back: 311 broadleaf forest → 4, 312 coniferous and
+  // 313 mixed forest → 5. Anti-aliased edge pixels match no colour and count as unknown (0).
+  const FOREST_WMS = 'https://sgx.geodatenzentrum.de/wms_clc5_2018';
+  const FOREST_COLOURS = [[2, 197, 0, 4], [0, 141, 111, 5], [1, 141, 0, 5]];
+  function forestTypeUrl(grid, size) {
+    const [west, south, east, north] = grid.bounds();
+    return `${FOREST_WMS}?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=clc5&STYLES=&CRS=EPSG:4326&BBOX=${[south, west, north, east].map(v => v.toFixed(6)).join(',')}&WIDTH=${size}&HEIGHT=${size}&FORMAT=image/png`;
+  }
+  function forestTypeOf(r, g, b) {
+    for (const [cr, cg, cb, type] of FOREST_COLOURS) if (Math.abs(r - cr) <= 6 && Math.abs(g - cg) <= 6 && Math.abs(b - cb) <= 6) return type;
+    return 0;
+  }
+  // Per grid cell: 4, 5 or 0, from `pixels` (RGBA, `channels` per pixel) of a size × size picture of the
+  // grid's bounds, north up. An unmatched pixel takes the type of a matching direct neighbour, if any.
+  function forestTypeGrid(grid, pixels, size, channels = 4) {
+    const types = new Uint8Array(grid.size), [west, south, east, north] = grid.bounds();
+    const at = (x, y) => { if (x < 0 || y < 0 || x >= size || y >= size) return 0; const k = (y * size + x) * channels; return channels === 4 && pixels[k + 3] < 128 ? 0 : forestTypeOf(pixels[k], pixels[k + 1], pixels[k + 2]); };
+    for (let j = 0; j < grid.ny; j++) for (let i = 0; i < grid.nx; i++) {
+      const [lon, lat] = grid.lonLat(i, j), x = Math.floor((lon - west) / (east - west) * size), y = Math.floor((north - lat) / (north - south) * size);
+      types[j * grid.nx + i] = at(x, y) || at(x - 1, y) || at(x + 1, y) || at(x, y - 1) || at(x, y + 1);
+    }
+    return types;
+  }
   // Date of an OpenFreeMap tile set from its address (planet/20261122_124456_pt/...), or null.
   function tileSetDate(url) {
     const match = /\/(\d{4})(\d{2})(\d{2})_\d{6}/.exec(String(url || ''));
     return match ? `${match[1]}-${match[2]}-${match[3]}` : null;
   }
-  const api = {BARRIER_WIDTH, tileSetDate, classify, decodeTile, tileXY, lonLat, tileRange, tileCover};
+  const api = {BARRIER_WIDTH, FOREST_WMS, forestTypeUrl, forestTypeOf, forestTypeGrid, tileSetDate, classify, decodeTile, tileXY, lonLat, tileRange, tileCover};
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.IgnisLandCover = api;
 })(typeof window !== 'undefined' ? window : globalThis);
