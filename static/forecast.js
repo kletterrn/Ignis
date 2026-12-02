@@ -175,6 +175,13 @@ void main() {
     if (!['time', 'temperature_2m', 'relative_humidity_2m', 'precipitation', 'wind_speed_10m', 'wind_direction_10m'].every(key => Array.isArray(hourly[key]))) throw problem('Wetterprognose unvollständig');
     return hourly.time.map((time, k) => ({time: Date.parse(time + ':00Z'), temp: hourly.temperature_2m[k], humidity: hourly.relative_humidity_2m[k], rain: hourly.precipitation[k], wind: hourly.wind_speed_10m[k], windFrom: hourly.wind_direction_10m[k], gust: hourly.wind_gusts_10m?.[k], snow: hourly.snow_depth?.[k]}));
   }
+  // Official DWD warnings in force at the start point (open GeoServer of the Deutscher Wetterdienst).
+  async function fetchWarnings(lat, lon) {
+    const url = `https://maps.dwd.de/geoserver/dwd/ows?service=WFS&version=2.0.0&request=GetFeature&typeName=dwd:Warnungen_Gemeinden&outputFormat=application/json&propertyName=EVENT,HEADLINE,ONSET,EFFECTIVE,EXPIRES,SEVERITY,EC_GROUP,PARAMETERNAME,PARAMETERVALUE&CQL_FILTER=${encodeURIComponent(`INTERSECTS(THE_GEOM,POINT(${lat.toFixed(5)} ${lon.toFixed(5)}))`)}`;
+    const data = await fetch(url, {signal: AbortSignal.timeout(15000)}).then(response => response.ok ? response.json() : null).catch(() => null);
+    if (!data || !Array.isArray(data.features)) return null;
+    return scenarios.readWarnings(data.features);
+  }
   function customWeather(startMs) {
     const read = (id, low, high) => { const value = Number($(id).value); if (!Number.isFinite(value) || value < low || value > high) throw problem('Eigenes Szenario: Werte prüfen'); return value; };
     const wind = read('spread-wind', 0, 150), entry = {temp: read('spread-temp', -20, 50), humidity: read('spread-humidity', 1, 100), rain: 0, wind, windFrom: read('spread-direction', 0, 360), gust: Math.max(wind, read('spread-gust', 0, 200)), snow: 0};
@@ -302,8 +309,11 @@ void main() {
   async function compute(origin, settings, id) {
     const notes = {}, startMs = origin.startMs, horizonMin = settings.horizon * 60;
     status(settings.weather === 'custom' ? 'Eigenes Wetterszenario wird vorbereitet …' : 'Wetterprognose wird geladen …');
-    const series = settings.weather === 'custom' ? customWeather(startMs) : await fetchWeather(origin.lat, origin.lon);
-    const hours = {base: scenarioHours(series, startMs, settings.horizon, BASE), worst: scenarioHours(series, startMs, settings.horizon, WORST)};
+    const [series, warnings] = settings.weather === 'custom' ? [customWeather(startMs), []] : await Promise.all([fetchWeather(origin.lat, origin.lon), fetchWarnings(origin.lat, origin.lon)]);
+    // Warned gusts enter the unfavourable scenario only; the base scenario keeps the forecast mean wind.
+    const end = startMs + settings.horizon * 3600000, relevant = (warnings || []).filter(item => item.onsetMs <= end && !(item.expiresMs < startMs));
+    const hours = {base: scenarioHours(series, startMs, settings.horizon, BASE), worst: scenarioHours(scenarios.warnedSeries(series, relevant), startMs, settings.horizon, WORST)};
+    if (settings.weather !== 'custom') notes.warnings = warnings === null ? 'DWD-Warnungen für den Startpunkt nicht abrufbar · Gewitter- und Sturmböen können im stündlichen Modellwetter fehlen.' : null;
     if (id !== runId) return null;
     status('Landbedeckung und Gelände werden geladen, Ausbreitung wird berechnet …');
     coverZoom = 0;
@@ -343,7 +353,7 @@ void main() {
     const sampleTimes = Array.from({length: SAMPLES + 1}, (_, k) => k * horizonMin / SAMPLES);
     for (const run of Object.values(runs)) run.profile = spread.frontProfile(run.grid, run.arrival, run.front, sampleTimes);
     const outcome = {origin, settings, startMs, horizonMin, thresholds, runs, notes, places, hours, startAreaHa: startArea(runs.base), startWorstHa: startArea(runs.worst),
-      coverDate, coverZoom, computedAt: Date.now(), lines: settings.lines,
+      coverDate, coverZoom, computedAt: Date.now(), lines: settings.lines, warnings: settings.weather === 'custom' ? [] : relevant,
       withoutLinesHa: unchecked ? spread.summary(unchecked.grid, unchecked.arrival, horizonMin, origin.lon, origin.lat).areaHa : null,
       spots: runs.worst.spotCells.filter(item => item.minutes <= horizonMin).map(item => { const i = item.to % runs.worst.grid.nx, j = (item.to - i) / runs.worst.grid.nx, [lon, lat] = runs.worst.grid.lonLat(i, j); return {lon, lat, minutes: item.minutes}; }),
       routes: routeHits(runs, horizonMin),
@@ -583,7 +593,8 @@ void main() {
     if (settings.fuel === 'auto' && !notes.cover) fact('Barrieren', barrierText(result));
     fact('Rechengitter', `Basis ${runs.base.grid.cell.toFixed(0)} m Zellen auf ${number.format(runs.base.grid.nx * runs.base.grid.cell / 1000)} km · ungünstig ${runs.worst.grid.cell.toFixed(0)} m auf ${number.format(runs.worst.grid.nx * runs.worst.grid.cell / 1000)} km${notes.terrain ? ' · ' + notes.terrain : ''}`);
     panel.append(facts);
-    for (const text of [notes.cover, notes.crops, runs.worst.reachedEdge ? 'Das Feuer erreicht im ungünstigen Szenario den Rand des Rechengebiets (höchstens 20 km Kantenlänge). Die äußeren Linien sind dort abgeschnitten.' : null].filter(Boolean)) panel.append(element('p', 'spread-warning', text));
+    for (const item of result.warnings) panel.append(element('p', 'spread-warning', `Amtliche DWD-Warnung für den Startpunkt: ${item.headline} · ${clock(item.onsetMs)} bis ${Number.isFinite(item.expiresMs) ? clock(item.expiresMs) : 'auf Weiteres'}${item.gustKmh ? ` · Böen ab ${item.gustKmh} km/h im ungünstigen Szenario für diese Stunden angesetzt` : ''}. Gewitterböen und Winddrehungen in Schauern enthält das stündliche Modellwetter nur geglättet.`));
+    for (const text of [notes.warnings, notes.cover, notes.crops, runs.worst.reachedEdge ? 'Das Feuer erreicht im ungünstigen Szenario den Rand des Rechengebiets (höchstens 20 km Kantenlänge). Die äußeren Linien sind dort abgeschnitten.' : null].filter(Boolean)) panel.append(element('p', 'spread-warning', text));
     if (!result.targets.length && settings.fuel === 'auto' && !notes.cover && grew) panel.append(element('p', 'spread-note', 'Kein kartierter Ort und keine Hauptverkehrslinie im modellierten Ausbreitungsgebiet.'));
   }
   // ---- operations readout: the situation at the chosen moment ---------------------------------

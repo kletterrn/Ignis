@@ -81,9 +81,19 @@ function report(output) {
   }
   const timed = output.fires.filter(fire => fire.progression?.length);
   if (timed.length) {
-    lines.push('', '## Timing against dated satellite detections', '', 'Where satellite thermal detections of the fire are dated (EFFIS active-fire layers, VIIRS and MODIS overpasses), each overpass that saw the fire gives a point the fire had reached by then. "Model time" is when the model first reaches within one sensor pixel of that point; a model time later than the overpass means the model is too slow there. Only detections inside or within 500 m of the EFFIS scar are used.', '',
-      '| Fire | Overpass (UTC) | Hours after start | Detections | Reached by base now (share) | Reached by unfavourable now (share) | Median lag of base (h) |', '| --- | --- | ---: | ---: | ---: | ---: | ---: |');
-    for (const fire of timed) for (const pass of fire.progression) lines.push(`| ${fire.name} | ${pass.time.slice(0, 16).replace('T', ' ')} | ${pass.hours} | ${pass.count} | ${percent(pass.base.reachedShare)} | ${percent(pass.worst.reachedShare)} | ${pass.base.medianLagHours ?? '–'} |`);
+    lines.push('', '## Timing against dated satellite detections', '', 'Each satellite overpass that detected the fire (NASA FIRMS yearly country files: MODIS about 1 km, VIIRS S-NPP 375 m) marks places the fire had reached by then. Only detections on or within 500 m of the EFFIS scar are used. "Reached" is the share of those detections the model has reached, within half a pixel, by the time of the overpass; the lag is the median time by which the model arrives after the overpass (negative: before; "never" when the model does not get there within the run). This tests timing and direction, not area. A detection marks heat somewhere within its pixel, possibly burning-out ground behind the front, and a fire that was fought can be detected where an unsuppressed model would long have passed.', '',
+      '| Fire | Overpass (UTC) | Sensor | Hours after start | Detections | Reached by base, 1 Dec → now | Reached by unfavourable, 1 Dec → now | Median lag of base now (h) |', '| --- | --- | --- | ---: | ---: | --- | --- | ---: |');
+    for (const fire of timed) for (const pass of fire.progression) lines.push(`| ${fire.name} | ${pass.time.slice(0, 16).replace('T', ' ')} | ${pass.product === 'modis' ? 'MODIS' : 'VIIRS'} | ${pass.hours} | ${pass.count} | ${percent(pass.base1dec.reachedShare)} → ${percent(pass.base.reachedShare)} | ${percent(pass.worst1dec.reachedShare)} → ${percent(pass.worst.reachedShare)} | ${pass.base.medianLagHours ?? 'never'} |`);
+    const early = output.fires.filter(fire => fire.detections?.beforeStart.length);
+    if (early.length) lines.push('', 'Detections on the scar before the stated outbreak time: ' + early.map(fire => `${fire.name} (${fire.detections.beforeStart.map(pass => `${pass.time.slice(0, 16).replace('T', ' ')} UTC ${pass.product === 'modis' ? 'MODIS' : 'VIIRS'}, ${pass.count}`).join('; ')})`).join(' · ') + '. They point to an earlier fire on the same ground or to a wrong start time.');
+  }
+  if (output.sensitivity?.length) {
+    lines.push('', '## Sensitivity: station wind instead of reanalysis', '', 'Wind speed, direction and gusts from a nearby DWD station (hourly means of 10-minute values, the highest gust of the hour) replace the reanalysis; temperature and humidity stay. Definitions as shipped now. Not part of the error table above.', '',
+      '| Fire | Station | Time after start | Reported | Base, reanalysis → station | Unfavourable, reanalysis → station |', '| --- | --- | ---: | ---: | --- | --- |');
+    for (const item of output.sensitivity) for (const row of item.observations) {
+      const fire = output.fires.find(entry => entry.id === item.id), reported = fire.observations.find(entry => entry.hours === row.hours);
+      lines.push(`| ${item.name} | ${item.station} | ${row.hours} h | ${number(row.ha)} ha | ${number(reported.after.base.ha)} → ${number(row.base)} ha (${ratio(row.base / row.ha)}) | ${number(reported.after.worst.ha)} → ${number(row.worst)} ha (${ratio(row.worst / row.ha)}) |`);
+    }
   }
   lines.push('', `Inputs: weather from the Open-Meteo historical archive (reanalysis, hourly); elevation from Terrain Tiles; land cover from the OpenFreeMap tile set \`${output.landCoverTiles}\`, which is the map of today and not of the fire year; scars from EFFIS. Runs that reach the edge of the 20 km model area are cut off there: ${output.fires.flatMap(fire => sets.flatMap(set => fire[set].worst.reachedEdge ? [`${fire.name} (unfavourable ${SET_NAMES[set]})`] : [])).join(', ') || 'none'}.`, '');
   return lines.join('\n');
@@ -109,15 +119,22 @@ function report(output) {
     for (const [name, list] of Object.entries(SETS)) sets[name] = await runFire(fireCase, list);
     const {scenarios: _, ...shared} = sets.after, observations = (fireCase.observations || []).map(item => ({...item, before: {}, previous: {}, after: {}}));
     for (const item of observations) for (const set of Object.keys(SETS)) for (const key of ['base', 'worst']) item[set][key] = {ha: at(sets[set].scenarios[key], item.hours).modelHa};
-    fires.push({...shared, startBasis: fireCase.startBasis, suppression: fireCase.suppression ?? null, officialSource: fireCase.officialSource ?? null, referenceHours: fireCase.spreadHours, spreadBasis: fireCase.spreadBasis ?? null, observations, before: sets.before.scenarios, previous: sets.previous.scenarios, after: sets.after.scenarios});
+    fires.push({...shared, startBasis: fireCase.startBasis, suppression: fireCase.suppression ?? null, officialSource: fireCase.officialSource ?? null, referenceHours: fireCase.spreadHours, spreadBasis: fireCase.spreadBasis ?? null, observations, before: sets.before.scenarios, previous: sets.previous.scenarios, after: sets.after.scenarios,
+      progression: sets.after.scenarios.base.progression.map((pass, k) => ({time: pass.time, product: pass.product, hours: pass.hours, count: pass.count, base: pass, worst: sets.after.scenarios.worst.progression[k], base1dec: sets.previous.scenarios.base.progression[k], worst1dec: sets.previous.scenarios.worst.progression[k]}))});
     printFire({...sets.after, scenarios: {base_1dec: sets.previous.scenarios.base, base_now: sets.after.scenarios.base, worst_1dec: sets.previous.scenarios.worst, worst_now: sets.after.scenarios.worst}});
   }
-  if (only) return;
+  // Sensitivity: the same fires with station wind instead of reanalysis wind, where a station is named.
+  const sensitivity = [];
+  for (const fireCase of catalogue.fires.filter(item => item.stationWind && (!only || only.split(',').includes(item.id)))) {
+    const {result} = await lib.hindcast(fireCase, SETS.after, {horizonHours: horizonOf(fireCase), evaluateHours: evaluateHours(fireCase), stationWind: true});
+    sensitivity.push({id: fireCase.id, name: fireCase.name, station: fireCase.stationWind.station, observations: (fireCase.observations || []).map(item => ({hours: item.hours, ha: item.ha, base: at(result.scenarios.base, item.hours).modelHa, worst: at(result.scenarios.worst, item.hours).modelHa}))});
+  }
+  if (only) { console.log(JSON.stringify(sensitivity, null, 1)); return; }
   const summary = {};
   for (const set of Object.keys(SETS)) { summary[set] = {}; for (const key of ['base', 'worst']) summary[set][key] = Object.fromEntries([...new Set(fires.map(fire => fire.role))].map(role => [role, observationError(fires, set, key, role)])); }
   const template = path.join(lib.CACHE, 'openfreemap', 'template.txt');
   const output = {generatedAt: new Date().toISOString(), landCoverTiles: fs.existsSync(template) ? fs.readFileSync(template, 'utf8').trim().replace('https://tiles.openfreemap.org/', '').replace('/{z}/{x}/{y}.pbf', '') : null,
-    scenarios: Object.fromEntries(Object.entries(SETS)), summary, fires};
+    scenarios: Object.fromEntries(Object.entries(SETS)), summary, fires, sensitivity};
   fs.writeFileSync(path.join(__dirname, 'results.json'), JSON.stringify(output, null, 1) + '\n');
   fs.writeFileSync(path.join(__dirname, 'RESULTS.md'), report(output));
   console.log('\nWrote validation/hindcast/results.json and RESULTS.md');

@@ -36,6 +36,27 @@
     }
     return hours;
   }
+  // Official DWD warnings (CAP features of the DWD GeoServer layer Warnungen_Gemeinden) → {event, headline,
+  // severity, group, onsetMs, expiresMs, gustKmh}. The gust is the lowest figure the warning gives for gusts
+  // ("~85 [km/h]", "65-85 [km/h]"); warnings without one carry null.
+  function readWarnings(features) {
+    return (features || []).map(feature => {
+      const p = feature.properties || {}, names = String(p.PARAMETERNAME || '').split(';'), values = String(p.PARAMETERVALUE || '').split(';');
+      const at = names.findIndex(name => /gust|böe/i.test(name)), figures = at >= 0 ? (values[at] || '').match(/\d+(\.\d+)?/g) : null;
+      return {event: String(p.EVENT || ''), headline: String(p.HEADLINE || ''), severity: String(p.SEVERITY || ''), group: String(p.EC_GROUP || ''), onsetMs: Date.parse(p.ONSET || p.EFFECTIVE), expiresMs: Date.parse(p.EXPIRES), gustKmh: figures ? Math.min(...figures.map(Number)) : null};
+    }).filter(item => item.headline && Number.isFinite(item.onsetMs));
+  }
+  // Raises the gusts of the weather series to the warned gust in the hours a warning covers (hourly forecast
+  // gusts smooth thunderstorm outflows away). Only the unfavourable scenario uses gusts.
+  function warnedSeries(series, warnings) {
+    const gusty = (warnings || []).filter(item => item.gustKmh > 0);
+    if (!gusty.length) return series;
+    return series.map(sample => {
+      let gust = Number.isFinite(sample.gust) ? sample.gust : sample.wind;
+      for (const item of gusty) if (sample.time >= item.onsetMs - 1800000 && sample.time <= (Number.isFinite(item.expiresMs) ? item.expiresMs : Infinity)) gust = Math.max(gust, item.gustKmh);
+      return gust > (Number.isFinite(sample.gust) ? sample.gust : sample.wind) ? {...sample, gust, warned: true} : sample;
+    });
+  }
   // Farthest an unsuppressed head fire could travel in open fuel: sizes the model area.
   function potentialReach(hours, scenario) {
     let total = 0;
@@ -124,6 +145,6 @@
     }
     return pass;
   }
-  const api = {BASE, WORST, SPOTTING, scenarioHours, potentialReach, cropsBurn, ignitionCells, scenarioPass, scenarioRun};
+  const api = {BASE, WORST, SPOTTING, readWarnings, warnedSeries, scenarioHours, potentialReach, cropsBurn, ignitionCells, scenarioPass, scenarioRun};
   if (node) module.exports = api; else root.IgnisScenarios = api;
 })(typeof window !== 'undefined' ? window : globalThis);

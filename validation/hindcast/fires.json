@@ -86,7 +86,8 @@
       "spreadHours": 7,
       "spreadBasis": "Blow-up when a storm line brought gusts up to about 80 km/h and wind shifts (about 17:00 to 19:00 local, the two official reports differ); villages evacuated 19:00 to 20:00. The Saxon report says the area grew tenfold within one hour to 850 ha.",
       "observations": [{"hours": 7, "ha": 850, "basis": "850 ha after the blow-up (Saxon commission report); includes open land that EFFIS does not map"}],
-      "suppression": "partly fought at first; thunderstorm outflow with three wind shifts in four hours, spotting over 500 m"
+      "suppression": "partly fought at first; thunderstorm outflow with three wind shifts in four hours, spotting over 500 m",
+      "stationWind": {"file": "station-falkenberg-2022.json", "station": "Doberlug-Kirchhain (DWD 01001), 27 km east"}
     }
   ]
 }

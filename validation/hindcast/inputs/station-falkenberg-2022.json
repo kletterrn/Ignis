@@ -1,0 +1,1019 @@
+{
+"source": "Deutscher Wetterdienst, Climate Data Center, 10-minute station observations (wind, extreme wind), CC BY 4.0 (Datenbasis: Deutscher Wetterdienst)",
+"series": [
+{
+"time": "2022-07-21T00:00Z",
+"windKmh": 10.4,
+"windFromDeg": 127,
+"gustKmh": 16.9
+},
+{
+"time": "2022-07-21T01:00Z",
+"windKmh": 8.5,
+"windFromDeg": 153,
+"gustKmh": 14.8
+},
+{
+"time": "2022-07-21T02:00Z",
+"windKmh": 10.0,
+"windFromDeg": 174,
+"gustKmh": 18.4
+},
+{
+"time": "2022-07-21T03:00Z",
+"windKmh": 8.4,
+"windFromDeg": 177,
+"gustKmh": 15.1
+},
+{
+"time": "2022-07-21T04:00Z",
+"windKmh": 8.4,
+"windFromDeg": 203,
+"gustKmh": 14.8
+},
+{
+"time": "2022-07-21T05:00Z",
+"windKmh": 7.9,
+"windFromDeg": 235,
+"gustKmh": 16.6
+},
+{
+"time": "2022-07-21T06:00Z",
+"windKmh": 15.8,
+"windFromDeg": 264,
+"gustKmh": 30.6
+},
+{
+"time": "2022-07-21T07:00Z",
+"windKmh": 15.9,
+"windFromDeg": 265,
+"gustKmh": 27.0
+},
+{
+"time": "2022-07-21T08:00Z",
+"windKmh": 18.5,
+"windFromDeg": 268,
+"gustKmh": 29.9
+},
+{
+"time": "2022-07-21T09:00Z",
+"windKmh": 15.5,
+"windFromDeg": 262,
+"gustKmh": 35.6
+},
+{
+"time": "2022-07-21T10:00Z",
+"windKmh": 18.2,
+"windFromDeg": 233,
+"gustKmh": 33.5
+},
+{
+"time": "2022-07-21T11:00Z",
+"windKmh": 19.6,
+"windFromDeg": 259,
+"gustKmh": 32.8
+},
+{
+"time": "2022-07-21T12:00Z",
+"windKmh": 19.9,
+"windFromDeg": 264,
+"gustKmh": 32.4
+},
+{
+"time": "2022-07-21T13:00Z",
+"windKmh": 8.3,
+"windFromDeg": 234,
+"gustKmh": 18.7
+},
+{
+"time": "2022-07-21T14:00Z",
+"windKmh": 10.1,
+"windFromDeg": 201,
+"gustKmh": 22.7
+},
+{
+"time": "2022-07-21T15:00Z",
+"windKmh": 10.7,
+"windFromDeg": 166,
+"gustKmh": 24.8
+},
+{
+"time": "2022-07-21T16:00Z",
+"windKmh": 10.8,
+"windFromDeg": 172,
+"gustKmh": 23.4
+},
+{
+"time": "2022-07-21T17:00Z",
+"windKmh": 8.1,
+"windFromDeg": 173,
+"gustKmh": 20.2
+},
+{
+"time": "2022-07-21T18:00Z",
+"windKmh": 4.6,
+"windFromDeg": 147,
+"gustKmh": 11.5
+},
+{
+"time": "2022-07-21T19:00Z",
+"windKmh": 3.1,
+"windFromDeg": 138,
+"gustKmh": 5.8
+},
+{
+"time": "2022-07-21T20:00Z",
+"windKmh": 5.3,
+"windFromDeg": 189,
+"gustKmh": 8.6
+},
+{
+"time": "2022-07-21T21:00Z",
+"windKmh": 7.7,
+"windFromDeg": 265,
+"gustKmh": 16.9
+},
+{
+"time": "2022-07-21T22:00Z",
+"windKmh": 3.0,
+"windFromDeg": 277,
+"gustKmh": 6.8
+},
+{
+"time": "2022-07-21T23:00Z",
+"windKmh": 4.1,
+"windFromDeg": 235,
+"gustKmh": 7.6
+},
+{
+"time": "2022-07-22T00:00Z",
+"windKmh": 5.9,
+"windFromDeg": 253,
+"gustKmh": 11.2
+},
+{
+"time": "2022-07-22T01:00Z",
+"windKmh": 6.3,
+"windFromDeg": 165,
+"gustKmh": 10.1
+},
+{
+"time": "2022-07-22T02:00Z",
+"windKmh": 5.7,
+"windFromDeg": 220,
+"gustKmh": 9.7
+},
+{
+"time": "2022-07-22T03:00Z",
+"windKmh": 6.7,
+"windFromDeg": 209,
+"gustKmh": 10.4
+},
+{
+"time": "2022-07-22T04:00Z",
+"windKmh": 6.3,
+"windFromDeg": 226,
+"gustKmh": 12.6
+},
+{
+"time": "2022-07-22T05:00Z",
+"windKmh": 11.0,
+"windFromDeg": 257,
+"gustKmh": 21.6
+},
+{
+"time": "2022-07-22T06:00Z",
+"windKmh": 12.1,
+"windFromDeg": 276,
+"gustKmh": 20.2
+},
+{
+"time": "2022-07-22T07:00Z",
+"windKmh": 9.4,
+"windFromDeg": 252,
+"gustKmh": 18.7
+},
+{
+"time": "2022-07-22T08:00Z",
+"windKmh": 9.2,
+"windFromDeg": 240,
+"gustKmh": 16.9
+},
+{
+"time": "2022-07-22T09:00Z",
+"windKmh": 13.4,
+"windFromDeg": 270,
+"gustKmh": 24.5
+},
+{
+"time": "2022-07-22T10:00Z",
+"windKmh": 13.6,
+"windFromDeg": 273,
+"gustKmh": 27.0
+},
+{
+"time": "2022-07-22T11:00Z",
+"windKmh": 14.5,
+"windFromDeg": 276,
+"gustKmh": 25.9
+},
+{
+"time": "2022-07-22T12:00Z",
+"windKmh": 9.8,
+"windFromDeg": 285,
+"gustKmh": 21.2
+},
+{
+"time": "2022-07-22T13:00Z",
+"windKmh": 11.2,
+"windFromDeg": 313,
+"gustKmh": 24.1
+},
+{
+"time": "2022-07-22T14:00Z",
+"windKmh": 11.1,
+"windFromDeg": 306,
+"gustKmh": 21.6
+},
+{
+"time": "2022-07-22T15:00Z",
+"windKmh": 12.5,
+"windFromDeg": 316,
+"gustKmh": 22.0
+},
+{
+"time": "2022-07-22T16:00Z",
+"windKmh": 10.5,
+"windFromDeg": 333,
+"gustKmh": 20.9
+},
+{
+"time": "2022-07-22T17:00Z",
+"windKmh": 11.7,
+"windFromDeg": 327,
+"gustKmh": 17.6
+},
+{
+"time": "2022-07-22T18:00Z",
+"windKmh": 7.9,
+"windFromDeg": 343,
+"gustKmh": 14.8
+},
+{
+"time": "2022-07-22T19:00Z",
+"windKmh": 9.8,
+"windFromDeg": 11,
+"gustKmh": 16.6
+},
+{
+"time": "2022-07-22T20:00Z",
+"windKmh": 9.7,
+"windFromDeg": 8,
+"gustKmh": 14.4
+},
+{
+"time": "2022-07-22T21:00Z",
+"windKmh": 8.3,
+"windFromDeg": 354,
+"gustKmh": 12.6
+},
+{
+"time": "2022-07-22T22:00Z",
+"windKmh": 5.6,
+"windFromDeg": 351,
+"gustKmh": 11.9
+},
+{
+"time": "2022-07-22T23:00Z",
+"windKmh": 5.6,
+"windFromDeg": 347,
+"gustKmh": 8.6
+},
+{
+"time": "2022-07-23T00:00Z",
+"windKmh": 5.8,
+"windFromDeg": 350,
+"gustKmh": 8.6
+},
+{
+"time": "2022-07-23T01:00Z",
+"windKmh": 3.6,
+"windFromDeg": 29,
+"gustKmh": 6.5
+},
+{
+"time": "2022-07-23T02:00Z",
+"windKmh": 4.0,
+"windFromDeg": 27,
+"gustKmh": 7.2
+},
+{
+"time": "2022-07-23T03:00Z",
+"windKmh": 5.2,
+"windFromDeg": 331,
+"gustKmh": 8.3
+},
+{
+"time": "2022-07-23T04:00Z",
+"windKmh": 11.0,
+"windFromDeg": 321,
+"gustKmh": 17.3
+},
+{
+"time": "2022-07-23T05:00Z",
+"windKmh": 10.4,
+"windFromDeg": 344,
+"gustKmh": 16.6
+},
+{
+"time": "2022-07-23T06:00Z",
+"windKmh": 14.2,
+"windFromDeg": 324,
+"gustKmh": 25.2
+},
+{
+"time": "2022-07-23T07:00Z",
+"windKmh": 13.4,
+"windFromDeg": 10,
+"gustKmh": 23.4
+},
+{
+"time": "2022-07-23T08:00Z",
+"windKmh": 12.2,
+"windFromDeg": 7,
+"gustKmh": 19.8
+},
+{
+"time": "2022-07-23T09:00Z",
+"windKmh": 14.8,
+"windFromDeg": 318,
+"gustKmh": 27.4
+},
+{
+"time": "2022-07-23T10:00Z",
+"windKmh": 16.9,
+"windFromDeg": 314,
+"gustKmh": 28.1
+},
+{
+"time": "2022-07-23T11:00Z",
+"windKmh": 16.4,
+"windFromDeg": 305,
+"gustKmh": 28.4
+},
+{
+"time": "2022-07-23T12:00Z",
+"windKmh": 15.8,
+"windFromDeg": 315,
+"gustKmh": 26.6
+},
+{
+"time": "2022-07-23T13:00Z",
+"windKmh": 14.6,
+"windFromDeg": 312,
+"gustKmh": 27.0
+},
+{
+"time": "2022-07-23T14:00Z",
+"windKmh": 13.9,
+"windFromDeg": 299,
+"gustKmh": 26.6
+},
+{
+"time": "2022-07-23T15:00Z",
+"windKmh": 17.0,
+"windFromDeg": 291,
+"gustKmh": 29.9
+},
+{
+"time": "2022-07-23T16:00Z",
+"windKmh": 16.8,
+"windFromDeg": 288,
+"gustKmh": 30.6
+},
+{
+"time": "2022-07-23T17:00Z",
+"windKmh": 18.4,
+"windFromDeg": 295,
+"gustKmh": 31.7
+},
+{
+"time": "2022-07-23T18:00Z",
+"windKmh": 15.9,
+"windFromDeg": 289,
+"gustKmh": 31.0
+},
+{
+"time": "2022-07-23T19:00Z",
+"windKmh": 10.3,
+"windFromDeg": 282,
+"gustKmh": 19.4
+},
+{
+"time": "2022-07-23T20:00Z",
+"windKmh": 10.0,
+"windFromDeg": 303,
+"gustKmh": 16.9
+},
+{
+"time": "2022-07-23T21:00Z",
+"windKmh": 9.7,
+"windFromDeg": 301,
+"gustKmh": 14.0
+},
+{
+"time": "2022-07-23T22:00Z",
+"windKmh": 7.4,
+"windFromDeg": 322,
+"gustKmh": 12.2
+},
+{
+"time": "2022-07-23T23:00Z",
+"windKmh": 2.3,
+"windFromDeg": 281,
+"gustKmh": 4.0
+},
+{
+"time": "2022-07-24T00:00Z",
+"windKmh": 3.7,
+"windFromDeg": 277,
+"gustKmh": 5.4
+},
+{
+"time": "2022-07-24T01:00Z",
+"windKmh": 1.6,
+"windFromDeg": 216,
+"gustKmh": 4.0
+},
+{
+"time": "2022-07-24T02:00Z",
+"windKmh": 2.9,
+"windFromDeg": 315,
+"gustKmh": 5.0
+},
+{
+"time": "2022-07-24T03:00Z",
+"windKmh": 2.2,
+"windFromDeg": 266,
+"gustKmh": 5.0
+},
+{
+"time": "2022-07-24T04:00Z",
+"windKmh": 2.5,
+"windFromDeg": 167,
+"gustKmh": 4.3
+},
+{
+"time": "2022-07-24T05:00Z",
+"windKmh": 2.9,
+"windFromDeg": 174,
+"gustKmh": 5.0
+},
+{
+"time": "2022-07-24T06:00Z",
+"windKmh": 3.4,
+"windFromDeg": 285,
+"gustKmh": 8.6
+},
+{
+"time": "2022-07-24T07:00Z",
+"windKmh": 4.0,
+"windFromDeg": 205,
+"gustKmh": 11.9
+},
+{
+"time": "2022-07-24T08:00Z",
+"windKmh": 7.1,
+"windFromDeg": 275,
+"gustKmh": 19.8
+},
+{
+"time": "2022-07-24T09:00Z",
+"windKmh": 7.1,
+"windFromDeg": 345,
+"gustKmh": 20.2
+},
+{
+"time": "2022-07-24T10:00Z",
+"windKmh": 7.3,
+"windFromDeg": 313,
+"gustKmh": 18.7
+},
+{
+"time": "2022-07-24T11:00Z",
+"windKmh": 7.9,
+"windFromDeg": 311,
+"gustKmh": 25.2
+},
+{
+"time": "2022-07-24T12:00Z",
+"windKmh": 8.0,
+"windFromDeg": 336,
+"gustKmh": 26.3
+},
+{
+"time": "2022-07-24T13:00Z",
+"windKmh": 8.0,
+"windFromDeg": 306,
+"gustKmh": 19.4
+},
+{
+"time": "2022-07-24T14:00Z",
+"windKmh": 9.0,
+"windFromDeg": 339,
+"gustKmh": 20.9
+},
+{
+"time": "2022-07-24T15:00Z",
+"windKmh": 6.7,
+"windFromDeg": 60,
+"gustKmh": 19.4
+},
+{
+"time": "2022-07-24T16:00Z",
+"windKmh": 7.6,
+"windFromDeg": 19,
+"gustKmh": 17.6
+},
+{
+"time": "2022-07-24T17:00Z",
+"windKmh": 5.0,
+"windFromDeg": 186,
+"gustKmh": 14.0
+},
+{
+"time": "2022-07-24T18:00Z",
+"windKmh": 4.0,
+"windFromDeg": 120,
+"gustKmh": 8.3
+},
+{
+"time": "2022-07-24T19:00Z",
+"windKmh": 4.7,
+"windFromDeg": 97,
+"gustKmh": 7.6
+},
+{
+"time": "2022-07-24T20:00Z",
+"windKmh": 5.1,
+"windFromDeg": 80,
+"gustKmh": 9.7
+},
+{
+"time": "2022-07-24T21:00Z",
+"windKmh": 2.5,
+"windFromDeg": 58,
+"gustKmh": 6.8
+},
+{
+"time": "2022-07-24T22:00Z",
+"windKmh": 3.1,
+"windFromDeg": 354,
+"gustKmh": 5.4
+},
+{
+"time": "2022-07-24T23:00Z",
+"windKmh": 2.6,
+"windFromDeg": 38,
+"gustKmh": 5.0
+},
+{
+"time": "2022-07-25T00:00Z",
+"windKmh": 1.4,
+"windFromDeg": 24,
+"gustKmh": 3.6
+},
+{
+"time": "2022-07-25T01:00Z",
+"windKmh": 1.2,
+"windFromDeg": 238,
+"gustKmh": 2.9
+},
+{
+"time": "2022-07-25T02:00Z",
+"windKmh": 1.1,
+"windFromDeg": 336,
+"gustKmh": 2.9
+},
+{
+"time": "2022-07-25T03:00Z",
+"windKmh": 1.6,
+"windFromDeg": 95,
+"gustKmh": 3.6
+},
+{
+"time": "2022-07-25T04:00Z",
+"windKmh": 2.3,
+"windFromDeg": 106,
+"gustKmh": 4.3
+},
+{
+"time": "2022-07-25T05:00Z",
+"windKmh": 1.1,
+"windFromDeg": 270,
+"gustKmh": 3.6
+},
+{
+"time": "2022-07-25T06:00Z",
+"windKmh": 7.6,
+"windFromDeg": 167,
+"gustKmh": 21.2
+},
+{
+"time": "2022-07-25T07:00Z",
+"windKmh": 13.3,
+"windFromDeg": 173,
+"gustKmh": 24.8
+},
+{
+"time": "2022-07-25T08:00Z",
+"windKmh": 11.7,
+"windFromDeg": 178,
+"gustKmh": 22.3
+},
+{
+"time": "2022-07-25T09:00Z",
+"windKmh": 13.2,
+"windFromDeg": 187,
+"gustKmh": 29.2
+},
+{
+"time": "2022-07-25T10:00Z",
+"windKmh": 14.8,
+"windFromDeg": 183,
+"gustKmh": 38.2
+},
+{
+"time": "2022-07-25T11:00Z",
+"windKmh": 16.2,
+"windFromDeg": 187,
+"gustKmh": 37.4
+},
+{
+"time": "2022-07-25T12:00Z",
+"windKmh": 16.9,
+"windFromDeg": 189,
+"gustKmh": 36.4
+},
+{
+"time": "2022-07-25T13:00Z",
+"windKmh": 14.5,
+"windFromDeg": 191,
+"gustKmh": 36.0
+},
+{
+"time": "2022-07-25T14:00Z",
+"windKmh": 14.6,
+"windFromDeg": 194,
+"gustKmh": 37.4
+},
+{
+"time": "2022-07-25T15:00Z",
+"windKmh": 15.4,
+"windFromDeg": 182,
+"gustKmh": 34.2
+},
+{
+"time": "2022-07-25T16:00Z",
+"windKmh": 14.0,
+"windFromDeg": 166,
+"gustKmh": 27.4
+},
+{
+"time": "2022-07-25T17:00Z",
+"windKmh": 12.7,
+"windFromDeg": 175,
+"gustKmh": 23.4
+},
+{
+"time": "2022-07-25T18:00Z",
+"windKmh": 23.9,
+"windFromDeg": 305,
+"gustKmh": 71.3
+},
+{
+"time": "2022-07-25T19:00Z",
+"windKmh": 5.6,
+"windFromDeg": 104,
+"gustKmh": 11.5
+},
+{
+"time": "2022-07-25T20:00Z",
+"windKmh": 5.0,
+"windFromDeg": 279,
+"gustKmh": 13.7
+},
+{
+"time": "2022-07-25T21:00Z",
+"windKmh": 6.2,
+"windFromDeg": 215,
+"gustKmh": 15.8
+},
+{
+"time": "2022-07-25T22:00Z",
+"windKmh": 17.5,
+"windFromDeg": 305,
+"gustKmh": 28.8
+},
+{
+"time": "2022-07-25T23:00Z",
+"windKmh": 17.6,
+"windFromDeg": 313,
+"gustKmh": 28.1
+},
+{
+"time": "2022-07-26T00:00Z",
+"windKmh": 23.5,
+"windFromDeg": 316,
+"gustKmh": 43.2
+},
+{
+"time": "2022-07-26T01:00Z",
+"windKmh": 12.6,
+"windFromDeg": 318,
+"gustKmh": 27.7
+},
+{
+"time": "2022-07-26T02:00Z",
+"windKmh": 6.8,
+"windFromDeg": 246,
+"gustKmh": 11.9
+},
+{
+"time": "2022-07-26T03:00Z",
+"windKmh": 7.3,
+"windFromDeg": 238,
+"gustKmh": 13.0
+},
+{
+"time": "2022-07-26T04:00Z",
+"windKmh": 6.9,
+"windFromDeg": 219,
+"gustKmh": 15.1
+},
+{
+"time": "2022-07-26T05:00Z",
+"windKmh": 5.4,
+"windFromDeg": 210,
+"gustKmh": 13.0
+},
+{
+"time": "2022-07-26T06:00Z",
+"windKmh": 8.2,
+"windFromDeg": 245,
+"gustKmh": 20.2
+},
+{
+"time": "2022-07-26T07:00Z",
+"windKmh": 12.6,
+"windFromDeg": 291,
+"gustKmh": 21.2
+},
+{
+"time": "2022-07-26T08:00Z",
+"windKmh": 16.8,
+"windFromDeg": 289,
+"gustKmh": 29.2
+},
+{
+"time": "2022-07-26T09:00Z",
+"windKmh": 20.3,
+"windFromDeg": 266,
+"gustKmh": 34.6
+},
+{
+"time": "2022-07-26T10:00Z",
+"windKmh": 18.7,
+"windFromDeg": 280,
+"gustKmh": 34.9
+},
+{
+"time": "2022-07-26T11:00Z",
+"windKmh": 18.4,
+"windFromDeg": 282,
+"gustKmh": 35.3
+},
+{
+"time": "2022-07-26T12:00Z",
+"windKmh": 21.1,
+"windFromDeg": 282,
+"gustKmh": 36.0
+},
+{
+"time": "2022-07-26T13:00Z",
+"windKmh": 20.2,
+"windFromDeg": 274,
+"gustKmh": 32.8
+},
+{
+"time": "2022-07-26T14:00Z",
+"windKmh": 29.6,
+"windFromDeg": 315,
+"gustKmh": 49.0
+},
+{
+"time": "2022-07-26T15:00Z",
+"windKmh": 21.7,
+"windFromDeg": 314,
+"gustKmh": 31.7
+},
+{
+"time": "2022-07-26T16:00Z",
+"windKmh": 21.5,
+"windFromDeg": 308,
+"gustKmh": 33.5
+},
+{
+"time": "2022-07-26T17:00Z",
+"windKmh": 19.8,
+"windFromDeg": 322,
+"gustKmh": 33.8
+},
+{
+"time": "2022-07-26T18:00Z",
+"windKmh": 11.8,
+"windFromDeg": 316,
+"gustKmh": 24.8
+},
+{
+"time": "2022-07-26T19:00Z",
+"windKmh": 9.2,
+"windFromDeg": 325,
+"gustKmh": 13.3
+},
+{
+"time": "2022-07-26T20:00Z",
+"windKmh": 5.3,
+"windFromDeg": 288,
+"gustKmh": 9.7
+},
+{
+"time": "2022-07-26T21:00Z",
+"windKmh": 6.4,
+"windFromDeg": 270,
+"gustKmh": 9.7
+},
+{
+"time": "2022-07-26T22:00Z",
+"windKmh": 6.8,
+"windFromDeg": 309,
+"gustKmh": 10.8
+},
+{
+"time": "2022-07-26T23:00Z",
+"windKmh": 9.2,
+"windFromDeg": 319,
+"gustKmh": 18.0
+},
+{
+"time": "2022-07-27T00:00Z",
+"windKmh": 14.9,
+"windFromDeg": 337,
+"gustKmh": 23.0
+},
+{
+"time": "2022-07-27T01:00Z",
+"windKmh": 11.8,
+"windFromDeg": 335,
+"gustKmh": 17.6
+},
+{
+"time": "2022-07-27T02:00Z",
+"windKmh": 10.8,
+"windFromDeg": 336,
+"gustKmh": 21.2
+},
+{
+"time": "2022-07-27T03:00Z",
+"windKmh": 9.9,
+"windFromDeg": 329,
+"gustKmh": 18.0
+},
+{
+"time": "2022-07-27T04:00Z",
+"windKmh": 6.5,
+"windFromDeg": 323,
+"gustKmh": 10.4
+},
+{
+"time": "2022-07-27T05:00Z",
+"windKmh": 7.6,
+"windFromDeg": 330,
+"gustKmh": 11.9
+},
+{
+"time": "2022-07-27T06:00Z",
+"windKmh": 10.4,
+"windFromDeg": 318,
+"gustKmh": 16.2
+},
+{
+"time": "2022-07-27T07:00Z",
+"windKmh": 8.3,
+"windFromDeg": 310,
+"gustKmh": 16.2
+},
+{
+"time": "2022-07-27T08:00Z",
+"windKmh": 8.8,
+"windFromDeg": 296,
+"gustKmh": 18.0
+},
+{
+"time": "2022-07-27T09:00Z",
+"windKmh": 14.2,
+"windFromDeg": 323,
+"gustKmh": 24.8
+},
+{
+"time": "2022-07-27T10:00Z",
+"windKmh": 15.3,
+"windFromDeg": 316,
+"gustKmh": 32.0
+},
+{
+"time": "2022-07-27T11:00Z",
+"windKmh": 16.8,
+"windFromDeg": 307,
+"gustKmh": 28.1
+},
+{
+"time": "2022-07-27T12:00Z",
+"windKmh": 17.6,
+"windFromDeg": 297,
+"gustKmh": 32.0
+},
+{
+"time": "2022-07-27T13:00Z",
+"windKmh": 19.3,
+"windFromDeg": 318,
+"gustKmh": 33.5
+},
+{
+"time": "2022-07-27T14:00Z",
+"windKmh": 17.0,
+"windFromDeg": 318,
+"gustKmh": 30.2
+},
+{
+"time": "2022-07-27T15:00Z",
+"windKmh": 16.4,
+"windFromDeg": 302,
+"gustKmh": 30.2
+},
+{
+"time": "2022-07-27T16:00Z",
+"windKmh": 16.1,
+"windFromDeg": 304,
+"gustKmh": 28.8
+},
+{
+"time": "2022-07-27T17:00Z",
+"windKmh": 16.7,
+"windFromDeg": 310,
+"gustKmh": 25.6
+},
+{
+"time": "2022-07-27T18:00Z",
+"windKmh": 10.5,
+"windFromDeg": 328,
+"gustKmh": 15.8
+},
+{
+"time": "2022-07-27T19:00Z",
+"windKmh": 5.3,
+"windFromDeg": 323,
+"gustKmh": 13.7
+},
+{
+"time": "2022-07-27T20:00Z",
+"windKmh": 2.4,
+"windFromDeg": 280,
+"gustKmh": 4.0
+},
+{
+"time": "2022-07-27T21:00Z",
+"windKmh": 1.6,
+"windFromDeg": 153,
+"gustKmh": 3.6
+},
+{
+"time": "2022-07-27T22:00Z",
+"windKmh": 1.6,
+"windFromDeg": 179,
+"gustKmh": 4.3
+},
+{
+"time": "2022-07-27T23:00Z",
+"windKmh": 3.0,
+"windFromDeg": 315,
+"gustKmh": 8.3
+},
+{
+"time": "2022-07-28T00:00Z",
+"windKmh": 1.3,
+"windFromDeg": 336,
+"gustKmh": 6.1
+}
+]
+}

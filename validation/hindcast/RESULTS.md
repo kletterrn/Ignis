@@ -98,4 +98,37 @@ At the reference time of each fire (the last timed report). "Scar covered" is th
 | Lübtheen 2023 | 9 h | 100 % / 25 % / 1° | 100 % / 26 % / 5° | 100 % / 3 % / 6° | 100 % / 3 % / 4° | after 5.2 h → after 5.2 h |
 | Falkenberg (Kölsa-Rehfeld) 2022 | 7 h | 34 % / 63 % / 41° | 35 % / 70 % / 35° | 95 % / 23 % / 45° | 95 % / 26 % / 42° | after 9.0 h → after 11.5 h |
 
+## Timing against dated satellite detections
+
+Each satellite overpass that detected the fire (NASA FIRMS yearly country files: MODIS about 1 km, VIIRS S-NPP 375 m) marks places the fire had reached by then. Only detections on or within 500 m of the EFFIS scar are used. "Reached" is the share of those detections the model has reached, within half a pixel, by the time of the overpass; the lag is the median time by which the model arrives after the overpass (negative: before; "never" when the model does not get there within the run). This tests timing and direction, not area. A detection marks heat somewhere within its pixel, possibly burning-out ground behind the front, and a fire that was fought can be detected where an unsuppressed model would long have passed.
+
+| Fire | Overpass (UTC) | Sensor | Hours after start | Detections | Reached by base, 1 Dec → now | Reached by unfavourable, 1 Dec → now | Median lag of base now (h) |
+| --- | --- | --- | ---: | ---: | --- | --- | ---: |
+| Treuenbrietzen 2018 | 2018-08-23 12:09 | VIIRS | 1.7 | 3 | 67 % → 67 % | 67 % → 67 % | -0.8 |
+| Treuenbrietzen 2018 | 2018-08-23 12:13 | MODIS | 1.7 | 1 | 0 % → 0 % | 0 % → 0 % | 2.4 |
+| Lübtheen 2019 | 2019-06-30 12:19 | MODIS | 1.6 | 2 | 50 % → 50 % | 100 % → 100 % | -1.6 |
+| Lübtheen 2019 | 2019-06-30 13:19 | VIIRS | 2.6 | 3 | 67 % → 67 % | 100 % → 100 % | -1.1 |
+| Lübtheen 2019 | 2019-06-30 20:06 | MODIS | 9.4 | 5 | 100 % → 100 % | 100 % → 100 % | -4.5 |
+| Lübtheen 2019 | 2019-06-30 21:44 | MODIS | 11 | 3 | 100 % → 100 % | 100 % → 100 % | -7.2 |
+| Lübtheen 2019 | 2019-07-01 01:30 | VIIRS | 14.8 | 44 | 100 % → 100 % | 100 % → 100 % | -10.6 |
+| Lübtheen 2019 | 2019-07-01 01:50 | MODIS | 15.1 | 5 | 100 % → 100 % | 100 % → 100 % | -11.7 |
+| Beelitz 2022 | 2022-06-19 11:35 | MODIS | 1.3 | 1 | 100 % → 100 % | 100 % → 100 % | -1.3 |
+| Beelitz 2022 | 2022-06-19 21:01 | MODIS | 10.8 | 4 | 100 % → 50 % | 100 % → 100 % | -9.7 |
+| Lübtheen 2023 | 2023-06-12 12:23 | VIIRS | 0.4 | 2 | 0 % → 0 % | 0 % → 0 % | 0.7 |
+| Lübtheen 2023 | 2023-06-12 12:59 | MODIS | 1 | 1 | 100 % → 100 % | 100 % → 100 % | -1 |
+| Lübtheen 2023 | 2023-06-12 20:56 | MODIS | 8.9 | 2 | 100 % → 100 % | 100 % → 100 % | -6.6 |
+| Falkenberg (Kölsa-Rehfeld) 2022 | 2022-07-25 12:41 | MODIS | 1.2 | 3 | 0 % → 0 % | 67 % → 67 % | 0.9 |
+| Falkenberg (Kölsa-Rehfeld) 2022 | 2022-07-25 13:00 | VIIRS | 1.5 | 5 | 0 % → 0 % | 0 % → 0 % | never |
+| Falkenberg (Kölsa-Rehfeld) 2022 | 2022-07-25 20:35 | MODIS | 9.1 | 3 | 100 % → 100 % | 100 % → 100 % | -7 |
+
+Detections on the scar before the stated outbreak time: Treuenbrietzen 2018 (2018-08-23 10:27 UTC MODIS, 1) · Lübtheen 2019 (2019-06-30 10:32 UTC MODIS, 4). They point to an earlier fire on the same ground or to a wrong start time.
+
+## Sensitivity: station wind instead of reanalysis
+
+Wind speed, direction and gusts from a nearby DWD station (hourly means of 10-minute values, the highest gust of the hour) replace the reanalysis; temperature and humidity stay. Definitions as shipped now. Not part of the error table above.
+
+| Fire | Station | Time after start | Reported | Base, reanalysis → station | Unfavourable, reanalysis → station |
+| --- | --- | ---: | ---: | --- | --- |
+| Falkenberg (Kölsa-Rehfeld) 2022 | Doberlug-Kirchhain (DWD 01001), 27 km east | 7 h | 850 ha | 200 → 282 ha (×0.33) | 1,450 → 2,705 ha (×3.18) |
+
 Inputs: weather from the Open-Meteo historical archive (reanalysis, hourly); elevation from Terrain Tiles; land cover from the OpenFreeMap tile set `planet/20261122_124456_pt`, which is the map of today and not of the fire year; scars from EFFIS. Runs that reach the edge of the 20 km model area are cut off there: Lübtheen 2019 (unfavourable first), Lübtheen 2019 (unfavourable 1 Dec), Lübtheen 2019 (unfavourable now), Beelitz 2022 (unfavourable first), Beelitz 2022 (unfavourable 1 Dec), Beelitz 2022 (unfavourable now).
