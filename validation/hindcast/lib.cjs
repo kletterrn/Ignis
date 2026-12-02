@@ -162,6 +162,7 @@ async function loadDetections(fireCase, rings) {
   const detections = [];
   for (const product of FIRMS_PRODUCTS) {
     const name = `${product.id}_${year}_${country}.csv`, text = await cachedFile(path.join(CACHE, 'firms', name), `https://firms.modaps.eosdis.nasa.gov/data/country/${product.id}/${year}/${name}`);
+    if (!text.trim()) continue; // no file for this country and year
     const [header, ...rows] = text.trim().split(/\r?\n/), columns = header.split(','), at = key => columns.indexOf(key);
     for (const row of rows) {
       const cells = row.split(','), lat = Number(cells[at('latitude')]), lon = Number(cells[at('longitude')]), clock = cells[at('acq_time')].padStart(4, '0');
@@ -203,12 +204,12 @@ async function loadPerimeter(fireCase) {
   const file = path.join(INPUTS, `perimeter-${fireCase.id}.geojson`);
   if (fs.existsSync(file)) return JSON.parse(fs.readFileSync(file, 'utf8'));
   const [lon, lat] = fireCase.effis.near, box = [lon - .35, lat - .25, lon + .35, lat + .25].map(v => v.toFixed(4)).join(',');
-  const url = `https://maps.effis.emergency.copernicus.eu/effis?service=WFS&version=1.1.0&request=GetFeature&typename=ms:modis.ba.poly.${fireCase.effis.year}&bbox=${box}&outputFormat=geojson`;
-  const body = JSON.parse(await cachedFile(path.join(CACHE, 'effis', `${fireCase.effis.year}_${box.replace(/[^0-9]+/g, '_')}.json`), url));
+  const layer = fireCase.effis.layer || `modis.ba.poly.${fireCase.effis.year}`, url = `https://maps.effis.emergency.copernicus.eu/effis?service=WFS&version=1.1.0&request=GetFeature&typename=ms:${layer}&bbox=${box}&outputFormat=geojson`;
+  const body = JSON.parse(await cachedFile(path.join(CACHE, 'effis', `${layer}_${box.replace(/[^0-9]+/g, '_')}.json`), url));
   const features = body.features.filter(feature => fireCase.effis.ids.includes(String(feature.properties.id)));
   if (features.length !== fireCase.effis.ids.length) throw new Error(`EFFIS perimeter not found for ${fireCase.id}`);
   const keep = ['id', 'FIREDATE', 'FINALDATE', 'LASTUPDATE', 'COUNTRY', 'PROVINCE', 'COMMUNE', 'AREA_HA', 'BROADLEA', 'CONIFER', 'MIXED', 'TRANSIT', 'OTHERNATLC', 'AGRIAREAS'];
-  const collection = {type: 'FeatureCollection', source: `EFFIS burnt areas, layer modis.ba.poly.${fireCase.effis.year} (© European Union, European Forest Fire Information System; https://forest-fire.emergency.copernicus.eu/)`,
+  const collection = {type: 'FeatureCollection', source: `EFFIS burnt areas, layer ${layer} (© European Union, European Forest Fire Information System; https://forest-fire.emergency.copernicus.eu/)`,
     features: features.map(feature => ({type: 'Feature', properties: Object.fromEntries(keep.filter(key => key in feature.properties).map(key => [key, feature.properties[key]])), geometry: feature.geometry}))};
   fs.mkdirSync(INPUTS, {recursive: true});
   fs.writeFileSync(file, JSON.stringify(collection));

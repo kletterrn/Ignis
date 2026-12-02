@@ -1,5 +1,5 @@
 {
-  "note": "Past German forest fires used to compare the spread model with reality. A fire is listed only if sources give the day and clock time of the outbreak and an EFFIS burnt-area perimeter of the same event exists. 'tuning' fires were used to choose the scenario definitions; 'test' fires were looked at only afterwards. Times are UTC (Central European Summer Time minus two hours). Sources and the fires that were left out are in README.md.",
+  "note": "Past German forest fires used to compare the spread model with reality. A fire is listed only if sources give the day and clock time of the outbreak and an EFFIS burnt-area perimeter of the same event exists. 'tuning' fires were used to choose the scenario definitions; 'test' fires were looked at only afterwards. Times are UTC (Central European Summer Time minus two hours). Sources and the fires that were left out are in README.md. Fires added on 3 December 2026 (from Deurnsche Peel on) are test fires: none was used to choose any definition.",
   "fires": [
     {
       "id": "treuenbrietzen-2018",
@@ -7,14 +7,35 @@
       "role": "tuning",
       "startUtc": "2018-08-23T10:30:00Z",
       "startBasis": "Reported 'am Mittag' (MIK Brandenburg, Waldbrandbericht 2018); police on scene from 14:00 local (Landtag Brandenburg Drs. 6/9672). No alarm time is published; 12:30 local is an assumption within that window.",
-      "weatherAt": [12.9245, 52.042],
-      "ignition": {"basis": "not documented; three seats of fire were reported, positions unknown"},
-      "effis": {"year": 2018, "ids": ["14433", "14737"], "near": [12.9245, 52.042]},
+      "weatherAt": [
+        12.9245,
+        52.042
+      ],
+      "ignition": {
+        "basis": "not documented; three seats of fire were reported, positions unknown"
+      },
+      "effis": {
+        "year": 2018,
+        "ids": [
+          "14433",
+          "14737"
+        ],
+        "near": [
+          12.9245,
+          52.042
+        ]
+      },
       "officialHa": 334,
       "officialSource": "Landtag Brandenburg Drs. 6/9672 (preliminary); MIK Brandenburg Waldbrandbericht 2018",
       "spreadHours": 8,
       "spreadBasis": "Grew from about 5 ha to more than 300 ha 'within a few hours'; evacuation of Frohnsdorf and Tiefenbrunnen complete about 19:00 local. No hourly record exists (Drs. 6/9672).",
-      "observations": [{"hours": 8, "ha": 334, "basis": "official greatest extent, assumed reached by the evening; see spreadBasis"}],
+      "observations": [
+        {
+          "hours": 8,
+          "ha": 334,
+          "basis": "official greatest extent, assumed reached by the evening; see spreadBasis"
+        }
+      ],
       "suppression": "restricted: wartime ammunition, attack from a distance; stated as full fire ('Vollfeuer')"
     },
     {
@@ -22,18 +43,39 @@
       "name": "Lübtheen 2019",
       "role": "tuning",
       "startUtc": "2019-06-30T10:44:00Z",
-      "startBasis": "Emergency call 12:44 local, alarm 12:47 (Nordkurier chronicle of the fire, read through a page summariser and not checked against the article text).",
-      "weatherAt": [11.15, 53.2666],
-      "ignition": {"basis": "not documented; south-western part of the former training area, three seats of fire (Landtag MV Drs. 7/4140; press)"},
-      "effis": {"year": 2019, "ids": ["18632"], "near": [11.15, 53.2666]},
+      "startBasis": "Emergency call 12:44 local, alarm 12:47 (Nordkurier chronicle, read in full on 3 December 2026). Satellites saw the fire before the call: MODIS detected it on the scar at 12:32 local (see the timing section of RESULTS.md); the Alt Jabel fire chief reported a fire 'gegen 11 Uhr'. The call time is kept as the start, so the model starts late.",
+      "weatherAt": [
+        11.15,
+        53.2666
+      ],
+      "ignition": {
+        "basis": "not documented; south-western part of the former training area, three seats of fire (Landtag MV Drs. 7/4140; press)"
+      },
+      "effis": {
+        "year": 2019,
+        "ids": [
+          "18632"
+        ],
+        "near": [
+          11.15,
+          53.2666
+        ]
+      },
       "officialHa": 950,
-      "officialSource": "Landtag Mecklenburg-Vorpommern Drs. 7/4140 (terrestrial survey by Bundesforst); 944 ha per BImA",
-      "spreadHours": 19,
-      "spreadBasis": "Multi-day fire (30 June to 3 July). Reported about 35 ha in under three hours, about 180 ha at 17:00 local, more than 430 ha overnight (Nordkurier chronicle, via summariser).",
+      "officialSource": "Landtag Mecklenburg-Vorpommern Drs. 7/4140 (950 ha, terrestrial survey by Bundesforst); 944 ha per BImA; 960 ha forest per Landrat Sternberg (2023)",
+      "spreadHours": 10.27,
+      "spreadBasis": "Multi-day fire (30 June to 3 July). 35 ha at 15:00 local and 432 ha at 23:00 local on 30 June (Landrat Sternberg, FNR Waldbrandtagung 2023, table 'Entwicklung des Brandes'; the Nordkurier chronicle gives the same figures without clock times). The earlier figure 'about 180 ha at 17:00' is dropped: in the chronicle 17:00 refers to the number of responders, and the 180 ha has no clock time (somewhere between 17:00 and 18:49).",
       "observations": [
-        {"hours": 3, "ha": 35, "basis": "about 35 ha less than three hours after the call"},
-        {"hours": 4.27, "ha": 180, "basis": "about 180 ha at 17:00 local"},
-        {"hours": 19, "ha": 430, "basis": "more than 430 ha overnight; clock time approximate (taken as 07:45 local on 1 July)"}
+        {
+          "hours": 2.27,
+          "ha": 35,
+          "basis": "35 ha at 15:00 local (Landrat Sternberg, FNR Waldbrandtagung 2023; Nordkurier: 'keine drei Stunden nach dem Notruf')"
+        },
+        {
+          "hours": 10.27,
+          "ha": 432,
+          "basis": "432 ha at 23:00 local (Landrat Sternberg, FNR Waldbrandtagung 2023; Nordkurier: 'mehr als 430 Hektar' overnight)"
+        }
       ],
       "suppression": "no direct attack at first: absolute entry ban because of ammunition; only villages defended"
     },
@@ -43,16 +85,38 @@
       "role": "tuning",
       "startUtc": "2022-06-19T10:15:00Z",
       "startBasis": "12:15 local (MIK Brandenburg, Bericht zur Waldbrandsaison 2022, table 1).",
-      "weatherAt": [12.9619, 52.2645],
-      "ignition": {"basis": "described as west of the Seddin marshalling yard, north-west of a railway crossing structure (MIK 2022 report); no coordinates published"},
-      "effis": {"year": 2022, "ids": ["203846"], "near": [12.9619, 52.2645]},
+      "weatherAt": [
+        12.9619,
+        52.2645
+      ],
+      "ignition": {
+        "basis": "described as west of the Seddin marshalling yard, north-west of a railway crossing structure (MIK 2022 report); no coordinates published"
+      },
+      "effis": {
+        "year": 2022,
+        "ids": [
+          "203846"
+        ],
+        "near": [
+          12.9619,
+          52.2645
+        ]
+      },
       "officialHa": 233,
       "officialSource": "MIK Brandenburg, Bericht zur Waldbrandsaison 2022",
       "spreadHours": 12,
       "spreadBasis": "About 180 ha in five hours (Landkreis Potsdam-Mittelmark presentation); about 200 ha in the early evening (press); stopped in the night of 19/20 June by a burn-out and rain.",
       "observations": [
-        {"hours": 5, "ha": 180, "basis": "about 180 ha in five hours"},
-        {"hours": 12, "ha": 233, "basis": "official final area, spread stopped during the night"}
+        {
+          "hours": 5,
+          "ha": 180,
+          "basis": "about 180 ha in five hours"
+        },
+        {
+          "hours": 12,
+          "ha": 233,
+          "basis": "official final area, spread stopped during the night"
+        }
       ],
       "suppression": "direct attack delayed and partial (detours, safety distances, suspected ammunition); gusts about 60 km/h reported"
     },
@@ -62,14 +126,34 @@
       "role": "test",
       "startUtc": "2023-06-12T12:00:00Z",
       "startBasis": "First report to the police shortly after 14:00 local (Nordkurier, 12 June 2023).",
-      "weatherAt": [11.127, 53.2696],
-      "ignition": {"basis": "described as on the Marinearsenal Jessenitz near Volzrade (police, BImA); no coordinates published"},
-      "effis": {"year": 2023, "ids": ["216603"], "near": [11.127, 53.2696]},
+      "weatherAt": [
+        11.127,
+        53.2696
+      ],
+      "ignition": {
+        "basis": "described as on the Marinearsenal Jessenitz near Volzrade (police, BImA); no coordinates published"
+      },
+      "effis": {
+        "year": 2023,
+        "ids": [
+          "216603"
+        ],
+        "near": [
+          11.127,
+          53.2696
+        ]
+      },
       "officialHa": 100,
       "officialSource": "BImA, 19 June 2023 (about 100 ha within 24 hours)",
       "spreadHours": 9,
       "spreadBasis": "About 2 ha in the early afternoon, about 100 ha burning late in the evening.",
-      "observations": [{"hours": 9, "ha": 100, "basis": "about 100 ha late in the evening"}],
+      "observations": [
+        {
+          "hours": 9,
+          "ha": 100,
+          "basis": "about 100 ha late in the evening"
+        }
+      ],
       "suppression": "restricted by ordnance; perimeter wetted overnight; firebreaks and wells built after 2019 were used"
     },
     {
@@ -78,16 +162,243 @@
       "role": "test",
       "startUtc": "2022-07-25T11:28:00Z",
       "startBasis": "First crews alerted 13:28 local (MIK Brandenburg 2022 report; Saxon expert commission report).",
-      "weatherAt": [13.1886, 51.564],
-      "ignition": {"basis": "described as in the Rehfeld-Kölsa wind park (MIK 2022 report); no coordinates published"},
-      "effis": {"year": 2022, "ids": ["206858"], "near": [13.1886, 51.564]},
+      "weatherAt": [
+        13.1886,
+        51.564
+      ],
+      "ignition": {
+        "basis": "described as in the Rehfeld-Kölsa wind park (MIK 2022 report); no coordinates published"
+      },
+      "effis": {
+        "year": 2022,
+        "ids": [
+          "206858"
+        ],
+        "near": [
+          13.1886,
+          51.564
+        ]
+      },
       "officialHa": 822,
       "officialSource": "MIK Brandenburg: 422 ha forest plus about 400 ha heath, grain and fallow. The Saxon commission gives 1,050 ha in Brandenburg plus 50 ha in Saxony. EFFIS maps 405 ha.",
       "spreadHours": 7,
       "spreadBasis": "Blow-up when a storm line brought gusts up to about 80 km/h and wind shifts (about 17:00 to 19:00 local, the two official reports differ); villages evacuated 19:00 to 20:00. The Saxon report says the area grew tenfold within one hour to 850 ha.",
-      "observations": [{"hours": 7, "ha": 850, "basis": "850 ha after the blow-up (Saxon commission report); includes open land that EFFIS does not map"}],
+      "observations": [
+        {
+          "hours": 7,
+          "ha": 850,
+          "basis": "850 ha after the blow-up (Saxon commission report); includes open land that EFFIS does not map"
+        }
+      ],
       "suppression": "partly fought at first; thunderstorm outflow with three wind shifts in four hours, spotting over 500 m",
-      "stationWind": {"file": "station-falkenberg-2022.json", "station": "Doberlug-Kirchhain (DWD 01001), 27 km east"}
+      "stationWind": {
+        "file": "station-falkenberg-2022.json",
+        "station": "Doberlug-Kirchhain (DWD 01001), 27 km east"
+      }
+    },
+    {
+      "id": "deurnsche-peel-2020",
+      "name": "Deurnsche Peel (NL) 2020",
+      "role": "test",
+      "country": "Netherlands",
+      "startUtc": "2020-04-20T10:37:00Z",
+      "startBasis": "First 112 call 12:37 local, second 12:40 (Netherlands fire investigation report NBO 2-2020, Staatsbosbeheer). Satellite imagery in the report shows a first sign of fire at 12:17 local.",
+      "weatherAt": [
+        5.885,
+        51.43
+      ],
+      "ignition": {
+        "lon": 5.88355,
+        "lat": 51.43335,
+        "basis": "51°26'0.06\"N 5°53'0.78\"E, ignition point in the investigation report NBO 2-2020"
+      },
+      "effis": {
+        "year": 2020,
+        "ids": [
+          "24600"
+        ],
+        "near": [
+          5.885,
+          51.43
+        ]
+      },
+      "officialHa": 800,
+      "officialSource": "NBO 2-2020 (about 800 ha); Taskforce about 710 ha; EFFIS 649 ha",
+      "spreadHours": 4.57,
+      "spreadBasis": "Front about 300 m wide at the canal within about 1.5 h; measured spread 24 m/min (NBO 2-2020). About 100 ha in a report published 17:11 local (Omroep Brabant).",
+      "observations": [
+        {
+          "hours": 4.57,
+          "ha": 100,
+          "basis": "about 100 ha in a report published 17:11 local (Omroep Brabant); the area may refer to a slightly earlier time"
+        }
+      ],
+      "suppression": "fought from the start; peat bog with purple moor grass, dead bracken and birch"
+    },
+    {
+      "id": "meinweg-2020",
+      "name": "Meinweg (NL) 2020",
+      "role": "test",
+      "country": "Netherlands",
+      "startUtc": "2020-04-20T11:01:00Z",
+      "startBasis": "First report 13:01 local (IFV/NIPV factsheet 'Natuurbrand in de Meinweg en de evacuatie van Herkenbosch').",
+      "weatherAt": [
+        6.155,
+        51.17
+      ],
+      "ignition": {
+        "basis": "not documented as coordinates"
+      },
+      "effis": {
+        "year": 2020,
+        "ids": [
+          "24790"
+        ],
+        "near": [
+          6.155,
+          51.17
+        ]
+      },
+      "officialHa": 200,
+      "officialSource": "more than 200 ha (press, NIPV); EFFIS 173 ha",
+      "spreadHours": 4.98,
+      "spreadBasis": "More than 30 ha 'rond 18.00 uur' on 20 April (nieuws.nl); flared up again on 21 April about 14:00 to more than 170 ha, a second phase not modelled here.",
+      "observations": [
+        {
+          "hours": 4.98,
+          "ha": 30,
+          "basis": "more than 30 ha around 18:00 local (nieuws.nl)"
+        }
+      ],
+      "suppression": "fought; heath, pine and birch on a national park"
+    },
+    {
+      "id": "wareham-2020",
+      "name": "Wareham Forest (UK) 2020",
+      "role": "test",
+      "country": "United_Kingdom",
+      "startUtc": "2020-05-18T11:20:00Z",
+      "startBasis": "Crew sent at 12:20 local (BST) to investigate smoke (swanage.news, read directly); the fire service log is said to give 12:23 (seen only in a search summary).",
+      "weatherAt": [
+        -2.15,
+        50.73
+      ],
+      "ignition": {
+        "basis": "not documented as coordinates"
+      },
+      "effis": {
+        "year": 2020,
+        "ids": [
+          "25794"
+        ],
+        "near": [
+          -2.15,
+          50.73
+        ]
+      },
+      "officialHa": 220,
+      "officialSource": "about 220 ha (Dorset & Wiltshire Fire and Rescue, press); EFFIS 218 ha",
+      "spreadHours": 21.67,
+      "spreadBasis": "About 100 ha on 18 May without a clock time; 183 ha in the update of 10:00 local on 19 May (swanage.news). Fought through the night.",
+      "observations": [
+        {
+          "hours": 21.67,
+          "ha": 183,
+          "basis": "183 ha in the update of 10:00 local on 19 May (swanage.news)"
+        }
+      ],
+      "suppression": "fought, major incident; lowland heath and conifer plantation"
+    },
+    {
+      "id": "hohes-venn-2026",
+      "name": "Hohes Venn (BE) 2026",
+      "role": "test",
+      "country": "Belgium",
+      "detections": false,
+      "startUtc": "2026-08-14T11:06:00Z",
+      "startBasis": "'vers 13h06' in Baelen (press release of the Governor of the Province of Liège).",
+      "weatherAt": [
+        6.1,
+        50.55
+      ],
+      "ignition": {
+        "basis": "not documented as coordinates; Baelen side of the Hautes Fagnes"
+      },
+      "effis": {
+        "year": 2026,
+        "layer": "modis.ba.poly",
+        "ids": [
+          "636230"
+        ],
+        "near": [
+          6.1,
+          50.55
+        ]
+      },
+      "officialHa": 3000,
+      "officialSource": "about 3,000 ha (press); EFFIS 2,655 ha",
+      "spreadHours": 26.6,
+      "spreadBasis": "About 1 ha at 14:30, about 80 ha at 16:30 corrected to 60 ha (VRT); about 1,600 ha in a report published 15:44 on 15 August (Hart van Nederland).",
+      "observations": [
+        {
+          "hours": 1.4,
+          "ha": 1,
+          "basis": "about 1 ha at 14:30 local (VRT)"
+        },
+        {
+          "hours": 3.4,
+          "ha": 60,
+          "basis": "about 60 ha at 16:30 local, first given as 80 ha (VRT)"
+        },
+        {
+          "hours": 26.6,
+          "ha": 1600,
+          "basis": "about 1,600 ha in a report published 15:44 local on 15 August (Hart van Nederland)"
+        }
+      ],
+      "suppression": "fought, with aircraft; bog with purple moor grass, partly peat. FIRMS country files for 2026 are not yet published, so no dated detections"
+    },
+    {
+      "id": "hrensko-2022",
+      "name": "Bohemian Switzerland (CZ) 2022, first day",
+      "role": "test",
+      "country": "Czech_Republic",
+      "startUtc": "2022-07-24T05:21:00Z",
+      "startBasis": "First report 07:21:04 local (Czech fire rescue service, analysis of the Hřensko fire).",
+      "weatherAt": [
+        14.3,
+        50.88
+      ],
+      "ignition": {
+        "basis": "not documented as coordinates; near Hřensko / Pravčická brána"
+      },
+      "effis": {
+        "year": 2022,
+        "ids": [
+          "208786"
+        ],
+        "near": [
+          14.3,
+          50.88
+        ]
+      },
+      "officialHa": 1146,
+      "officialSource": "1,031 ha in Czechia plus 115 ha in Saxony; EFFIS 1,436 ha",
+      "spreadHours": 6.15,
+      "spreadBasis": "About 2 ha at 10:06, 2.5 ha at 10:47 and 3 ha at 13:30 on 24 July (Czech fire service analysis); the blow-up came on the afternoon of 25 July and is outside this comparison.",
+      "observations": [
+        {
+          "hours": 2.75,
+          "ha": 2,
+          "basis": "about 2 ha at 10:06 local (Czech fire service analysis)"
+        },
+        {
+          "hours": 6.15,
+          "ha": 3,
+          "basis": "about 3 ha at 13:30 local (Czech fire service analysis)"
+        }
+      ],
+      "suppression": "fought from the first hours; spruce and pine with heavy deadwood on sandstone rock"
     }
   ]
 }
