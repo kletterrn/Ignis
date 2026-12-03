@@ -13,7 +13,35 @@ arrival time per 300 m cell. "Best possible on the grid" is the mapped perimeter
 | first prompt, hrrr weather, first blind run | 900 ha, x2.89, covered 81%, Dice 0.42 | 1,355 ha, x2.66, covered 82%, Dice 0.45 | 2,590 ha, x2.19, covered 89%, Dice 0.56 |
 | refined prompt, hrrr weather, dev1 | 450 ha, x1.44, covered 66%, Dice 0.54 | 621 ha, x1.22, covered 70%, Dice 0.63 | 1,178 ha, x1.00, covered 60%, Dice 0.60 |
 | refined prompt, station weather, dev1 | 657 ha, x2.11, covered 68%, Dice 0.44 | 837 ha, x1.64, covered 68%, Dice 0.51 | 1,268 ha, x1.07, covered 67%, Dice 0.64 |
+| first prompt, hrrr weather, final-a | 482 ha, x1.54, covered 63%, Dice 0.49 | 814 ha, x1.60, covered 65%, Dice 0.50 | 1,495 ha, x1.26, covered 71%, Dice 0.63 |
+| refined prompt, hrrr weather, final-a | 585 ha, x1.87, covered 71%, Dice 0.50 | 828 ha, x1.62, covered 82%, Dice 0.62 | 1,565 ha, x1.32, covered 77%, Dice 0.66 |
+| first prompt, station weather, final-a | 1,257 ha, x4.03, covered 73%, Dice 0.29 | 1,832 ha, x3.60, covered 71%, Dice 0.31 | 3,204 ha, x2.71, covered 78%, Dice 0.42 |
+| refined prompt, station weather, final-a | 747 ha, x2.39, covered 79%, Dice 0.47 | 1,115 ha, x2.19, covered 73%, Dice 0.46 | 1,928 ha, x1.63, covered 72%, Dice 0.55 |
 | best possible on the grid | x0.92, Dice 0.78 | x0.97, Dice 0.85 | x0.97, Dice 0.88 |
+
+## Bouquet Fire, 3 October 2026 (test fire, after the training cut-off)
+
+| Run | 153 min, mapped 287 ha | 191 min, mapped 341 ha | 414 min, mapped 425 ha |
+| --- | --- | --- | --- |
+| first prompt, hrrr weather, final-a | 142 ha, x0.50, covered 18%, Dice 0.24 | 227 ha, x0.67, covered 25%, Dice 0.30 | 467 ha, x1.10, covered 41%, Dice 0.39 |
+| refined prompt, hrrr weather, final-a | 126 ha, x0.44, covered 12%, Dice 0.17 | 189 ha, x0.55, covered 16%, Dice 0.20 | 459 ha, x1.08, covered 31%, Dice 0.30 |
+| best possible on the grid | x1.00, Dice 0.91 | x0.98, Dice 0.91 | x0.95, Dice 0.91 |
+
+## Bug Fire, 8 August 2026 (test fire, after the training cut-off)
+
+| Run | 178 min, mapped 998 ha | 214 min, mapped 1,691 ha | 475 min, mapped 2,639 ha |
+| --- | --- | --- | --- |
+| first prompt, hrrr weather, final-a | 260 ha, x0.26, covered 26%, Dice 0.41 | 369 ha, x0.22, covered 22%, Dice 0.36 | 950 ha, x0.36, covered 34%, Dice 0.50 |
+| refined prompt, hrrr weather, final-a | 144 ha, x0.14, covered 14%, Dice 0.24 | 216 ha, x0.13, covered 12%, Dice 0.22 | 675 ha, x0.26, covered 23%, Dice 0.36 |
+| best possible on the grid | x1.00, Dice 0.95 | x1.00, Dice 0.96 | x1.00, Dice 0.94 |
+
+## Summit Fire, 10 July 2026 (test fire, after the training cut-off)
+
+| Run | 94 min, mapped 125 ha | 129 min, mapped 326 ha | 493 min, mapped 1,082 ha | 544 min, mapped 1,044 ha |
+| --- | --- | --- | --- | --- |
+| first prompt, hrrr weather, final-a | 18 ha, x0.14, covered 0%, Dice 0.00 | 39 ha, x0.12, covered 0%, Dice 0.00 | 575 ha, x0.53, covered 0%, Dice 0.00 | 687 ha, x0.66, covered 0%, Dice 0.00 |
+| refined prompt, hrrr weather, final-a | 36 ha, x0.29, covered 0%, Dice 0.00 | 45 ha, x0.14, covered 0%, Dice 0.00 | 621 ha, x0.57, covered 0%, Dice 0.00 | 774 ha, x0.74, covered 0%, Dice 0.00 |
+| best possible on the grid | x0.94, Dice 0.88 | x0.97, Dice 0.89 | x0.96, Dice 0.95 | x0.99, Dice 0.95 |
 
 ## Typical miss per prompt
 
@@ -24,5 +52,11 @@ same job.
 
 | Fire | Prompt | Runs | Typical factor | Bias | Covered | Dice | Runs apart |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| palisades | first prompt | 2 | 2.58 | 2.58 | 82% | 0.46 | one run |
-| palisades | refined prompt | 2 | 1.37 | 1.37 | 66% | 0.56 | one run |
+| palisades | first prompt | 4 | 2.40 | 2.40 | 76% | 0.45 | x1.52 |
+| palisades | refined prompt | 4 | 1.57 | 1.57 | 71% | 0.55 | x1.32 |
+| bouquet-2026 | first prompt | 1 | 1.49 | 0.72 | 28% | 0.31 | one run |
+| bouquet-2026 | refined prompt | 1 | 1.65 | 0.64 | 20% | 0.22 | one run |
+| bug-2026 | first prompt | 1 | 3.65 | 0.27 | 27% | 0.42 | one run |
+| bug-2026 | refined prompt | 1 | 5.96 | 0.17 | 16% | 0.27 | one run |
+| summit-2026 | first prompt | 1 | 3.61 | 0.28 | 0% | 0.00 | one run |
+| summit-2026 | refined prompt | 1 | 2.76 | 0.36 | 0% | 0.00 | one run |

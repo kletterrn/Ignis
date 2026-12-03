@@ -43,6 +43,134 @@
      "dice": 0.88
     }
    }
+  },
+  "bouquet-2026": {
+   "observed": {
+    "153": {
+     "acres": 710,
+     "ha_on_grid": 287,
+     "urban_share": 0.01
+    },
+    "191": {
+     "acres": 843,
+     "ha_on_grid": 341,
+     "urban_share": 0.01
+    },
+    "414": {
+     "acres": 1048,
+     "ha_on_grid": 425,
+     "urban_share": 0.01
+    }
+   },
+   "ceiling_300m": {
+    "153": {
+     "model_ha": 288,
+     "ratio": 1.0,
+     "covered_share": 0.92,
+     "dice": 0.91
+    },
+    "191": {
+     "model_ha": 333,
+     "ratio": 0.98,
+     "covered_share": 0.9,
+     "dice": 0.91
+    },
+    "414": {
+     "model_ha": 405,
+     "ratio": 0.95,
+     "covered_share": 0.89,
+     "dice": 0.91
+    }
+   }
+  },
+  "bug-2026": {
+   "observed": {
+    "178": {
+     "acres": 2467,
+     "ha_on_grid": 998,
+     "urban_share": 0.0
+    },
+    "214": {
+     "acres": 4182,
+     "ha_on_grid": 1691,
+     "urban_share": 0.0
+    },
+    "475": {
+     "acres": 6528,
+     "ha_on_grid": 2639,
+     "urban_share": 0.0
+    }
+   },
+   "ceiling_300m": {
+    "178": {
+     "model_ha": 999,
+     "ratio": 1.0,
+     "covered_share": 0.95,
+     "dice": 0.95
+    },
+    "214": {
+     "model_ha": 1692,
+     "ratio": 1.0,
+     "covered_share": 0.96,
+     "dice": 0.96
+    },
+    "475": {
+     "model_ha": 2628,
+     "ratio": 1.0,
+     "covered_share": 0.94,
+     "dice": 0.94
+    }
+   }
+  },
+  "summit-2026": {
+   "observed": {
+    "94": {
+     "acres": 309,
+     "ha_on_grid": 125,
+     "urban_share": 0.04
+    },
+    "129": {
+     "acres": 806,
+     "ha_on_grid": 326,
+     "urban_share": 0.03
+    },
+    "493": {
+     "acres": 2677,
+     "ha_on_grid": 1082,
+     "urban_share": 0.04
+    },
+    "544": {
+     "acres": 2581,
+     "ha_on_grid": 1044,
+     "urban_share": 0.04
+    }
+   },
+   "ceiling_300m": {
+    "94": {
+     "model_ha": 117,
+     "ratio": 0.94,
+     "covered_share": 0.85,
+     "dice": 0.88
+    },
+    "129": {
+     "model_ha": 315,
+     "ratio": 0.97,
+     "covered_share": 0.87,
+     "dice": 0.89
+    },
+    "493": {
+     "model_ha": 1044,
+     "ratio": 0.96,
+     "covered_share": 0.93,
+     "dice": 0.95
+    },
+    "544": {
+     "model_ha": 1035,
+     "ratio": 0.99,
+     "covered_share": 0.95,
+     "dice": 0.95
+    }
+   }
   }
  },
  "runs": [
@@ -197,6 +325,408 @@
      "covered_share": 0.67,
      "dice": 0.64,
      "sea_ha_removed": 1
+    }
+   }
+  },
+  {
+   "case": "bouquet-2026",
+   "weather": "hrrr",
+   "method": "blind",
+   "label": "final-a",
+   "file": "validation/palisades/runs/final-a/bouquet-2026__hrrr__blind.json",
+   "model": "claude-fable-5-2",
+   "checks": [
+    "ok"
+   ],
+   "score": {
+    "153": {
+     "hours_used": 2.55,
+     "model_ha": 142,
+     "ratio": 0.5,
+     "covered_share": 0.18,
+     "dice": 0.24,
+     "sea_ha_removed": 0,
+     "stated_ha": 142
+    },
+    "191": {
+     "hours_used": 3.18,
+     "model_ha": 227,
+     "ratio": 0.67,
+     "covered_share": 0.25,
+     "dice": 0.3,
+     "sea_ha_removed": 0,
+     "stated_ha": 227
+    },
+    "414": {
+     "hours_used": 6.9,
+     "model_ha": 467,
+     "ratio": 1.1,
+     "covered_share": 0.41,
+     "dice": 0.39,
+     "sea_ha_removed": 0,
+     "stated_ha": 468
+    }
+   }
+  },
+  {
+   "case": "bouquet-2026",
+   "weather": "hrrr",
+   "method": "grid",
+   "label": "final-a",
+   "file": "validation/palisades/runs/final-a/bouquet-2026__hrrr__grid.json",
+   "model": "claude-fable-5-2",
+   "checks": [
+    "ok"
+   ],
+   "score": {
+    "153": {
+     "hours_used": 2.55,
+     "model_ha": 126,
+     "ratio": 0.44,
+     "covered_share": 0.12,
+     "dice": 0.17,
+     "sea_ha_removed": 0
+    },
+    "191": {
+     "hours_used": 3.18,
+     "model_ha": 189,
+     "ratio": 0.55,
+     "covered_share": 0.16,
+     "dice": 0.2,
+     "sea_ha_removed": 0
+    },
+    "414": {
+     "hours_used": 6.9,
+     "model_ha": 459,
+     "ratio": 1.08,
+     "covered_share": 0.31,
+     "dice": 0.3,
+     "sea_ha_removed": 0
+    }
+   }
+  },
+  {
+   "case": "bug-2026",
+   "weather": "hrrr",
+   "method": "blind",
+   "label": "final-a",
+   "file": "validation/palisades/runs/final-a/bug-2026__hrrr__blind.json",
+   "model": "claude-fable-5-2",
+   "checks": [
+    "ok"
+   ],
+   "score": {
+    "178": {
+     "hours_used": 2.97,
+     "model_ha": 260,
+     "ratio": 0.26,
+     "covered_share": 0.26,
+     "dice": 0.41,
+     "sea_ha_removed": 0,
+     "stated_ha": 272
+    },
+    "214": {
+     "hours_used": 3.57,
+     "model_ha": 369,
+     "ratio": 0.22,
+     "covered_share": 0.22,
+     "dice": 0.36,
+     "sea_ha_removed": 0,
+     "stated_ha": 386
+    },
+    "475": {
+     "hours_used": 7.92,
+     "model_ha": 950,
+     "ratio": 0.36,
+     "covered_share": 0.34,
+     "dice": 0.5,
+     "sea_ha_removed": 0,
+     "stated_ha": 993
+    }
+   }
+  },
+  {
+   "case": "bug-2026",
+   "weather": "hrrr",
+   "method": "grid",
+   "label": "final-a",
+   "file": "validation/palisades/runs/final-a/bug-2026__hrrr__grid.json",
+   "model": "claude-fable-5-2",
+   "checks": [
+    "ok"
+   ],
+   "score": {
+    "178": {
+     "hours_used": 2.97,
+     "model_ha": 144,
+     "ratio": 0.14,
+     "covered_share": 0.14,
+     "dice": 0.24,
+     "sea_ha_removed": 0
+    },
+    "214": {
+     "hours_used": 3.57,
+     "model_ha": 216,
+     "ratio": 0.13,
+     "covered_share": 0.12,
+     "dice": 0.22,
+     "sea_ha_removed": 0
+    },
+    "475": {
+     "hours_used": 7.92,
+     "model_ha": 675,
+     "ratio": 0.26,
+     "covered_share": 0.23,
+     "dice": 0.36,
+     "sea_ha_removed": 0
+    }
+   }
+  },
+  {
+   "case": "palisades",
+   "weather": "hrrr",
+   "method": "blind",
+   "label": "final-a",
+   "file": "validation/palisades/runs/final-a/palisades__hrrr__blind.json",
+   "model": "claude-fable-5-2",
+   "checks": [
+    "ok"
+   ],
+   "score": {
+    "221": {
+     "hours_used": 3.68,
+     "model_ha": 482,
+     "ratio": 1.54,
+     "covered_share": 0.63,
+     "dice": 0.49,
+     "sea_ha_removed": 0,
+     "stated_ha": 480
+    },
+    "287": {
+     "hours_used": 4.78,
+     "model_ha": 814,
+     "ratio": 1.6,
+     "covered_share": 0.65,
+     "dice": 0.5,
+     "sea_ha_removed": 14,
+     "stated_ha": 760
+    },
+    "467": {
+     "hours_used": 7.78,
+     "model_ha": 1495,
+     "ratio": 1.26,
+     "covered_share": 0.71,
+     "dice": 0.63,
+     "sea_ha_removed": 20,
+     "stated_ha": 1500
+    }
+   }
+  },
+  {
+   "case": "palisades",
+   "weather": "hrrr",
+   "method": "grid",
+   "label": "final-a",
+   "file": "validation/palisades/runs/final-a/palisades__hrrr__grid.json",
+   "model": "claude-fable-5-2",
+   "checks": [
+    "ok"
+   ],
+   "score": {
+    "221": {
+     "hours_used": 3.68,
+     "model_ha": 585,
+     "ratio": 1.87,
+     "covered_share": 0.71,
+     "dice": 0.5,
+     "sea_ha_removed": 0
+    },
+    "287": {
+     "hours_used": 4.78,
+     "model_ha": 828,
+     "ratio": 1.62,
+     "covered_share": 0.82,
+     "dice": 0.62,
+     "sea_ha_removed": 0
+    },
+    "467": {
+     "hours_used": 7.78,
+     "model_ha": 1565,
+     "ratio": 1.32,
+     "covered_share": 0.77,
+     "dice": 0.66,
+     "sea_ha_removed": 1
+    }
+   }
+  },
+  {
+   "case": "palisades",
+   "weather": "station",
+   "method": "blind",
+   "label": "final-a",
+   "file": "validation/palisades/runs/final-a/palisades__station__blind.json",
+   "model": "claude-fable-5-2",
+   "checks": [
+    "ok"
+   ],
+   "score": {
+    "221": {
+     "hours_used": 3.68,
+     "model_ha": 1257,
+     "ratio": 4.03,
+     "covered_share": 0.73,
+     "dice": 0.29,
+     "sea_ha_removed": 45,
+     "stated_ha": 880
+    },
+    "287": {
+     "hours_used": 4.78,
+     "model_ha": 1832,
+     "ratio": 3.6,
+     "covered_share": 0.71,
+     "dice": 0.31,
+     "sea_ha_removed": 57,
+     "stated_ha": 1300
+    },
+    "467": {
+     "hours_used": 7.78,
+     "model_ha": 3204,
+     "ratio": 2.71,
+     "covered_share": 0.78,
+     "dice": 0.42,
+     "sea_ha_removed": 85,
+     "stated_ha": 2500
+    }
+   }
+  },
+  {
+   "case": "palisades",
+   "weather": "station",
+   "method": "grid",
+   "label": "final-a",
+   "file": "validation/palisades/runs/final-a/palisades__station__grid.json",
+   "model": "claude-fable-5-2",
+   "checks": [
+    "ok"
+   ],
+   "score": {
+    "221": {
+     "hours_used": 3.68,
+     "model_ha": 747,
+     "ratio": 2.39,
+     "covered_share": 0.79,
+     "dice": 0.47,
+     "sea_ha_removed": 0
+    },
+    "287": {
+     "hours_used": 4.78,
+     "model_ha": 1115,
+     "ratio": 2.19,
+     "covered_share": 0.73,
+     "dice": 0.46,
+     "sea_ha_removed": 1
+    },
+    "467": {
+     "hours_used": 7.78,
+     "model_ha": 1928,
+     "ratio": 1.63,
+     "covered_share": 0.72,
+     "dice": 0.55,
+     "sea_ha_removed": 7
+    }
+   }
+  },
+  {
+   "case": "summit-2026",
+   "weather": "hrrr",
+   "method": "blind",
+   "label": "final-a",
+   "file": "validation/palisades/runs/final-a/summit-2026__hrrr__blind.json",
+   "model": "claude-fable-5-2",
+   "checks": [
+    "ok"
+   ],
+   "score": {
+    "94": {
+     "hours_used": 1.57,
+     "model_ha": 18,
+     "ratio": 0.14,
+     "covered_share": 0.0,
+     "dice": 0.0,
+     "sea_ha_removed": 0,
+     "stated_ha": 18
+    },
+    "129": {
+     "hours_used": 2.15,
+     "model_ha": 39,
+     "ratio": 0.12,
+     "covered_share": 0.0,
+     "dice": 0.0,
+     "sea_ha_removed": 0,
+     "stated_ha": 39
+    },
+    "493": {
+     "hours_used": 8.22,
+     "model_ha": 575,
+     "ratio": 0.53,
+     "covered_share": 0.0,
+     "dice": 0.0,
+     "sea_ha_removed": 0,
+     "stated_ha": 574
+    },
+    "544": {
+     "hours_used": 9.07,
+     "model_ha": 687,
+     "ratio": 0.66,
+     "covered_share": 0.0,
+     "dice": 0.0,
+     "sea_ha_removed": 0,
+     "stated_ha": 686
+    }
+   }
+  },
+  {
+   "case": "summit-2026",
+   "weather": "hrrr",
+   "method": "grid",
+   "label": "final-a",
+   "file": "validation/palisades/runs/final-a/summit-2026__hrrr__grid.json",
+   "model": "claude-fable-5-2",
+   "checks": [
+    "ok"
+   ],
+   "score": {
+    "94": {
+     "hours_used": 1.57,
+     "model_ha": 36,
+     "ratio": 0.29,
+     "covered_share": 0.0,
+     "dice": 0.0,
+     "sea_ha_removed": 0
+    },
+    "129": {
+     "hours_used": 2.15,
+     "model_ha": 45,
+     "ratio": 0.14,
+     "covered_share": 0.0,
+     "dice": 0.0,
+     "sea_ha_removed": 0
+    },
+    "493": {
+     "hours_used": 8.22,
+     "model_ha": 621,
+     "ratio": 0.57,
+     "covered_share": 0.0,
+     "dice": 0.0,
+     "sea_ha_removed": 0
+    },
+    "544": {
+     "hours_used": 9.07,
+     "model_ha": 774,
+     "ratio": 0.74,
+     "covered_share": 0.0,
+     "dice": 0.0,
+     "sea_ha_removed": 0
     }
    }
   }
