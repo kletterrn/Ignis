@@ -1,5 +1,5 @@
 {
-  "note": "Past German forest fires used to compare the spread model with reality. A fire is listed only if sources give the day and clock time of the outbreak and an EFFIS burnt-area perimeter of the same event exists. 'tuning' fires were used to choose the scenario definitions; 'test' fires were looked at only afterwards. Times are UTC (Central European Summer Time minus two hours). Sources and the fires that were left out are in README.md. Fires added on 3 December 2026 (from Deurnsche Peel on) are test fires: none was used to choose any definition.",
+  "note": "Past fires used to compare the spread model with reality. A fire is listed only if sources give the day and clock time of the outbreak and an EFFIS burnt-area perimeter of the same event exists. Times are UTC. Roles follow validation/hindcast/PROTOCOL.md (fixed 3 December 2026 before any change of definitions): 'tuning' fires may be looked at fire by fire and used to choose definitions; 'control' fires are never used for that and are run once with frozen definitions. The seven fires that were 'test' fires until 3 December 2026 (previousRole) were looked at fire by fire when the error was diagnosed and are tuning fires from then on. Sources and the fires that were left out are in README.md.",
   "fires": [
     {
       "id": "treuenbrietzen-2018",
@@ -123,7 +123,7 @@
     {
       "id": "luebtheen-2023",
       "name": "Lübtheen 2023",
-      "role": "test",
+      "role": "tuning",
       "startUtc": "2023-06-12T12:00:00Z",
       "startBasis": "First report to the police shortly after 14:00 local (Nordkurier, 12 June 2023).",
       "weatherAt": [
@@ -154,12 +154,13 @@
           "basis": "about 100 ha late in the evening"
         }
       ],
-      "suppression": "restricted by ordnance; perimeter wetted overnight; firebreaks and wells built after 2019 were used"
+      "suppression": "restricted by ordnance; perimeter wetted overnight; firebreaks and wells built after 2019 were used",
+      "previousRole": "test"
     },
     {
       "id": "falkenberg-2022",
       "name": "Falkenberg (Kölsa-Rehfeld) 2022",
-      "role": "test",
+      "role": "tuning",
       "startUtc": "2022-07-25T11:28:00Z",
       "startBasis": "First crews alerted 13:28 local (MIK Brandenburg 2022 report; Saxon expert commission report).",
       "weatherAt": [
@@ -194,12 +195,13 @@
       "stationWind": {
         "file": "station-falkenberg-2022.json",
         "station": "Doberlug-Kirchhain (DWD 01001), 27 km east"
-      }
+      },
+      "previousRole": "test"
     },
     {
       "id": "deurnsche-peel-2020",
       "name": "Deurnsche Peel (NL) 2020",
-      "role": "test",
+      "role": "tuning",
       "country": "Netherlands",
       "startUtc": "2020-04-20T10:37:00Z",
       "startBasis": "First 112 call 12:37 local, second 12:40 (Netherlands fire investigation report NBO 2-2020, Staatsbosbeheer). Satellite imagery in the report shows a first sign of fire at 12:17 local.",
@@ -233,12 +235,13 @@
           "basis": "about 100 ha in a report published 17:11 local (Omroep Brabant); the area may refer to a slightly earlier time"
         }
       ],
-      "suppression": "fought from the start; peat bog with purple moor grass, dead bracken and birch"
+      "suppression": "fought from the start; peat bog with purple moor grass, dead bracken and birch",
+      "previousRole": "test"
     },
     {
       "id": "meinweg-2020",
       "name": "Meinweg (NL) 2020",
-      "role": "test",
+      "role": "tuning",
       "country": "Netherlands",
       "startUtc": "2020-04-20T11:01:00Z",
       "startBasis": "First report 13:01 local (IFV/NIPV factsheet 'Natuurbrand in de Meinweg en de evacuatie van Herkenbosch').",
@@ -270,12 +273,13 @@
           "basis": "more than 30 ha around 18:00 local (nieuws.nl)"
         }
       ],
-      "suppression": "fought; heath, pine and birch on a national park"
+      "suppression": "fought; heath, pine and birch on a national park",
+      "previousRole": "test"
     },
     {
       "id": "wareham-2020",
       "name": "Wareham Forest (UK) 2020",
-      "role": "test",
+      "role": "tuning",
       "country": "United_Kingdom",
       "startUtc": "2020-05-18T11:20:00Z",
       "startBasis": "Crew sent at 12:20 local (BST) to investigate smoke (swanage.news, read directly); the fire service log is said to give 12:23 (seen only in a search summary).",
@@ -307,12 +311,13 @@
           "basis": "183 ha in the update of 10:00 local on 19 May (swanage.news)"
         }
       ],
-      "suppression": "fought, major incident; lowland heath and conifer plantation"
+      "suppression": "fought, major incident; lowland heath and conifer plantation",
+      "previousRole": "test"
     },
     {
       "id": "hohes-venn-2026",
       "name": "Hohes Venn (BE) 2026",
-      "role": "test",
+      "role": "tuning",
       "country": "Belgium",
       "detections": false,
       "startUtc": "2026-08-14T11:06:00Z",
@@ -356,12 +361,13 @@
           "basis": "about 1,600 ha in a report published 15:44 local on 15 August (Hart van Nederland)"
         }
       ],
-      "suppression": "fought, with aircraft; bog with purple moor grass, partly peat. FIRMS country files for 2026 are not yet published, so no dated detections"
+      "suppression": "fought, with aircraft; bog with purple moor grass, partly peat. FIRMS country files for 2026 are not yet published, so no dated detections",
+      "previousRole": "test"
     },
     {
       "id": "hrensko-2022",
       "name": "Bohemian Switzerland (CZ) 2022, first day",
-      "role": "test",
+      "role": "tuning",
       "country": "Czech_Republic",
       "startUtc": "2022-07-24T05:21:00Z",
       "startBasis": "First report 07:21:04 local (Czech fire rescue service, analysis of the Hřensko fire).",
@@ -398,7 +404,8 @@
           "basis": "about 3 ha at 13:30 local (Czech fire service analysis)"
         }
       ],
-      "suppression": "fought from the first hours; spruce and pine with heavy deadwood on sandstone rock"
+      "suppression": "fought from the first hours; spruce and pine with heavy deadwood on sandstone rock",
+      "previousRole": "test"
     }
   ]
 }
