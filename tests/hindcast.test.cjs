@@ -102,10 +102,20 @@ test('the stored hindcast belongs to the scenario definitions that are shipped',
   const earlier=require('../validation/hindcast/scenarios-before.cjs');
   assert.deepEqual(results.scenarios.before,JSON.parse(JSON.stringify([earlier.BASE,earlier.WORST])));
   assert.deepEqual(results.scenarios.previous,JSON.parse(JSON.stringify([earlier.PREVIOUS.BASE,earlier.PREVIOUS.WORST])));
-  assert.deepEqual(results.fires.map(fire=>fire.id),catalogue.fires.map(fire=>fire.id));
+  // Every fire in the catalogue was run, or (collected fires only) is listed with the reason it could not be.
+  const failed=new Set((results.failed||[]).map(item=>item.id));
+  assert.deepEqual(results.fires.map(fire=>fire.id),catalogue.fires.filter(fire=>!failed.has(fire.id)).map(fire=>fire.id));
+  for(const fire of catalogue.fires)if(failed.has(fire.id))assert.ok(fire.collected,`${fire.id} was researched by hand and must run`);
   for(const fire of catalogue.fires){
     assert.ok(['tuning','control'].includes(fire.role)&&!Number.isNaN(Date.parse(fire.startUtc))&&fire.startBasis&&fire.observations.length,fire.id);
+    if(failed.has(fire.id))continue;
     for(const kind of ['weather-'+fire.id+'.json','perimeter-'+fire.id+'.geojson'])assert.ok(fs.existsSync(path.join(folder,'inputs',kind)),kind);
+  }
+  // Collected fires: every report keeps its source, and only verified fires are marked verified.
+  for(const fire of catalogue.fires.filter(fire=>fire.collected)){
+    assert.ok(fire.startSource&&fire.startSource.url,fire.id);
+    for(const item of fire.observations)assert.ok(item.source&&item.source.url&&item.source.quote,`${fire.id} report without source`);
+    if(fire.verified)assert.ok(fire.observations.every(item=>item.verified),`${fire.id} is verified but uses an unverified report`);
   }
   assert.ok(catalogue.fires.some(fire=>fire.role==='tuning'));
 });

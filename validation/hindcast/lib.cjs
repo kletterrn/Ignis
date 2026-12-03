@@ -39,7 +39,10 @@ async function cachedFile(file, url, binary) {
   if (fs.existsSync(file)) return binary ? fs.readFileSync(file) : fs.readFileSync(file, 'utf8');
   const body = await download(url, binary);
   fs.mkdirSync(path.dirname(file), {recursive: true});
-  fs.writeFileSync(file, body ?? '');
+  // Written under another name first, so a second process reading the cache never sees half a file.
+  const part = `${file}.${process.pid}.part`;
+  fs.writeFileSync(part, body ?? '');
+  fs.renameSync(part, file);
   return body ?? (binary ? Buffer.alloc(0) : '');
 }
 
@@ -230,6 +233,8 @@ function timing(run, pass) {
 async function loadPerimeter(fireCase) {
   const file = path.join(INPUTS, `perimeter-${fireCase.id}.geojson`);
   if (fs.existsSync(file)) return JSON.parse(fs.readFileSync(file, 'utf8'));
+  // US fires carry a WFIGS perimeter, written to inputs/ by collect/build.py; only EFFIS scars are fetched here.
+  if (!fireCase.effis) throw new Error(`No stored perimeter for ${fireCase.id} (${fireCase.perimeterSource || 'no source'}); run collect/build.py`);
   const [lon, lat] = fireCase.effis.near, box = [lon - .35, lat - .25, lon + .35, lat + .25].map(v => v.toFixed(4)).join(',');
   const layer = fireCase.effis.layer || `modis.ba.poly.${fireCase.effis.year}`, url = `https://maps.effis.emergency.copernicus.eu/effis?service=WFS&version=1.1.0&request=GetFeature&typename=ms:${layer}&bbox=${box}&outputFormat=geojson`;
   const body = JSON.parse(await cachedFile(path.join(CACHE, 'effis', `${layer}_${box.replace(/[^0-9]+/g, '_')}.json`), url));

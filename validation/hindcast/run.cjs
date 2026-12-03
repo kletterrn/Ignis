@@ -64,27 +64,46 @@ function detectionShare(fires, key) {
   }
   return {detections: all, reached: round(all ? hit / all : null), early, earlyReached: round(early ? earlyHit / early : null)};
 }
+// Groups for the measures: verified fires by role; collected fires whose sources could not be checked
+// form their own group and count toward nothing.
+const groupOf = fire => fire.verified === false ? 'unverified' : fire.role;
+const GROUPS = ['tuning', 'control', 'unverified'];
+function slice(fires) {
+  const base = observationError(fires, item => item.after.base.ha), worst = observationError(fires, item => item.after.worst.ha), seen = detectionShare(fires, 'worst');
+  return {fires: fires.length, observations: base?.observations ?? 0, baseTypical: base?.typicalFactor ?? null, baseBias: base?.biasFactor ?? null, baseWithin2: base?.withinFactor2 ?? null,
+    baseWithin2Share: base ? round(base.withinFactor2 / base.observations) : null, worstAboveShare: worst ? round(worst.above / worst.observations) : null, worstDetections: seen.detections, worstDetectionShare: seen.reached};
+}
 function summarise(fires) {
-  const summary = {}, roles = [...new Set(fires.map(fire => fire.role))];
+  const summary = {}, roles = GROUPS.filter(role => fires.some(fire => groupOf(fire) === role)), inRole = role => fires.filter(fire => groupOf(fire) === role);
   for (const set of Object.keys(SETS)) {
     summary[set] = {};
-    for (const key of ['base', 'worst']) summary[set][key] = Object.fromEntries(roles.map(role => [role, observationError(fires.filter(fire => fire.role === role), item => item[set][key].ha)]));
+    for (const key of ['base', 'worst']) summary[set][key] = Object.fromEntries(roles.map(role => [role, observationError(inRole(role).filter(fire => fire[set]), item => item[set][key].ha)]));
   }
-  summary.suppressed = Object.fromEntries(roles.map(role => [role, observationError(fires.filter(fire => fire.role === role), item => item.after.suppressed.ha)]));
-  summary.detections = Object.fromEntries(roles.map(role => [role, {base3dec: detectionShare(fires.filter(fire => fire.role === role), 'base3dec'), worst3dec: detectionShare(fires.filter(fire => fire.role === role), 'worst3dec'), base: detectionShare(fires.filter(fire => fire.role === role), 'base'), worst: detectionShare(fires.filter(fire => fire.role === role), 'worst')}]));
-  // The published criteria (SPREAD_MODEL.md), evaluated on each role; only `control` counts.
+  summary.suppressed = Object.fromEntries(roles.map(role => [role, observationError(inRole(role), item => item.after.suppressed.ha)]));
+  summary.detections = Object.fromEntries(roles.map(role => [role, {base3dec: detectionShare(inRole(role), 'base3dec'), worst3dec: detectionShare(inRole(role), 'worst3dec'), base: detectionShare(inRole(role), 'base'), worst: detectionShare(inRole(role), 'worst')}]));
+  // The published criteria (SPREAD_MODEL.md), evaluated on each group; only verified `control` fires count.
   summary.criteria = Object.fromEntries(roles.map(role => {
-    const list = fires.filter(fire => fire.role === role), base = summary.after.base[role], worst = summary.after.worst[role], seen = summary.detections[role].worst;
+    const list = inRole(role), base = summary.after.base[role], worst = summary.after.worst[role], seen = summary.detections[role].worst;
     const types = new Set(list.flatMap(fire => fire.fuelTypes || []));
-    return [role, {fires: list.length, documentedPlace: list.filter(fire => !fire.ignition.basis.startsWith('inferred')).length, fuelTypes: [...types],
+    return [role, {fires: list.length, documentedPlace: list.filter(fire => !fire.ignition.basis.startsWith('inferred')).length, documentedPlaceFuelTypes: [...new Set(list.filter(fire => !fire.ignition.basis.startsWith('inferred')).flatMap(fire => fire.fuelTypes || []))], fuelTypes: [...types],
       baseWithin2: base ? `${base.withinFactor2} of ${base.observations}` : null, baseWithin2Share: base ? round(base.withinFactor2 / base.observations) : null, baseBias: base?.biasFactor ?? null,
       worstAboveShare: worst ? round(worst.above / worst.observations) : null, worstDetectionShare: seen.reached, worstDetectionShareFirst3h: seen.earlyReached}];
   }));
+  // Breakdown of the definitions as shipped, per group: by origin of the entry and by fuel.
+  summary.breakdown = [];
+  for (const role of roles) {
+    const list = inRole(role);
+    for (const [label, test] of [['researched by hand (before 3 Dec 2026)', fire => !fire.collected], ['collected, United States', fire => fire.collected && fire.region === 'US'], ['collected, Europe', fire => fire.collected && fire.region === 'EU']]) {
+      const part = list.filter(test);
+      if (part.length) summary.breakdown.push({group: role, by: 'origin', label, ...slice(part)});
+    }
+    for (const fuel of [...new Set(list.flatMap(fire => fire.fuelTypes || []))].sort()) summary.breakdown.push({group: role, by: 'fuel', label: fuel, ...slice(list.filter(fire => (fire.fuelTypes || []).includes(fuel)))});
+  }
   return summary;
 }
 
 // ---- report ------------------------------------------------------------------------------------
-function report(output) {
+function reportHand(output) {
   const lines = [], number = value => value === null || value === undefined ? '–' : new Intl.NumberFormat('en-US', {maximumFractionDigits: value < 10 ? 1 : 0}).format(value), percent = value => value === null || value === undefined ? '–' : Math.round(value * 100) + ' %';
   const ratio = value => !Number.isFinite(value) ? '–' : value >= 10 ? '×' + Math.round(value) : '×' + (Math.round(value * 100) / 100);
   const sets = Object.keys(SET_NAMES), roles = ['tuning', 'control'].filter(role => output.fires.some(fire => fire.role === role));
@@ -145,6 +164,45 @@ function report(output) {
   return lines.join('\n');
 }
 
+// The full report: criteria on every fire (definitions as shipped), then the 22 fires researched by
+// hand with all four generations of definitions, as before the collection.
+const fmt = {number: value => value === null || value === undefined ? '–' : new Intl.NumberFormat('en-US', {maximumFractionDigits: value < 10 ? 1 : 0}).format(value),
+  percent: value => value === null || value === undefined ? '–' : Math.round(value * 100) + ' %', ratio: value => !Number.isFinite(value) ? '–' : value >= 10 ? '×' + Math.round(value) : '×' + (Math.round(value * 100) / 100)};
+const GROUP_LABEL = {control: 'Control, verified (counts)', tuning: 'Tuning, verified (for comparison)', unverified: 'Unverified (counts for nothing)'};
+function report(output) {
+  const {percent} = fmt, roles = GROUPS.filter(role => output.summary.criteria[role]), c = role => output.summary.criteria[role];
+  const hand = output.fires.filter(fire => !fire.collected), collected = output.fires.filter(fire => fire.collected);
+  const lines = ['# Hindcast results', '', `Generated ${output.generatedAt.slice(0, 10)} by \`node validation/hindcast/run.cjs\`; do not edit by hand. Protocol: [PROTOCOL.md](PROTOCOL.md) and, for the collected fires, [PROTOCOL-EXPANSION.md](PROTOCOL-EXPANSION.md); collection: [COLLECTION.md](COLLECTION.md); method, sources and limits: [README.md](README.md); discussion: [VALIDATION.md](../../VALIDATION.md). Every fire, report by report: [RESULTS-FIRES.md](RESULTS-FIRES.md).`, '',
+    `${output.fires.length + (output.failed || []).length} fires in \`fires.json\`: ${hand.length} researched by hand before 3 December 2026 and ${collected.length + (output.failed || []).length} collected with Claude from the US and European fire registers (COLLECTION.md); ${(output.failed || []).length} of the collected fires could not be run (listed at the end of this section). Every figure in this section uses the scenario definitions as shipped (\`static/scenarios.js\`, unchanged since commit bd4c24f) and compares the **unsuppressed** model with fires that were fought. *Verified* means the outbreak time and at least one timed area report were found on the cited source by the collector's check; unverified fires are run and shown, but count toward nothing.`, '',
+    '## Published criteria, evaluated on every fire', '', 'From SPREAD_MODEL.md, "When the label could change". Only verified control fires count; tuning and unverified fires are shown for comparison.', '',
+    '| Criterion | Needed | ' + roles.map(role => GROUP_LABEL[role]).join(' | ') + ' |', '| --- | --- | ' + roles.map(() => '---').join(' | ') + ' |',
+    `| Independent fires | ≥ 20 control fires, each with documented start time and place; pine, broadleaf, heath and grass | ${roles.map(role => `${c(role).fires} fires, ${c(role).documentedPlace} with documented place (fuels of those: ${c(role).documentedPlaceFuelTypes.join(', ') || '–'}); all fuels: ${c(role).fuelTypes.join(', ') || '–'}`).join(' | ')} |`,
+    `| Base area | ≥ 2/3 of timed reports within ×2, bias 0.5-2 | ${roles.map(role => `${c(role).baseWithin2} (${percent(c(role).baseWithin2Share)}), bias ${c(role).baseBias}`).join(' | ')} |`,
+    `| Outer bound | unfavourable reaches ≥ 90 % of dated detections by the overpass and exceeds ≥ 90 % of reported areas | ${roles.map(role => `detections ${percent(c(role).worstDetectionShare)} (first 3 h ${percent(c(role).worstDetectionShareFirst3h)}); above ${percent(c(role).worstAboveShare)} of reports`).join(' | ')} |`,
+    `| Progression | ≥ 5 fires with mapped perimeters over time | ${roles.map(() => 'none available').join(' | ')} |`, '',
+    '## By origin and fuel', '', 'Definitions as shipped. A fire with two fuels counts in both rows. Typical factor: exponential of the mean absolute log ratio model / report, every fire weighted equally; bias above 1: the model burns more than reported.', '',
+    '| Group | By | Slice | Fires | Reports | Base: typical factor | Base: bias | Base: within ×2 | Unfavourable above report | Detections reached by unfavourable |', '| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |'];
+  for (const row of output.summary.breakdown) lines.push(`| ${row.group} | ${row.by} | ${row.label} | ${row.fires} | ${row.observations} | ${row.baseTypical ?? '–'} | ${row.baseBias ?? '–'} | ${row.baseWithin2 ?? '–'} (${percent(row.baseWithin2Share)}) | ${percent(row.worstAboveShare)} | ${percent(row.worstDetectionShare)} of ${row.worstDetections} |`);
+  if ((output.failed || []).length) {
+    lines.push('', '## Collected fires that could not be run', '', '| Fire | Role | Verified | Reason |', '| --- | --- | --- | --- |');
+    for (const item of output.failed) lines.push(`| ${item.name} | ${item.role} | ${item.verified ? 'yes' : 'no'} | ${item.error.replace(/\|/g, '/')} |`);
+  }
+  const handText = reportHand({...output, fires: hand, summary: summarise(hand)}).split('\n').slice(3);
+  lines.push('', '## The fires researched by hand, four generations of definitions', '', ...handText.map(line => line.startsWith('#') ? '#' + line : line));
+  return lines.join('\n');
+}
+function reportFires(output) {
+  const {number, ratio} = fmt, lines = ['# Hindcast results, fire by fire', '', `Generated ${output.generatedAt.slice(0, 10)} by \`node validation/hindcast/run.cjs\`; do not edit by hand. Summary and criteria: [RESULTS.md](RESULTS.md). Definitions as shipped; "base" and "unfavourable" are the unsuppressed scenarios. Hours count from the model start (PROTOCOL.md rule 1). The source of each report is in \`fires.json\` and, for collected fires, in \`collect/research/<id>.json\`.`, ''];
+  for (const role of GROUPS) {
+    const list = output.fires.filter(fire => groupOf(fire) === role);
+    if (!list.length) continue;
+    lines.push(`## ${GROUP_LABEL[role]}: ${list.length} fires`, '', '| Fire | Origin | Fuel | Start place | Scar | Hours | Reported | Base (factor) | Unfavourable (factor) | Report verified |', '| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |');
+    for (const fire of list) for (const item of fire.observations) lines.push(`| ${fire.name} | ${fire.collected ? (fire.region === 'US' ? 'US register' : 'EFFIS') : 'by hand'} | ${(fire.fuelTypes || []).join(', ')} | ${fire.ignition.basis.startsWith('inferred') ? 'inferred' : 'documented'} | ${number(fire.scar.effisHa)} ha | ${item.hours} | ${number(item.ha)} ha | ${number(item.after.base.ha)} (${ratio(item.after.base.ha / item.ha)}) | ${number(item.after.worst.ha)} (${ratio(item.after.worst.ha / item.ha)}) | ${item.verified === false ? 'no' : 'yes'} |`);
+    lines.push('');
+  }
+  return lines.join('\n');
+}
+
 // ---- each change on its own (tuning fires) ------------------------------------------------------
 // From the 3 December state (documented start, today's land cover, main definitions) to now, one change at a time.
 async function steps() {
@@ -194,19 +252,35 @@ async function steps() {
     console.log(text);
     return;
   }
-  const fires = [], only = option('--only');
+  const fires = [], failed = [], only = option('--only');
   for (const raw of catalogue.fires.filter(item => !only || only.split(',').includes(item.id))) {
-    const fireCase = await lib.prepareCase(raw), sets = {};
-    for (const [name, list] of Object.entries(SETS)) sets[name] = await runFire(fireCase, list, {suppression: name === 'after'});
+    // Fires collected for the expanded set (collect/) run with the definitions as shipped only; the four
+    // generations are compared on the 22 fires researched by hand.
+    const runSets = raw.collected ? {after: SETS.after} : SETS;
+    let fireCase, sets = {};
+    try {
+      fireCase = await lib.prepareCase(raw);
+      for (const [name, list] of Object.entries(runSets)) sets[name] = await runFire(fireCase, list, {suppression: name === 'after'});
+    } catch (error) {
+      // A collected fire whose inputs cannot be read (no weather, no burnable cell, perimeter missing) is listed, not run.
+      if (!raw.collected) throw error;
+      failed.push({id: raw.id, name: raw.name, role: raw.role, verified: raw.verified !== false, error: String(error.message || error).slice(0, 300)});
+      console.log(`\n${raw.name}: not run (${String(error.message || error).slice(0, 200)})`);
+      continue;
+    }
     const {scenarios: _, ...shared} = sets.after, observations = (fireCase.observations || []).map(item => ({...item, before: {}, previous: {}, main: {}, after: {}}));
     for (const item of observations) {
-      for (const set of Object.keys(SETS)) for (const key of ['base', 'worst']) item[set][key] = {ha: at(sets[set].scenarios[key], item.hours).modelHa};
+      for (const set of Object.keys(runSets)) for (const key of ['base', 'worst']) item[set][key] = {ha: at(sets[set].scenarios[key], item.hours).modelHa};
       item.after.suppressed = {ha: sets.after.scenarios.base.suppressed.at.find(entry => Math.abs(entry.minutes - item.hours * 60) < 1).modelHa};
+      if (raw.collected) { delete item.before; delete item.previous; delete item.main; }
     }
-    fires.push({...shared, previousRole: raw.previousRole ?? null, fuelTypes: raw.fuelTypes ?? [], startBasis: fireCase.startBasis, suppression: fireCase.suppression ?? null, officialSource: fireCase.officialSource ?? null, referenceHours: fireCase.spreadHours, spreadBasis: fireCase.spreadBasis ?? null, observations,
-      before: sets.before.scenarios, previous: sets.previous.scenarios, main: sets.main.scenarios, after: sets.after.scenarios,
-      progression: sets.after.scenarios.base.progression.map((pass, k) => ({time: pass.time, product: pass.product, hours: pass.hours, count: pass.count, base: pass, worst: sets.after.scenarios.worst.progression[k], base3dec: sets.main.scenarios.base.progression[k], worst3dec: sets.main.scenarios.worst.progression[k]}))});
-    printFire({...sets.after, scenarios: {base_3dec: sets.main.scenarios.base, base_now: sets.after.scenarios.base, worst_3dec: sets.main.scenarios.worst, worst_now: sets.after.scenarios.worst}});
+    const entry = {...shared, previousRole: raw.previousRole ?? null, collected: raw.collected === true, verified: raw.verified !== false, region: raw.region ?? 'EU', fuelTypes: raw.fuelTypes ?? [], startBasis: fireCase.startBasis, suppression: fireCase.suppression ?? null, officialSource: fireCase.officialSource ?? null, referenceHours: fireCase.spreadHours, spreadBasis: fireCase.spreadBasis ?? null, observations,
+      after: sets.after.scenarios,
+      progression: sets.after.scenarios.base.progression.map((pass, k) => ({time: pass.time, product: pass.product, hours: pass.hours, count: pass.count, base: pass, worst: sets.after.scenarios.worst.progression[k], ...(sets.main ? {base3dec: sets.main.scenarios.base.progression[k], worst3dec: sets.main.scenarios.worst.progression[k]} : {})}))};
+    if (!raw.collected) Object.assign(entry, {before: sets.before.scenarios, previous: sets.previous.scenarios, main: sets.main.scenarios});
+    fires.push(entry);
+    if (raw.collected) printFire({...sets.after, scenarios: {base_now: sets.after.scenarios.base, worst_now: sets.after.scenarios.worst}});
+    else printFire({...sets.after, scenarios: {base_3dec: sets.main.scenarios.base, base_now: sets.after.scenarios.base, worst_3dec: sets.main.scenarios.worst, worst_now: sets.after.scenarios.worst}});
   }
   // Sensitivity: the same fires with station wind instead of reanalysis wind, where a station is named.
   const sensitivity = [];
@@ -215,11 +289,14 @@ async function steps() {
     sensitivity.push({id: fireCase.id, name: fireCase.name, station: fireCase.stationWind.station, observations: (fireCase.observations || []).map(item => ({hours: item.hours, ha: item.ha, base: at(result.scenarios.base, item.hours).modelHa, worst: at(result.scenarios.worst, item.hours).modelHa}))});
   }
   const summary = summarise(fires);
-  if (only) { console.log(JSON.stringify({summary: {after: summary.after, detections: summary.detections, criteria: summary.criteria}, sensitivity}, null, 1)); return; }
+  if (only) { console.log(JSON.stringify({summary: {after: summary.after, detections: summary.detections, criteria: summary.criteria}, failed, sensitivity}, null, 1)); return; }
   const template = path.join(lib.CACHE, 'openfreemap', 'template.txt');
   const output = {generatedAt: new Date().toISOString(), landCoverTiles: fs.existsSync(template) ? fs.readFileSync(template, 'utf8').trim().replace('https://tiles.openfreemap.org/', '').replace('/{z}/{x}/{y}.pbf', '') : null,
-    scenarios: Object.fromEntries(Object.entries(SETS)), forces: lib.scenarios.FORCES, summary, fires, sensitivity};
-  fs.writeFileSync(path.join(__dirname, 'results.json'), JSON.stringify(output, null, 1) + '\n');
+    scenarios: Object.fromEntries(Object.entries(SETS)), forces: lib.scenarios.FORCES, summary, failed, fires, sensitivity};
+  // One fire per line: with several hundred fires the file stays usable in a diff.
+  const {fires: list, ...head} = output, top = JSON.stringify(head, null, 1);
+  fs.writeFileSync(path.join(__dirname, 'results.json'), top.slice(0, -2) + ',\n "fires": [\n' + list.map(fire => JSON.stringify(fire)).join(',\n') + '\n ]\n}\n');
   fs.writeFileSync(path.join(__dirname, 'RESULTS.md'), report(output));
-  console.log('\nWrote validation/hindcast/results.json and RESULTS.md');
+  fs.writeFileSync(path.join(__dirname, 'RESULTS-FIRES.md'), reportFires(output));
+  console.log('\nWrote validation/hindcast/results.json, RESULTS.md and RESULTS-FIRES.md');
 })().catch(error => { console.error(error); process.exit(1); });

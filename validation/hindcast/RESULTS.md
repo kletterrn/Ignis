@@ -1,10 +1,43 @@
 # Hindcast results
 
-Generated 2026-12-03 by `node validation/hindcast/run.cjs`; do not edit by hand. Protocol: [PROTOCOL.md](PROTOCOL.md); method, sources and limits: [README.md](README.md); discussion: [VALIDATION.md](../../VALIDATION.md).
+Generated 2026-12-03 by `node validation/hindcast/run.cjs`; do not edit by hand. Protocol: [PROTOCOL.md](PROTOCOL.md) and, for the collected fires, [PROTOCOL-EXPANSION.md](PROTOCOL-EXPANSION.md); collection: [COLLECTION.md](COLLECTION.md); method, sources and limits: [README.md](README.md); discussion: [VALIDATION.md](../../VALIDATION.md). Every fire, report by report: [RESULTS-FIRES.md](RESULTS-FIRES.md).
+
+22 fires in `fires.json`: 22 researched by hand before 3 December 2026 and 0 collected with Claude from the US and European fire registers (COLLECTION.md); 0 of the collected fires could not be run (listed at the end of this section). Every figure in this section uses the scenario definitions as shipped (`static/scenarios.js`, unchanged since commit bd4c24f) and compares the **unsuppressed** model with fires that were fought. *Verified* means the outbreak time and at least one timed area report were found on the cited source by the collector's check; unverified fires are run and shown, but count toward nothing.
+
+## Published criteria, evaluated on every fire
+
+From SPREAD_MODEL.md, "When the label could change". Only verified control fires count; tuning and unverified fires are shown for comparison.
+
+| Criterion | Needed | Tuning, verified (for comparison) | Control, verified (counts) |
+| --- | --- | --- | --- |
+| Independent fires | ≥ 20 control fires, each with documented start time and place; pine, broadleaf, heath and grass | 10 fires, 1 with documented place (fuels of those: bog); all fuels: pine, bog, heath, spruce | 12 fires, 0 with documented place (fuels of those: –); all fuels: heath, bog, pine, grass |
+| Base area | ≥ 2/3 of timed reports within ×2, bias 0.5-2 | 7 of 15 (47 %), bias 1.55 | 4 of 17 (24 %), bias 2.04 |
+| Outer bound | unfavourable reaches ≥ 90 % of dated detections by the overpass and exceeds ≥ 90 % of reported areas | detections 82 % (first 3 h 75 %); above 100 % of reports | detections 85 % (first 3 h 72 %); above 100 % of reports |
+| Progression | ≥ 5 fires with mapped perimeters over time | none available | none available |
+
+## By origin and fuel
+
+Definitions as shipped. A fire with two fuels counts in both rows. Typical factor: exponential of the mean absolute log ratio model / report, every fire weighted equally; bias above 1: the model burns more than reported.
+
+| Group | By | Slice | Fires | Reports | Base: typical factor | Base: bias | Base: within ×2 | Unfavourable above report | Detections reached by unfavourable |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| tuning | origin | researched by hand (before 3 Dec 2026) | 10 | 15 | 2.94 | 1.55 | 7 (47 %) | 100 % | 82 % of 82 |
+| tuning | fuel | bog | 2 | 4 | 1.71 | 1.57 | 2 (50 %) | 100 % | 80 % of 15 |
+| tuning | fuel | heath | 2 | 2 | 8.21 | 2.37 | 0 (0 %) | 100 % | 96 % of 23 |
+| tuning | fuel | pine | 8 | 11 | 3.36 | 1.55 | 5 (45 %) | 100 % | 82 % of 67 |
+| tuning | fuel | spruce | 1 | 2 | 2.48 | 1.49 | 1 (50 %) | 100 % | 67 % of 6 |
+| control | origin | researched by hand (before 3 Dec 2026) | 12 | 17 | 4.87 | 2.04 | 4 (24 %) | 100 % | 85 % of 69 |
+| control | fuel | bog | 2 | 3 | 2.82 | 1 | 1 (33 %) | 100 % | 100 % of 9 |
+| control | fuel | grass | 2 | 3 | 2.35 | 1.7 | 1 (33 %) | 100 % | 84 % of 50 |
+| control | fuel | heath | 7 | 10 | 3.44 | 1.04 | 3 (30 %) | 100 % | 84 % of 57 |
+| control | fuel | pine | 3 | 4 | 12.62 | 9.07 | 1 (25 %) | 100 % | 50 % of 2 |
+
+## The fires researched by hand, four generations of definitions
+
 
 Every figure except the suppression column compares the **unsuppressed** model with a fire that was fought, at least in part. Four generations of scenario definitions run on the same inputs: **first** as first published (commit 2de19a1), **1 Dec** after the first comparison (2ce9ce1: conifer forest as fuel model 2), **3 Dec** as on `main` before this round (b0e696e: barriers, surface spotting, CORINE forest type), and **now** as shipped (ditches and drains no longer barriers, live fuel from satellite greenness, curing, spotting from torching trees). *Tuning* fires may be used to choose definitions; *control* fires never are and were run once with frozen definitions.
 
-## Published criteria, evaluated
+### Published criteria, evaluated
 
 From SPREAD_MODEL.md, "When the label could change". Only control fires count; tuning fires are shown for comparison.
 
@@ -15,7 +48,7 @@ From SPREAD_MODEL.md, "When the label could change". Only control fires count; t
 | Outer bound | unfavourable reaches ≥ 90 % of dated detections by the overpass and exceeds ≥ 90 % of reported areas | detections 82 % (first 3 h 75 %); above 100 % of reports | detections 85 % (first 3 h 72 %); above 100 % of reports |
 | Progression | ≥ 5 fires with mapped perimeters over time | none available | none available |
 
-## Fires
+### Fires
 
 | Fire | Set | Documented outbreak (UTC) | Model start (UTC) | Start location | EFFIS scar | Official area | Greenness | Weather over the run (reanalysis) |
 | --- | --- | --- | --- | --- | ---: | ---: | ---: | --- |
@@ -42,7 +75,7 @@ From SPREAD_MODEL.md, "When the label could change". Only control fires count; t
 | Hohes Venn, Eupen (BE) 2023 | control | 2023-05-29 15:30 | same | inferred: upwind end of the scar (50.59512, 6.18897) | 151 ha | 170 ha | 0.63 (composite 2023-05-09) | wind 18 km/h, gusts 34.7 km/h, 9.7 °C, 70.3 % |
 | Babben-Birkwalde 2025 | control | 2025-07-01 10:28 | same | inferred: upwind end of the scar (51.69834, 13.7419) | 13 ha | 14 ha | 0.56 (composite 2025-06-10) | wind 5.7 km/h, gusts 16.5 km/h, 28.5 °C, 27.3 % |
 
-## Modelled area at the times for which an area was reported
+### Modelled area at the times for which an area was reported
 
 Model area in hectares, and in brackets the factor between model and report (below 1: the model burned less). "With fire-fighting" is the base scenario now with the fixed standard response (two engines after 15 minutes, six more after an hour; README.md); it is not part of any criterion.
 
@@ -116,7 +149,7 @@ What was reported, and by whom:
 - Hohes Venn, Eupen (BE) 2023, 12.7 h: 180 ha in a report published 06:12 CEST on 30 May (top agrar).
 - Babben-Birkwalde 2025, 10.22 h: 13 ha, 'unchanged', Nordkurier report updated 22:41 CEST.
 
-## Error of the modelled area
+### Error of the modelled area
 
 Mean absolute logarithmic error over the timed reports, every fire weighted equally; the "typical factor" is its exponential (2 means: off by a factor of two, in either direction). The bias factor is above 1 when the model burns more than was reported.
 
@@ -129,7 +162,7 @@ Mean absolute logarithmic error over the timed reports, every fire weighted equa
 | With fire-fighting (now) | tuning | 15 | 18.08 | 0.06 | 3 of 15 | 3 of 15 | 0 of 15 |
 | With fire-fighting (now) | control | 17 | 24.69 | 0.05 | 3 of 17 | 3 of 17 | 3 of 17 |
 
-## Area by model hour
+### Area by model hour
 
 | Fire | Scenario | 1 h | 3 h | 6 h | 12 h |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -222,7 +255,7 @@ Mean absolute logarithmic error over the timed reports, every fire weighted equa
 | Babben-Birkwalde 2025 | Unfavourable 3 Dec | 5.3 ha | 34 ha | 225 ha | 685 ha |
 | Babben-Birkwalde 2025 | Unfavourable now | 6.1 ha | 41 ha | 249 ha | 739 ha |
 
-## Shape and direction against the final scar
+### Shape and direction against the final scar
 
 At the reference time of each fire (the last timed report). "Scar covered" is the share of the EFFIS scar the model has reached; "inside scar" is the share of the modelled area that lies on the scar; the direction error is the angle between the bearings from the start to the centre of the scar and to the centre of the modelled area. Where the start is inferred from the scar, agreement in direction is partly built in.
 
@@ -251,7 +284,7 @@ At the reference time of each fire (the last timed report). "Scar covered" is th
 | Hohes Venn, Eupen (BE) 2023 | 12.7 h | 52 % / 87 % / 28° | 100 % / 29 % / 37° | 91 % / 18 % / 38° | 100 % / 2 % / 23° | not within 13 h → after 1.8 h | after 2.3 h |
 | Babben-Birkwalde 2025 | 10.22 h | 96 % / 12 % / 0° | 99 % / 10 % / 1° | 100 % / 2 % / 15° | 99 % / 2 % / 15° | after 4.2 h → after 3.8 h | after 0.4 h |
 
-## Timing against dated satellite detections
+### Timing against dated satellite detections
 
 Each satellite overpass that detected the fire (NASA FIRMS yearly country files: MODIS about 1 km, VIIRS S-NPP 375 m) marks places the fire had reached by then. Only detections on or within 500 m of the EFFIS scar are used; a detection that set the model start (PROTOCOL.md) is not counted. "Reached" is the share of those detections the model has reached, within half a pixel, by the time of the overpass; the lag is the median time by which the model arrives after the overpass (negative: before; "never" when the model does not get there within the run). A detection marks heat somewhere within its pixel, possibly burning-out ground behind the front, and a fire that was fought can be detected where an unsuppressed model would long have passed.
 
@@ -309,7 +342,7 @@ Each satellite overpass that detected the fire (NASA FIRMS yearly country files:
 | Hohes Venn, Eupen (BE) 2023 | 2023-05-30 01:39 | VIIRS | 10.2 | 7 | 71 % → 100 % | 100 % → 100 % | -9.4 |
 | Babben-Birkwalde 2025 | 2025-07-01 11:21 | VIIRS | 0.9 | 2 | 50 % → 50 % | 50 % → 50 % | -0.9 |
 
-## Sensitivity: station wind instead of reanalysis
+### Sensitivity: station wind instead of reanalysis
 
 Wind speed, direction and gusts from a nearby DWD station (hourly means of 10-minute values, the highest gust of the hour) replace the reanalysis; temperature and humidity stay. Definitions as shipped now. Not part of the error table above.
 
