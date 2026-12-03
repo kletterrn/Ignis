@@ -93,6 +93,9 @@ function initMap() {
     });
     // No style.load dependency: style diffing can remove overlays without firing it.
     map.once('load',()=>changeBasemap($('basemap').value));
+    // Overpass panel for the map centre, recalculated when the map comes to rest.
+    let coverageTimer=null;const coverageUpdate=()=>{clearTimeout(coverageTimer);coverageTimer=setTimeout(()=>{const c=map.getCenter();window.IgnisCoverage?.renderPanel(c.lat,c.lng);},1200);};
+    map.on('moveend',coverageUpdate);map.once('load',coverageUpdate);
       map.on('click','zone-fill',event=>{
         const pointLayers=['hotspots','high-fire','clusters'].filter(id=>map.getLayer(id));
         if(pointLayers.length && map.queryRenderedFeatures(event.point,{layers:pointLayers}).length) return;
@@ -139,6 +142,15 @@ function selectObservation(o) {
   const evidence=element('div','verification-evidence');
   evidence.append(element('strong','',industrial(o)?'Industriekontext · keine Brandbestätigung':verificationLabel(o.verification)),element('p','',o.verification_detail||'Kein zusätzlicher Abgleich verfügbar.'),element('p','','Kein bestätigter Waldbrand. Prüfe offizielle Meldungen. Das Satellitenbild ist kein Livebild.'));
   content.append(evidence);
+  // How far the satellite picture supports the hint: repeated detections, later scans without a hint, clouds.
+  const trustBox=element('div','trust-box');trustBox.append(element('strong','','Wie belastbar ist der Hinweis?'),element('p','','Überflüge und Bewölkung werden geprüft …'));content.append(trustBox);
+  window.IgnisCoverage?.trust(o,observations,selectedSources).then(info=>{
+    const lines=[element('strong','',info.label),element('p','',info.detail)];
+    if(info.cloudAtDetection!=null)lines.push(element('p','',`Bewölkung zur Erkennungszeit laut Modell: ${Math.round(info.cloudAtDetection)} %.`));
+    if(info.next)lines.push(element('p','',`Nächster Überflug der angezeigten Quellen: ${window.IgnisCoverage.describe(info.next)}.`));
+    if(info.note)lines.push(element('p','',info.note));
+    trustBox.replaceChildren(...lines);
+  }).catch(()=>{trustBox.replaceChildren(element('strong','','Wie belastbar ist der Hinweis?'),element('p','','Überflugdaten derzeit nicht verfügbar.'));});
   window.IgnisForecast?.offerObservation(content,o);window.IgnisForecast?.observationSelected(o);
   popup=new maplibregl.Popup({offset:12,maxWidth:'320px'}).setLngLat(coordinates).setDOMContent(content).addTo(map);
 }

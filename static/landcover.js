@@ -6,6 +6,10 @@
   const SHRUB = new Set(['heath', 'scrub', 'shrubbery', 'fell', 'tundra']);
   const PLACES = new Set(['city', 'town', 'suburb', 'village', 'hamlet']);
   const ROADS = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary']);
+  // Linear features that interrupt fuel but are narrower than a model cell, with an assumed
+  // vegetation-free width in metres (paved or ballasted width, open water; verges count as fuel).
+  // Assumptions from typical German cross-sections, not mapped widths: OpenStreetMap rarely records them.
+  const BARRIER_WIDTH = {motorway: 25, trunk: 15, primary: 10, secondary: 8, tertiary: 6, minor: 5, service: 4, track: 3, rail: 8, river: 15, canal: 15, stream: 3, drain: 2, ditch: 1.5};
   // Cover classes: 0 cannot burn, 1 grassland, 2 arable land, 3 heath / scrub / bog, 5 forest.
   // The second number is the paint order: later classes overwrite earlier ones.
   function classify(layer, properties) {
@@ -123,7 +127,7 @@
   // One decoded tile → land-cover areas (closed rings in lon/lat, with class and paint order), named places
   // and main traffic routes.
   function tileCover(bytes, zoom, x, y) {
-    const layers = decodeTile(bytes, ['landcover', 'landuse', 'water', 'place', 'transportation', 'transportation_name']), areas = [], places = [], routes = [];
+    const layers = decodeTile(bytes, ['landcover', 'landuse', 'water', 'waterway', 'place', 'transportation', 'transportation_name']), areas = [], places = [], routes = [], barriers = [];
     for (const [name, layer] of Object.entries(layers)) {
       const convert = point => lonLat(x + point[0] / layer.extent, y + point[1] / layer.extent, zoom);
       for (const feature of layer.features) {
@@ -133,6 +137,13 @@
             const [lon, lat] = convert(point); places.push({name: String(label).slice(0, 80), kind: feature.properties.class, lon, lat});
           }
           continue;
+        }
+        if ((name === 'transportation' || name === 'waterway') && feature.type === 2 && feature.properties.brunnel !== 'tunnel') {
+          // Roads, tracks, railways and watercourses as barriers; tunnels and culverts do not interrupt fuel.
+          const kind = feature.properties.class, rail = kind === 'rail' && (!feature.properties.subclass || feature.properties.subclass === 'rail');
+          const widthM = kind === 'rail' ? (rail ? BARRIER_WIDTH.rail : 0) : BARRIER_WIDTH[kind] || 0, lines = feature.lines.filter(line => line.length >= 2);
+          if (widthM && lines.length) barriers.push({kind, widthM, lines: lines.map(line => line.map(convert))});
+          if (name === 'waterway') continue;
         }
         if (name === 'transportation' || name === 'transportation_name') {
           // Numbered or named main roads (from the label layer) and railways, as lines in lon/lat.
@@ -146,8 +157,38 @@
         if (kind) areas.push({cover: kind[0], rank: kind[1], lines: feature.lines.filter(line => line.length >= 4).map(line => line.map(convert))});
       }
     }
-    return {areas, places, routes};
+    return {areas, places, routes, barriers};
   }
-  const api = {classify, decodeTile, tileXY, lonLat, tileRange, tileCover};
+  // Forest type from CORINE Land Cover 5 ha (2018) for Germany, as rendered by the WMS of the Federal
+  // Agency for Cartography and Geodesy (BKG; Datenlizenz Deutschland – Namensnennung 2.0). The map has
+  // no class values, so the legend colours are read back: 311 broadleaf forest → 4, 312 coniferous and
+  // 313 mixed forest → 5. Anti-aliased edge pixels match no colour and count as unknown (0).
+  const FOREST_WMS = 'https://sgx.geodatenzentrum.de/wms_clc5_2018';
+  const FOREST_COLOURS = [[2, 197, 0, 4], [0, 141, 111, 5], [1, 141, 0, 5]];
+  function forestTypeUrl(grid, size) {
+    const [west, south, east, north] = grid.bounds();
+    return `${FOREST_WMS}?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=clc5&STYLES=&CRS=EPSG:4326&BBOX=${[south, west, north, east].map(v => v.toFixed(6)).join(',')}&WIDTH=${size}&HEIGHT=${size}&FORMAT=image/png`;
+  }
+  function forestTypeOf(r, g, b) {
+    for (const [cr, cg, cb, type] of FOREST_COLOURS) if (Math.abs(r - cr) <= 6 && Math.abs(g - cg) <= 6 && Math.abs(b - cb) <= 6) return type;
+    return 0;
+  }
+  // Per grid cell: 4, 5 or 0, from `pixels` (RGBA, `channels` per pixel) of a size × size picture of the
+  // grid's bounds, north up. An unmatched pixel takes the type of a matching direct neighbour, if any.
+  function forestTypeGrid(grid, pixels, size, channels = 4) {
+    const types = new Uint8Array(grid.size), [west, south, east, north] = grid.bounds();
+    const at = (x, y) => { if (x < 0 || y < 0 || x >= size || y >= size) return 0; const k = (y * size + x) * channels; return channels === 4 && pixels[k + 3] < 128 ? 0 : forestTypeOf(pixels[k], pixels[k + 1], pixels[k + 2]); };
+    for (let j = 0; j < grid.ny; j++) for (let i = 0; i < grid.nx; i++) {
+      const [lon, lat] = grid.lonLat(i, j), x = Math.floor((lon - west) / (east - west) * size), y = Math.floor((north - lat) / (north - south) * size);
+      types[j * grid.nx + i] = at(x, y) || at(x - 1, y) || at(x + 1, y) || at(x, y - 1) || at(x, y + 1);
+    }
+    return types;
+  }
+  // Date of an OpenFreeMap tile set from its address (planet/20261122_124456_pt/...), or null.
+  function tileSetDate(url) {
+    const match = /\/(\d{4})(\d{2})(\d{2})_\d{6}/.exec(String(url || ''));
+    return match ? `${match[1]}-${match[2]}-${match[3]}` : null;
+  }
+  const api = {BARRIER_WIDTH, FOREST_WMS, forestTypeUrl, forestTypeOf, forestTypeGrid, tileSetDate, classify, decodeTile, tileXY, lonLat, tileRange, tileCover};
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.IgnisLandCover = api;
 })(typeof window !== 'undefined' ? window : globalThis);

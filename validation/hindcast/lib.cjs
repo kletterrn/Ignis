@@ -116,11 +116,20 @@ async function loadCover(grid) {
     const key = `${range.zoom}/${x}/${y}`;
     if (!coverTiles.has(key)) {
       const bytes = await cachedFile(path.join(CACHE, 'openfreemap', version, range.zoom + '', x + '', y + '.pbf'), url.replace('{z}', range.zoom).replace('{x}', x).replace('{y}', y), true);
-      coverTiles.set(key, bytes.length ? landcover.tileCover(new Uint8Array(bytes), range.zoom, x, y) : {areas: [], places: [], routes: []});
+      coverTiles.set(key, bytes.length ? landcover.tileCover(new Uint8Array(bytes), range.zoom, x, y) : {areas: [], places: [], routes: [], barriers: []});
     }
     parts.push(coverTiles.get(key));
   }
-  return {areas: parts.flatMap(part => part.areas).sort((a, b) => a.rank - b.rank), places: parts.flatMap(part => part.places), routes: parts.flatMap(part => part.routes)};
+  return {areas: parts.flatMap(part => part.areas).sort((a, b) => a.rank - b.rank), places: parts.flatMap(part => part.places), routes: parts.flatMap(part => part.routes), barriers: parts.flatMap(part => part.barriers)};
+}
+
+// ---- forest type: CORINE Land Cover 5 ha (2018) from the BKG WMS, as in the browser -------------
+async function loadForestType(grid) {
+  const size = Math.min(1024, Math.max(64, grid.nx)), url = landcover.forestTypeUrl(grid, size);
+  const key = url.replace(/^.*BBOX=/, '').replace(/[^0-9.,]+/g, '_').replace(/[.,]/g, '_');
+  const image = decodePng(await cachedFile(path.join(CACHE, 'clc5', key + '.png'), url, true));
+  if (image.width !== size || image.height !== size) throw new Error('Unexpected forest-type picture');
+  return landcover.forestTypeGrid(grid, image.pixels, size, image.channels);
 }
 
 // ---- weather: Open-Meteo historical archive (reanalysis), hourly, UTC ---------------------------
@@ -140,17 +149,67 @@ async function loadWeather(fireCase, startMs, horizonHours) {
   return hourly.time.map((time, k) => ({time: Date.parse(time + ':00Z'), temp: hourly.temperature_2m[k], humidity: hourly.relative_humidity_2m[k], rain: hourly.precipitation[k], wind: hourly.wind_speed_10m[k], windFrom: hourly.wind_direction_10m[k], gust: hourly.wind_gusts_10m?.[k]}));
 }
 
+// ---- dated satellite detections: NASA FIRMS yearly country files, which need no key -------------
+// MODIS (Terra, Aqua; about 1 km pixels) and VIIRS S-NPP (375 m). NOAA-20 is not in the country files.
+// The subset near a fire is kept in inputs/ so the comparison can be repeated without the download.
+const FIRMS_PRODUCTS = [{id: 'modis', name: 'MODIS', radiusM: 500}, {id: 'viirs-snpp', name: 'VIIRS S-NPP', radiusM: 200}];
+async function loadDetections(fireCase, rings) {
+  const file = path.join(INPUTS, `detections-${fireCase.id}.json`);
+  if (fs.existsSync(file)) return JSON.parse(fs.readFileSync(file, 'utf8'));
+  const startMs = Date.parse(fireCase.startUtc), year = new Date(startMs).getUTCFullYear(), country = fireCase.country || 'Germany';
+  const lons = rings.flat().map(point => point[0]), lats = rings.flat().map(point => point[1]);
+  const box = [Math.min(...lons) - .03, Math.min(...lats) - .02, Math.max(...lons) + .03, Math.max(...lats) + .02], from = startMs - 3 * 24 * HOUR, to = startMs + 3 * 24 * HOUR;
+  const detections = [];
+  for (const product of FIRMS_PRODUCTS) {
+    const name = `${product.id}_${year}_${country}.csv`, text = await cachedFile(path.join(CACHE, 'firms', name), `https://firms.modaps.eosdis.nasa.gov/data/country/${product.id}/${year}/${name}`);
+    if (!text.trim()) continue; // no file for this country and year
+    const [header, ...rows] = text.trim().split(/\r?\n/), columns = header.split(','), at = key => columns.indexOf(key);
+    for (const row of rows) {
+      const cells = row.split(','), lat = Number(cells[at('latitude')]), lon = Number(cells[at('longitude')]), clock = cells[at('acq_time')].padStart(4, '0');
+      const time = Date.parse(`${cells[at('acq_date')]}T${clock.slice(0, 2)}:${clock.slice(2)}:00Z`);
+      if (lon < box[0] || lon > box[2] || lat < box[1] || lat > box[3] || time < from || time > to) continue;
+      detections.push({lat, lon, time: new Date(time).toISOString(), product: product.id, confidence: cells[at('confidence')], frp: Number(cells[at('frp')])});
+    }
+  }
+  const output = {source: 'NASA FIRMS, yearly country archive files (https://firms.modaps.eosdis.nasa.gov/country/), MODIS Collection 6.1 and VIIRS S-NPP 375 m; NASA open data, please cite FIRMS', box, detections: detections.sort((a, b) => a.time.localeCompare(b.time))};
+  fs.mkdirSync(INPUTS, {recursive: true});
+  fs.writeFileSync(file, JSON.stringify(output));
+  return output;
+}
+// Overpasses that saw the fire: detections on or within 500 m of the scar, grouped by overpass time.
+function overpasses(reference, data, startMs) {
+  const {grid, scar} = reference, reach = Math.ceil(500 / grid.cell), passes = new Map();
+  for (const item of data.detections) {
+    const ci = Math.round(grid.col(item.lon)), cj = Math.round(grid.row(item.lat));
+    let near = false;
+    for (let j = Math.max(0, cj - reach); j <= Math.min(grid.ny - 1, cj + reach) && !near; j++) for (let i = Math.max(0, ci - reach); i <= Math.min(grid.nx - 1, ci + reach); i++) if (scar[j * grid.nx + i] && Math.hypot(i - ci, j - cj) <= reach) { near = true; break; }
+    if (!near) continue;
+    const key = item.time + '|' + item.product;
+    if (!passes.has(key)) passes.set(key, {time: item.time, product: item.product, hours: Math.round((Date.parse(item.time) - startMs) / 360000) / 10, points: []});
+    passes.get(key).points.push(item);
+  }
+  return [...passes.values()].sort((a, b) => a.time.localeCompare(b.time));
+}
+// For one overpass: share of its detections the run has reached by then, and the median lag (h) of the
+// model behind the observation (positive: the model arrives later; null when the model never arrives).
+function timing(run, pass) {
+  const radius = FIRMS_PRODUCTS.find(product => product.id === pass.product).radiusM, minutes = pass.hours * 60;
+  const arrivals = pass.points.map(point => spread.earliestNear(run.grid, run.arrival, point.lon, point.lat, radius)).sort((a, b) => a - b);
+  const median = arrivals[Math.floor((arrivals.length - 1) / 2)];
+  return {reachedShare: Math.round(arrivals.filter(value => value <= minutes).length / arrivals.length * 100) / 100, medianLagHours: Number.isFinite(median) ? Math.round((median - minutes) / 6) / 10 : null};
+}
+
 // ---- burn scar: EFFIS burnt-area perimeters ----------------------------------------------------
 async function loadPerimeter(fireCase) {
   const file = path.join(INPUTS, `perimeter-${fireCase.id}.geojson`);
   if (fs.existsSync(file)) return JSON.parse(fs.readFileSync(file, 'utf8'));
   const [lon, lat] = fireCase.effis.near, box = [lon - .35, lat - .25, lon + .35, lat + .25].map(v => v.toFixed(4)).join(',');
-  const url = `https://maps.effis.emergency.copernicus.eu/effis?service=WFS&version=1.1.0&request=GetFeature&typename=ms:modis.ba.poly.${fireCase.effis.year}&bbox=${box}&outputFormat=geojson`;
-  const body = JSON.parse(await cachedFile(path.join(CACHE, 'effis', `${fireCase.effis.year}_${box.replace(/[^0-9]+/g, '_')}.json`), url));
+  const layer = fireCase.effis.layer || `modis.ba.poly.${fireCase.effis.year}`, url = `https://maps.effis.emergency.copernicus.eu/effis?service=WFS&version=1.1.0&request=GetFeature&typename=ms:${layer}&bbox=${box}&outputFormat=geojson`;
+  const body = JSON.parse(await cachedFile(path.join(CACHE, 'effis', `${layer}_${box.replace(/[^0-9]+/g, '_')}.json`), url));
   const features = body.features.filter(feature => fireCase.effis.ids.includes(String(feature.properties.id)));
   if (features.length !== fireCase.effis.ids.length) throw new Error(`EFFIS perimeter not found for ${fireCase.id}`);
   const keep = ['id', 'FIREDATE', 'FINALDATE', 'LASTUPDATE', 'COUNTRY', 'PROVINCE', 'COMMUNE', 'AREA_HA', 'BROADLEA', 'CONIFER', 'MIXED', 'TRANSIT', 'OTHERNATLC', 'AGRIAREAS'];
-  const collection = {type: 'FeatureCollection', source: `EFFIS burnt areas, layer modis.ba.poly.${fireCase.effis.year} (© European Union, European Forest Fire Information System; https://forest-fire.emergency.copernicus.eu/)`,
+  const collection = {type: 'FeatureCollection', source: `EFFIS burnt areas, layer ${layer} (© European Union, European Forest Fire Information System; https://forest-fire.emergency.copernicus.eu/)`,
     features: features.map(feature => ({type: 'Feature', properties: Object.fromEntries(keep.filter(key => key in feature.properties).map(key => [key, feature.properties[key]])), geometry: feature.geometry}))};
   fs.mkdirSync(INPUTS, {recursive: true});
   fs.writeFileSync(file, JSON.stringify(collection));
@@ -233,6 +292,12 @@ function timeToArea(run, targetHa, horizonMin) {
 async function hindcast(fireCase, scenarioList, options = {}) {
   const horizon = options.horizonHours || fireCase.horizonHours || 12, horizonMin = horizon * 60, startMs = Date.parse(fireCase.startUtc);
   const perimeter = await loadPerimeter(fireCase), rings = ringsOf(perimeter), series = await loadWeather(fireCase, startMs, Math.max(horizon, 48));
+  // Sensitivity only: wind, direction and gusts from a nearby DWD station (inputs/station-<id>.json, made by
+  // station_wind.py) replace the reanalysis where the station has an hour; temperature and humidity stay.
+  if (options.stationWind && fireCase.stationWind) {
+    const station = new Map(JSON.parse(fs.readFileSync(path.join(INPUTS, fireCase.stationWind.file), 'utf8')).series.map(item => [Date.parse(item.time), item]));
+    for (const sample of series) { const item = station.get(sample.time); if (item) Object.assign(sample, {wind: item.windKmh, windFrom: item.windFromDeg, gust: item.gustKmh ?? sample.gust}); }
+  }
   const forest = fireCase.forest || 5, crops = scenarios.cropsBurn(fireCase.crops || 'auto', startMs);
   // Cells that can burn under the same land-cover rules as the model run (scenarioPass in static/scenarios.js).
   const burnable = async grid => { const classes = new Uint8Array(grid.size).fill(1); for (const area of (await loadCover(grid)).areas) spread.rasterize(grid, classes, area.lines, area.cover === 5 ? forest : area.cover); return classes.map(value => value !== 0 && (value !== 2 || crops) ? 1 : 0); };
@@ -240,7 +305,7 @@ async function hindcast(fireCase, scenarioList, options = {}) {
   origin.radiusM = fireCase.ignition.radiusM ?? 30;
   const hours = Object.fromEntries(scenarioList.map(scenario => [scenario.key, scenarios.scenarioHours(series, startMs, horizon, scenario)]));
   const fallbacks = [];
-  const context = {origin, hours, horizonMin, forest, crops, fuel: 'auto', loadCover, loadElevation, maxHalfM: options.maxHalfM,
+  const context = {origin, hours, horizonMin, forest, crops, fuel: 'auto', loadCover, loadElevation, loadForestType: fireCase.forestMap === false ? undefined : loadForestType, maxHalfM: options.maxHalfM,
     onFallback: (kind, error) => { if (options.strict !== false) throw error; fallbacks.push(kind); }};
   const runs = {};
   for (const scenario of scenarioList) runs[scenario.key] = await scenarios.scenarioRun(context, scenario);
@@ -250,18 +315,23 @@ async function hindcast(fireCase, scenarioList, options = {}) {
   const mean = key => Math.round(weather.reduce((sum, sample) => sum + sample[key], 0) / weather.length * 10) / 10;
   const result = {id: fireCase.id, name: fireCase.name, role: fireCase.role, startUtc: fireCase.startUtc, horizonHours: horizon,
     ignition: {lon: origin.lon, lat: origin.lat, radiusM: origin.radiusM, basis: fireCase.ignition.lon !== undefined ? 'documented or chosen: ' + fireCase.ignition.basis : `inferred: upwind end of the burnable part of the scar for the mean wind of the first six hours (towards ${origin.windToDeg}°)`},
-    scar: {effisHa: scarHa, officialHa: fireCase.officialHa ?? null, forestCountedAs: forest === 5 ? 'conifer / mixed' : 'broadleaf'},
+    scar: {effisHa: scarHa, officialHa: fireCase.officialHa ?? null, forestCountedAs: (fireCase.forestMap === false ? '' : 'CORINE 2018 type where mapped, otherwise ') + (forest === 5 ? 'conifer / mixed' : 'broadleaf')},
     weather: {windKmh: mean('wind'), gustKmh: mean('gust'), tempC: mean('temp'), humidity: mean('humidity'), rainMm: Math.round(weather.reduce((sum, sample) => sum + (sample.rain || 0), 0) * 10) / 10, windToDeg: Math.round(meanWindTo(series, startMs, Math.min(horizon, 12))), fineFuelMoistureStart: Math.round(first[0].moisture.d1 * 10) / 10},
     fallbacks, scenarios: {}};
+  // Dated satellite detections of the fire: overpasses within the run, and detections before the stated start.
+  const detected = fireCase.detections === false ? null : await loadDetections(fireCase, rings), passes = detected ? overpasses(reference, detected, startMs) : [];
+  const timed = passes.filter(pass => pass.hours > 0 && pass.hours <= horizon);
+  result.detections = detected ? {overpassesInRun: timed.length, beforeStart: passes.filter(pass => pass.hours <= 0).map(pass => ({time: pass.time, product: pass.product, count: pass.points.length}))} : null;
   for (const scenario of scenarioList) {
     const run = runs[scenario.key], reach = timeToArea(run, scarHa, horizonMin);
-    result.scenarios[scenario.key] = {gridCellM: run.grid.cell, gridKm: Math.round(run.grid.nx * run.grid.cell / 100) / 10, crownFire: run.crownFire, reachedEdge: run.reachedEdge, burnableIgnition: run.burnableIgnition > 0,
+    result.scenarios[scenario.key] = {gridCellM: run.grid.cell, gridKm: Math.round(run.grid.nx * run.grid.cell / 100) / 10, crownFire: run.crownFire, reachedEdge: run.reachedEdge, burnableIgnition: run.burnableIgnition > 0, forestTypedShare: run.forestShare === null ? null : Math.round(run.forestShare * 100) / 100, barriers: run.barrierCount, heldCrossings: run.held, spotFires: run.spots,
       headRateStartMPerMin: run.start ? Math.round(run.start.rosMPerMin * 100) / 100 : 0,
       minutesToScarArea: reach, atScarArea: reach ? compare(reference, run, reach, origin) : null,
       at: times.map(value => compare(reference, run, value * 60, origin)),
+      progression: timed.map(pass => ({time: pass.time, product: pass.product, hours: pass.hours, count: pass.points.length, ...timing(run, pass)})),
       checkpoints: (fireCase.checkpoints || []).map(point => { const minutes = spread.earliestNear(run.grid, run.arrival, point.lon, point.lat, point.radiusM || 200); return {name: point.name, observedMin: point.minutesAfterStart, modelMin: Number.isFinite(minutes) ? Math.round(minutes) : null}; })};
   }
   return {result, runs, reference, origin};
 }
 
-module.exports = {ROOT, CACHE, INPUTS, decodePng, loadElevation, loadCover, loadWeather, loadPerimeter, ringsOf, meanWindTo, upwindEnd, referenceGrid, compare, areaAt, timeToArea, hindcast, fire, spread, scenarios};
+module.exports = {ROOT, CACHE, INPUTS, FIRMS_PRODUCTS, decodePng, loadElevation, loadCover, loadForestType, loadDetections, overpasses, timing, loadWeather, loadPerimeter, ringsOf, meanWindTo, upwindEnd, referenceGrid, compare, areaAt, timeToArea, hindcast, fire, spread, scenarios};
