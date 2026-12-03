@@ -25,6 +25,8 @@ arrival time per 300 m cell. "Best possible on the grid" is the mapped perimeter
 | --- | --- | --- | --- |
 | first prompt, hrrr weather, final-a | 142 ha, x0.50, covered 18%, Dice 0.24 | 227 ha, x0.67, covered 25%, Dice 0.30 | 467 ha, x1.10, covered 41%, Dice 0.39 |
 | refined prompt, hrrr weather, final-a | 126 ha, x0.44, covered 12%, Dice 0.17 | 189 ha, x0.55, covered 16%, Dice 0.20 | 459 ha, x1.08, covered 31%, Dice 0.30 |
+| first prompt, hrrr weather, final-b | 152 ha, x0.53, covered 20%, Dice 0.27 | 242 ha, x0.71, covered 28%, Dice 0.33 | 551 ha, x1.30, covered 51%, Dice 0.45 |
+| refined prompt, hrrr weather, final-b | 162 ha, x0.56, covered 17%, Dice 0.21 | 234 ha, x0.69, covered 21%, Dice 0.25 | 486 ha, x1.14, covered 37%, Dice 0.34 |
 | best possible on the grid | x1.00, Dice 0.91 | x0.98, Dice 0.91 | x0.95, Dice 0.91 |
 
 ## Bug Fire, 8 August 2026 (test fire, after the training cut-off)
@@ -33,6 +35,8 @@ arrival time per 300 m cell. "Best possible on the grid" is the mapped perimeter
 | --- | --- | --- | --- |
 | first prompt, hrrr weather, final-a | 260 ha, x0.26, covered 26%, Dice 0.41 | 369 ha, x0.22, covered 22%, Dice 0.36 | 950 ha, x0.36, covered 34%, Dice 0.50 |
 | refined prompt, hrrr weather, final-a | 144 ha, x0.14, covered 14%, Dice 0.24 | 216 ha, x0.13, covered 12%, Dice 0.22 | 675 ha, x0.26, covered 23%, Dice 0.36 |
+| first prompt, hrrr weather, final-b | 203 ha, x0.20, covered 20%, Dice 0.34 | 301 ha, x0.18, covered 18%, Dice 0.30 | 813 ha, x0.31, covered 29%, Dice 0.45 |
+| refined prompt, hrrr weather, final-b | 126 ha, x0.13, covered 12%, Dice 0.22 | 198 ha, x0.12, covered 12%, Dice 0.21 | 549 ha, x0.21, covered 20%, Dice 0.33 |
 | best possible on the grid | x1.00, Dice 0.95 | x1.00, Dice 0.96 | x1.00, Dice 0.94 |
 
 ## Summit Fire, 10 July 2026 (test fire, after the training cut-off)
@@ -41,6 +45,8 @@ arrival time per 300 m cell. "Best possible on the grid" is the mapped perimeter
 | --- | --- | --- | --- | --- |
 | first prompt, hrrr weather, final-a | 18 ha, x0.14, covered 0%, Dice 0.00 | 39 ha, x0.12, covered 0%, Dice 0.00 | 575 ha, x0.53, covered 0%, Dice 0.00 | 687 ha, x0.66, covered 0%, Dice 0.00 |
 | refined prompt, hrrr weather, final-a | 36 ha, x0.29, covered 0%, Dice 0.00 | 45 ha, x0.14, covered 0%, Dice 0.00 | 621 ha, x0.57, covered 0%, Dice 0.00 | 774 ha, x0.74, covered 0%, Dice 0.00 |
+| first prompt, hrrr weather, final-b | 22 ha, x0.18, covered 0%, Dice 0.00 | 47 ha, x0.14, covered 0%, Dice 0.00 | 825 ha, x0.76, covered 0%, Dice 0.00 | 991 ha, x0.95, covered 0%, Dice 0.00 |
+| refined prompt, hrrr weather, final-b | 18 ha, x0.14, covered 0%, Dice 0.00 | 27 ha, x0.08, covered 0%, Dice 0.00 | 342 ha, x0.32, covered 0%, Dice 0.00 | 432 ha, x0.41, covered 0%, Dice 0.00 |
 | best possible on the grid | x0.94, Dice 0.88 | x0.97, Dice 0.89 | x0.96, Dice 0.95 | x0.99, Dice 0.95 |
 
 ## Typical miss per prompt
@@ -54,9 +60,9 @@ same job.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | palisades | first prompt | 4 | 2.40 | 2.40 | 76% | 0.45 | x1.52 |
 | palisades | refined prompt | 4 | 1.57 | 1.57 | 71% | 0.55 | x1.32 |
-| bouquet-2026 | first prompt | 1 | 1.49 | 0.72 | 28% | 0.31 | one run |
-| bouquet-2026 | refined prompt | 1 | 1.65 | 0.64 | 20% | 0.22 | one run |
-| bug-2026 | first prompt | 1 | 3.65 | 0.27 | 27% | 0.42 | one run |
-| bug-2026 | refined prompt | 1 | 5.96 | 0.17 | 16% | 0.27 | one run |
-| summit-2026 | first prompt | 1 | 3.61 | 0.28 | 0% | 0.00 | one run |
-| summit-2026 | refined prompt | 1 | 2.76 | 0.36 | 0% | 0.00 | one run |
+| bouquet-2026 | first prompt | 2 | 1.50 | 0.75 | 30% | 0.33 | x1.10 |
+| bouquet-2026 | refined prompt | 2 | 1.54 | 0.70 | 22% | 0.24 | x1.19 |
+| bug-2026 | first prompt | 2 | 4.04 | 0.25 | 25% | 0.39 | x1.22 |
+| bug-2026 | refined prompt | 2 | 6.33 | 0.16 | 16% | 0.26 | x1.15 |
+| summit-2026 | first prompt | 2 | 3.14 | 0.32 | 0% | 0.00 | x1.32 |
+| summit-2026 | refined prompt | 2 | 3.76 | 0.27 | 0% | 0.00 | x1.81 |
