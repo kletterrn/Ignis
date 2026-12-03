@@ -180,8 +180,7 @@ def demo(label, repeat_label=None):
         if repeat_label:
             again = json.loads((HERE / 'runs' / repeat_label / f'palisades__{weather}__grid.json').read_text(encoding='utf-8'))
             out['repeat'] = score_answer(field, obs, again); out['repeat_run'] = again['run']
-        (ROOT / f'static/demo/palisades/claude_refined_{weather}.json').write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')) + '
-', encoding='utf-8')
+        (ROOT / f'static/demo/palisades/claude_refined_{weather}.json').write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')) + chr(10), encoding='utf-8')
         print('demo file', weather, {m: (s['model_ha'], s['dice']) for m, s in out['score'].items()})
 
 

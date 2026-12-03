@@ -125,6 +125,80 @@
      "stated_ha": 2648
     }
    }
+  },
+  {
+   "case": "palisades",
+   "weather": "hrrr",
+   "method": "grid",
+   "label": "dev1",
+   "file": "validation/palisades/runs/dev1/palisades__hrrr__grid.json",
+   "model": "claude-fable-5-2",
+   "checks": [
+    "ok"
+   ],
+   "score": {
+    "221": {
+     "hours_used": 3.68,
+     "model_ha": 450,
+     "ratio": 1.44,
+     "covered_share": 0.66,
+     "dice": 0.54,
+     "sea_ha_removed": 0
+    },
+    "287": {
+     "hours_used": 4.78,
+     "model_ha": 621,
+     "ratio": 1.22,
+     "covered_share": 0.7,
+     "dice": 0.63,
+     "sea_ha_removed": 0
+    },
+    "467": {
+     "hours_used": 7.78,
+     "model_ha": 1178,
+     "ratio": 1.0,
+     "covered_share": 0.6,
+     "dice": 0.6,
+     "sea_ha_removed": 1
+    }
+   }
+  },
+  {
+   "case": "palisades",
+   "weather": "station",
+   "method": "grid",
+   "label": "dev1",
+   "file": "validation/palisades/runs/dev1/palisades__station__grid.json",
+   "model": "claude-fable-5-2",
+   "checks": [
+    "ok"
+   ],
+   "score": {
+    "221": {
+     "hours_used": 3.68,
+     "model_ha": 657,
+     "ratio": 2.11,
+     "covered_share": 0.68,
+     "dice": 0.44,
+     "sea_ha_removed": 0
+    },
+    "287": {
+     "hours_used": 4.78,
+     "model_ha": 837,
+     "ratio": 1.64,
+     "covered_share": 0.68,
+     "dice": 0.51,
+     "sea_ha_removed": 0
+    },
+    "467": {
+     "hours_used": 7.78,
+     "model_ha": 1268,
+     "ratio": 1.07,
+     "covered_share": 0.67,
+     "dice": 0.64,
+     "sea_ha_removed": 1
+    }
+   }
   }
  ]
 }
