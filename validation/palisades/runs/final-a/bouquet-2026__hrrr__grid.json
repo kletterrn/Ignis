@@ -1,0 +1,430 @@
+{
+ "cells": [
+  [
+   21,
+   38,
+   10.0
+  ],
+  [
+   21,
+   39,
+   7.0
+  ],
+  [
+   21,
+   40,
+   4.6
+  ],
+  [
+   21,
+   41,
+   3.5
+  ],
+  [
+   21,
+   42,
+   2.4
+  ],
+  [
+   21,
+   43,
+   3.0
+  ],
+  [
+   21,
+   44,
+   4.0
+  ],
+  [
+   22,
+   37,
+   8.5
+  ],
+  [
+   22,
+   38,
+   5.8
+  ],
+  [
+   22,
+   39,
+   4.1
+  ],
+  [
+   22,
+   40,
+   2.9
+  ],
+  [
+   22,
+   41,
+   1.8
+  ],
+  [
+   22,
+   42,
+   0.6
+  ],
+  [
+   22,
+   43,
+   0.0
+  ],
+  [
+   22,
+   44,
+   3.0
+  ],
+  [
+   22,
+   45,
+   8.0
+  ],
+  [
+   23,
+   35,
+   9.5
+  ],
+  [
+   23,
+   36,
+   7.0
+  ],
+  [
+   23,
+   37,
+   4.8
+  ],
+  [
+   23,
+   38,
+   3.6
+  ],
+  [
+   23,
+   39,
+   2.5
+  ],
+  [
+   23,
+   40,
+   1.3
+  ],
+  [
+   23,
+   41,
+   1.0
+  ],
+  [
+   23,
+   42,
+   0.8
+  ],
+  [
+   23,
+   43,
+   1.4
+  ],
+  [
+   23,
+   44,
+   3.5
+  ],
+  [
+   23,
+   45,
+   6.0
+  ],
+  [
+   24,
+   34,
+   9.0
+  ],
+  [
+   24,
+   35,
+   6.5
+  ],
+  [
+   24,
+   36,
+   4.4
+  ],
+  [
+   24,
+   37,
+   3.1
+  ],
+  [
+   24,
+   38,
+   2.0
+  ],
+  [
+   24,
+   39,
+   1.6
+  ],
+  [
+   24,
+   40,
+   1.8
+  ],
+  [
+   24,
+   41,
+   2.3
+  ],
+  [
+   24,
+   42,
+   2.9
+  ],
+  [
+   24,
+   43,
+   3.2
+  ],
+  [
+   24,
+   44,
+   5.5
+  ],
+  [
+   25,
+   33,
+   9.0
+  ],
+  [
+   25,
+   34,
+   6.2
+  ],
+  [
+   25,
+   35,
+   4.1
+  ],
+  [
+   25,
+   36,
+   2.9
+  ],
+  [
+   25,
+   37,
+   2.5
+  ],
+  [
+   25,
+   38,
+   2.7
+  ],
+  [
+   25,
+   39,
+   3.3
+  ],
+  [
+   25,
+   40,
+   3.8
+  ],
+  [
+   25,
+   41,
+   4.3
+  ],
+  [
+   25,
+   42,
+   5.2
+  ],
+  [
+   25,
+   43,
+   7.5
+  ],
+  [
+   26,
+   32,
+   11.5
+  ],
+  [
+   26,
+   33,
+   6.8
+  ],
+  [
+   26,
+   34,
+   4.2
+  ],
+  [
+   26,
+   35,
+   3.6
+  ],
+  [
+   26,
+   36,
+   3.8
+  ],
+  [
+   26,
+   37,
+   4.2
+  ],
+  [
+   26,
+   38,
+   4.7
+  ],
+  [
+   26,
+   39,
+   5.6
+  ],
+  [
+   26,
+   40,
+   6.5
+  ],
+  [
+   26,
+   41,
+   8.0
+  ],
+  [
+   26,
+   42,
+   10.0
+  ],
+  [
+   27,
+   32,
+   10.9
+  ],
+  [
+   27,
+   33,
+   7.3
+  ],
+  [
+   27,
+   34,
+   6.2
+  ],
+  [
+   27,
+   35,
+   6.3
+  ],
+  [
+   27,
+   36,
+   6.6
+  ],
+  [
+   27,
+   37,
+   7.5
+  ],
+  [
+   27,
+   38,
+   8.0
+  ],
+  [
+   27,
+   39,
+   9.5
+  ],
+  [
+   28,
+   33,
+   10.5
+  ],
+  [
+   28,
+   34,
+   9.5
+  ],
+  [
+   28,
+   35,
+   9.5
+  ],
+  [
+   28,
+   36,
+   10.5
+  ]
+ ],
+ "areas": [
+  {
+   "hours": 1,
+   "area_ha": 36
+  },
+  {
+   "hours": 2.55,
+   "area_ha": 126
+  },
+  {
+   "hours": 3.18,
+   "area_ha": 189
+  },
+  {
+   "hours": 6.9,
+   "area_ha": 459
+  },
+  {
+   "hours": 12,
+   "area_ha": 648
+  }
+ ],
+ "head_direction_deg": 245,
+ "key_assumptions": [
+  "Mid-flame wind for SH5 chaparral (factor 0.55 x 20-ft wind): 11.6 km/h at 14:00, 12.7 at 15:00, 11.2 at 16:00, 9.7 at 17:00, 7.3 at 18:00, then 2-4 km/h from 19:00 onwards. GS2 (factor 0.39) would be 8.2-9.0 km/h in the afternoon, but there is almost no GS2 on the fire's path.",
+  "Rothermel head rate for SH5 at 4 % dead and 70 % live woody moisture: about 1.1, 1.25, 1.05, 0.85 and 0.55 km/h for the five afternoon hours, and 0.1-0.15 km/h at night.",
+  "I applied a factor of about 0.7 to those head rates for broken terrain, the TU2/SH2 patches near the ignition and the majority-of-cell rule. Head rates used: 0.78, 0.87, 0.75, 0.60, 0.39 km/h up to 19:00 (2.6, 2.9, 2.5, 2.0, 1.3 cells/h), then about 0.075 km/h (0.25 cells/h).",
+  "Head distance from the ignition: 0.8 km at 1 h, 2.05 km at 2.55 h, 2.45 km at 3.18 h, 3.2 km at 19:00 (4.73 h), 3.3 km at 6.9 h and 3.7 km at 12 h.",
+  "Length-to-breadth: the reference table gives 5-6.5 at 10-12.7 km/h mid-flame wind. I widened it to an effective 3 because wind direction wobbles between 244 and 250 degrees, the fire runs upslope on both canyon walls, and short-range spotting is likely in chaparral. Flank rate used is about 0.15 km/h (0.5 cells/h) by day and 0.05 km/h at night.",
+  "Backing rate about 0.09 km/h by day. The light wind reversal at 19:00-21:00 (towards 104-113 degrees at 4 km/h) lets the heel creep 1-2 cells east and north-east overnight.",
+  "Route: the ignition cell (TU2, 800 m) lies in the Bouquet Canyon bottom, which drains south-west (r23c42 780 m, r24c41 770 m, r25c36-38 740 m, r26c35 740 m, r27c33-34 720 m). The wind towards 245 degrees is aligned with the canyon, so the head runs down the canyon axis while the flanks climb the walls: the north wall to the 940-1000 m ridge in rows 21-22, the south wall towards 900-1000 m in rows 25-27, columns 37-43.",
+  "A cell is counted about 0.2 h after the front reaches its centre, to respect the majority-of-cell rule. Cells more than about 2.5-3 cells off the axis are left out, as are edge cells the fire would only hold in part.",
+  "Land without wildland fuel: there are no built-up (NB1) or water cells on the path, and the non-fuel tenths are 0-1 throughout, so no building-to-building spread was modelled. The reservoir in rows 12-16 is upwind and not involved. Spotting is limited to 300 m or less and is not used to jump cells.",
+  "Area check (cells x 9 ha): 4 cells at 1 h (2.7 cells long, 1-2 wide); 14 at 2.55 h; 21 at 3.18 h (length about 8.5 cells x width about 3, ellipse about 20 cells); 51 at 6.9 h; 72 at 12 h (length about 13.5 x width about 6, ellipse about 64 cells plus irregular canyon-wall runs)."
+ ],
+ "uncertainty": "I do not recognise this as a specific historical fire; the forecast is from the inputs only. The largest uncertainty is head rate of spread: unadjusted Rothermel SH5 rates would put the head about 4.5 km out by 19:00 instead of 3.2 km, roughly doubling the area, while sheltering in the canyon bottom or sparser real fuels could halve it. The HRRR 3 km wind may not represent canyon channelling: a more westerly or south-westerly local flow would turn the head by 20-30 degrees and shift the footprint 2-4 cells. Live fuel moisture is assumed, not measured; if it is 60 % or less, expect wider flanks and more spotting. Night growth could be near zero given the 30-40 % humidity recovery and light wind. Arrival times are uncertain by about 30 % near the axis and by 1-3 h on the flanks; the 12 h area could plausibly lie between 250 and 1300 ha.",
+ "cells_as_answered": 72,
+ "grid": {
+  "cell_m": 300,
+  "rows": 60,
+  "cols": 60,
+  "row_0": "northern edge",
+  "col_0": "western edge",
+  "cell_centre": "east of ignition [m] = (col - 43) * 300; north of ignition [m] = (22 - row) * 300",
+  "west_edge_lon": -118.54434,
+  "east_edge_lon": -118.34777,
+  "south_edge_lat": 34.46066,
+  "north_edge_lat": 34.62254
+ },
+ "ignition_cell": [
+  22,
+  43
+ ],
+ "case": "bouquet-2026",
+ "weather": "hrrr",
+ "method": "grid",
+ "label": "final-a",
+ "model": "claude-fable-5-2",
+ "model_requested": "claude-fable-5-2",
+ "route": "GitHub Actions, anthropics/claude-code-action (Claude plan), no tools, inputs in the prompt",
+ "inputs": "validation/palisades/cases/bouquet-2026/inputs_grid_hrrr.json",
+ "generated": "2026-12-03T23:47:35Z",
+ "run": "https://github.com/kletterrn/Ignis/actions/runs/47229441314",
+ "checks": [
+  "ok"
+ ]
+}

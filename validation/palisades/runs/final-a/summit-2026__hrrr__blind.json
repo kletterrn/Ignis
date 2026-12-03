@@ -1,0 +1,377 @@
+{
+ "perimeters": [
+  {
+   "hours": 1,
+   "area_ha": 6.1,
+   "polygon": [
+    [
+     -117.68288,
+     34.45248
+    ],
+    [
+     -117.68345,
+     34.45238
+    ],
+    [
+     -117.68435,
+     34.45268
+    ],
+    [
+     -117.68532,
+     34.45331
+    ],
+    [
+     -117.68611,
+     34.45409
+    ],
+    [
+     -117.68651,
+     34.45482
+    ],
+    [
+     -117.6864,
+     34.4553
+    ],
+    [
+     -117.68583,
+     34.45541
+    ],
+    [
+     -117.68493,
+     34.4551
+    ],
+    [
+     -117.68396,
+     34.45448
+    ],
+    [
+     -117.68317,
+     34.4537
+    ],
+    [
+     -117.68277,
+     34.45296
+    ],
+    [
+     -117.68288,
+     34.45248
+    ]
+   ]
+  },
+  {
+   "hours": 1.57,
+   "area_ha": 17.9,
+   "polygon": [
+    [
+     -117.68053,
+     34.4506
+    ],
+    [
+     -117.68152,
+     34.45043
+    ],
+    [
+     -117.68305,
+     34.45094
+    ],
+    [
+     -117.68471,
+     34.45201
+    ],
+    [
+     -117.68607,
+     34.45335
+    ],
+    [
+     -117.68674,
+     34.4546
+    ],
+    [
+     -117.68656,
+     34.45543
+    ],
+    [
+     -117.68557,
+     34.45561
+    ],
+    [
+     -117.68404,
+     34.45509
+    ],
+    [
+     -117.68237,
+     34.45402
+    ],
+    [
+     -117.68102,
+     34.45268
+    ],
+    [
+     -117.68034,
+     34.45143
+    ],
+    [
+     -117.68053,
+     34.4506
+    ]
+   ]
+  },
+  {
+   "hours": 2.15,
+   "area_ha": 39,
+   "polygon": [
+    [
+     -117.67764,
+     34.44853
+    ],
+    [
+     -117.67911,
+     34.44824
+    ],
+    [
+     -117.6814,
+     34.44897
+    ],
+    [
+     -117.68389,
+     34.45052
+    ],
+    [
+     -117.68594,
+     34.45248
+    ],
+    [
+     -117.68697,
+     34.45432
+    ],
+    [
+     -117.68673,
+     34.45554
+    ],
+    [
+     -117.68526,
+     34.45583
+    ],
+    [
+     -117.68298,
+     34.4551
+    ],
+    [
+     -117.68048,
+     34.45355
+    ],
+    [
+     -117.67843,
+     34.4516
+    ],
+    [
+     -117.6774,
+     34.44976
+    ],
+    [
+     -117.67764,
+     34.44853
+    ]
+   ]
+  },
+  {
+   "hours": 8.22,
+   "area_ha": 574,
+   "polygon": [
+    [
+     -117.64906,
+     34.43587
+    ],
+    [
+     -117.65429,
+     34.43379
+    ],
+    [
+     -117.66337,
+     34.43499
+    ],
+    [
+     -117.67389,
+     34.43915
+    ],
+    [
+     -117.683,
+     34.44514
+    ],
+    [
+     -117.68829,
+     34.45137
+    ],
+    [
+     -117.68832,
+     34.45618
+    ],
+    [
+     -117.68309,
+     34.45826
+    ],
+    [
+     -117.67401,
+     34.45706
+    ],
+    [
+     -117.66349,
+     34.45291
+    ],
+    [
+     -117.65438,
+     34.44691
+    ],
+    [
+     -117.64909,
+     34.44068
+    ],
+    [
+     -117.64906,
+     34.43587
+    ]
+   ]
+  },
+  {
+   "hours": 9.07,
+   "area_ha": 686,
+   "polygon": [
+    [
+     -117.64544,
+     34.4356
+    ],
+    [
+     -117.65105,
+     34.43308
+    ],
+    [
+     -117.66094,
+     34.43399
+    ],
+    [
+     -117.67245,
+     34.43809
+    ],
+    [
+     -117.68249,
+     34.4443
+    ],
+    [
+     -117.6884,
+     34.45092
+    ],
+    [
+     -117.68856,
+     34.45621
+    ],
+    [
+     -117.68295,
+     34.45873
+    ],
+    [
+     -117.67306,
+     34.45782
+    ],
+    [
+     -117.66155,
+     34.45371
+    ],
+    [
+     -117.65151,
+     34.44751
+    ],
+    [
+     -117.64561,
+     34.44089
+    ],
+    [
+     -117.64544,
+     34.4356
+    ]
+   ]
+  },
+  {
+   "hours": 12,
+   "area_ha": 994,
+   "polygon": [
+    [
+     -117.63664,
+     34.43594
+    ],
+    [
+     -117.64303,
+     34.43219
+    ],
+    [
+     -117.6547,
+     34.43214
+    ],
+    [
+     -117.66856,
+     34.43582
+    ],
+    [
+     -117.68087,
+     34.44224
+    ],
+    [
+     -117.68834,
+     34.44968
+    ],
+    [
+     -117.68897,
+     34.45614
+    ],
+    [
+     -117.68259,
+     34.45989
+    ],
+    [
+     -117.67091,
+     34.45993
+    ],
+    [
+     -117.65706,
+     34.45625
+    ],
+    [
+     -117.64475,
+     34.44983
+    ],
+    [
+     -117.63727,
+     34.44239
+    ],
+    [
+     -117.63664,
+     34.43594
+    ]
+   ]
+  }
+ ],
+ "head_direction_deg": 120,
+ "key_assumptions": [
+  "Wind-driven surface fire in GS2/GR2/GS1 grass-shrub; no crown fire and only short-range spotting in these low fuels.",
+  "Midflame wind taken as about 0.4 of the 10 m wind (roughly 6-10 km/h), with 3% 1-h dead fuel moisture.",
+  "Head rate of spread about 0.4 km/h in the first hour (buildup from an ignition in a developed/NB1 cell), 0.5-0.7 km/h through the afternoon wind peak, slowing to about 0.3-0.35 km/h after 21:00 as wind eases and RH rises to 14-17%.",
+  "Afternoon rates reduced below the pure Rothermel GS2 value to allow for sparse, discontinuous desert fuels and the non-burnable patches (about 18% NB1/NB9 within 8 km).",
+  "Head runs toward the SE (about 134 deg) under NW wind, then turns toward ESE and E as the wind backs to W and WSW in the evening; the turn widens the fire on its east and north-east flank.",
+  "Gentle 3 deg slope rising to the south gives a small upslope boost on the southern flank; the fire is not assumed to reach the steep chaparral and timber within 12 h.",
+  "Elliptical shape with length-to-width about 2.5 early, falling to about 2.1 by 12 h because of the wind shift; backing spread 50-300 m.",
+  "The bare wash to the east is assumed not to stop the fire: the head is treated as crossing or flanking it."
+ ],
+ "uncertainty": "I do not recognise this as a specific historical fire; the prediction comes from the inputs only. Fuel continuity is the largest unknown: sparse desert grass-shrub, the developed patches and the bare wash to the east could hold the fire to a fraction of these sizes, while continuous cured grass could give head rates 1.5-2 times higher. Areas are uncertain by roughly a factor of 3 either way at 8-12 h and a factor of 2 in the first 2 h. Head direction is uncertain by about 20 deg, since it depends on the timing of the evening wind shift from NW to W and on local terrain drainage winds that the 3 km model does not resolve. Fuel moistures are assumed, not measured. Perimeters are idealised ellipses and do not reproduce fingering around roads, cleared lots and washes.",
+ "case": "summit-2026",
+ "weather": "hrrr",
+ "method": "blind",
+ "label": "final-a",
+ "model": "claude-fable-5-2",
+ "model_requested": "claude-fable-5-2",
+ "route": "GitHub Actions, anthropics/claude-code-action (Claude plan), no tools, inputs in the prompt",
+ "inputs": "validation/palisades/cases/summit-2026/inputs_blind_hrrr.json",
+ "generated": "2026-12-03T23:47:35Z",
+ "run": "https://github.com/kletterrn/Ignis/actions/runs/47229441314",
+ "checks": [
+  "ok"
+ ]
+}
