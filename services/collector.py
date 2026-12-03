@@ -40,7 +40,9 @@ def collect(store, map_key, area=AREA, extra_points=None):
             store.put("weather", item)
             weather.append(item)
             status = {"id": "weather_" + key, "status": "connected", "checked_at": now, "last_success_at": now}
-        except (httpx.HTTPError, ValueError, KeyError):
+        except (httpx.HTTPError, ValueError, KeyError) as exc:
+            # Only the kind of failure goes to the log, never a URL or a message.
+            print(f"Weather {key}: {type(exc).__name__}", flush=True)
             previous = store.get("sources", "weather_" + key) or {}
             status = {"id": "weather_" + key, "status": "unavailable", "checked_at": now, "last_success_at": previous.get("last_success_at")}
         store.put("sources", status)

@@ -16,6 +16,8 @@ URL='https://thru.de/wp-content/uploads/2026/03/prtr_2024.zip'
 SOURCE='https://thru.de/downloads/'
 EEA='https://air.discomap.eea.europa.eu/arcgis/rest/services/Air/IED_SiteMap/MapServer/0/query'
 EEA_SOURCE='https://industry.eea.europa.eu/industrial-emissions/explore-data-on-the-map'
+# The collector runs about every 15 minutes; a failing registry is retried four times a day.
+RETRY_SECONDS=6*3600
 
 
 def fetch_facilities():
@@ -75,9 +77,13 @@ def annotate_industry(records,cache_path='data/industrial-cache.json'):
     for key,fetcher,source in [('de',fetch_facilities,SOURCE+' (UBA PRTR 2024)'),('eea',fetch_border_facilities,EEA_SOURCE+' (EEA 2024)')]:
         entry=cache.get(key,{})
         if records and (entry.get('schema')!=2 or now-entry.get('time',0)>7*86400):
-            try:
-                entry={'schema':2,'time':now,'facilities':fetcher()};cache[key]=entry;changed=True
-            except (httpx.HTTPError,ValueError,KeyError,zipfile.BadZipFile,sqlite3.Error,OSError):failed=True
+            # A registry that failed is asked again after RETRY_SECONDS, not on every collection.
+            if now-entry.get('attempt',0)<RETRY_SECONDS:failed=True
+            else:
+                try:
+                    entry={'schema':2,'time':now,'facilities':fetcher()};cache[key]=entry;changed=True
+                except (httpx.HTTPError,ValueError,KeyError,zipfile.BadZipFile,sqlite3.Error,OSError):
+                    failed=True;entry={**entry,'attempt':now};cache[key]=entry;changed=True
         retrieved=datetime.fromtimestamp(entry['time'],timezone.utc).isoformat() if entry.get('time') else None
         checked=max(checked or '',retrieved or '') or None
         facilities.extend({**f,'source':source,'checked_at':retrieved} for f in entry.get('facilities',[]))

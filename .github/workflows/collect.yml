@@ -1,18 +1,31 @@
 name: Collect satellite and weather data
 on:
+  # GitHub starts this schedule only every few hours in practice (README, "Erfassungstakt").
+  # It is the watchdog: it restarts the chain below when a link was lost.
   schedule:
     - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
+    inputs:
+      chained:
+        description: 'Set by the workflow itself: wait for the cadence timer before collecting'
+        type: boolean
+        default: false
 concurrency:
   group: ignis-collector
   cancel-in-progress: false
 permissions:
   contents: read
+  # Needed to list the runs of this workflow and to start the next one (scripts/chain.py).
+  actions: write
 jobs:
   collect:
     runs-on: ubuntu-latest
-    # Up to three collections 15 minutes apart (about 32 minutes), see COLLECT_ROUNDS below.
-    timeout-minutes: 50
+    # A chained run waits in the environment "collector-takt" (wait timer, 14 minutes, no
+    # runner in use) and then collects once. Scheduled and manual runs start at once.
+    environment:
+      name: ${{ inputs.chained && 'collector-takt' || '' }}
+      deployment: false
+    timeout-minutes: ${{ vars.IGNIS_COLLECT_CHAIN == 'off' && 50 || 20 }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -25,14 +38,26 @@ jobs:
           key: industrial-context-${{ runner.os }}-${{ github.run_id }}
           restore-keys: industrial-context-${{ runner.os }}-
       - run: python -m scripts.collect
+        # A hanging provider fails this step instead of cancelling the job, so the chain goes on.
+        timeout-minutes: ${{ vars.IGNIS_COLLECT_CHAIN == 'off' && 45 || 12 }}
         env:
           FIRMS_MAP_KEY: ${{ secrets.FIRMS_MAP_KEY }}
           IGNIS_SITE_URL: ${{ vars.IGNIS_SITE_URL }}
           IGNIS_COLLECTOR_TOKEN: ${{ secrets.IGNIS_COLLECTOR_TOKEN }}
-          # GitHub starts this schedule only every few hours in practice (README, "Erfassungstakt"),
-          # so a scheduled run collects several times with pauses. scripts/collect.py caps the
-          # rounds at four: this is never a permanently looping job. Manual runs collect once.
-          COLLECT_ROUNDS: ${{ github.event_name == 'schedule' && (vars.IGNIS_COLLECT_ROUNDS || '3') || '1' }}
+          # With the chain, every run collects once. With the chain switched off
+          # (IGNIS_COLLECT_CHAIN=off), a scheduled run collects several times with pauses;
+          # scripts/collect.py caps the rounds at four. Neither is a permanently looping job.
+          COLLECT_ROUNDS: ${{ github.event_name == 'schedule' && vars.IGNIS_COLLECT_CHAIN == 'off' && (vars.IGNIS_COLLECT_ROUNDS || '3') || '1' }}
           COLLECT_PAUSE_SECONDS: '900'
-          # A scheduled run that starts right after another one published exits without collecting.
-          COLLECT_MIN_INTERVAL_SECONDS: ${{ github.event_name == 'schedule' && '600' || '0' }}
+          # A scheduled or chained run that starts right after another one published exits
+          # without collecting. Plain manual runs always collect.
+          COLLECT_MIN_INTERVAL_SECONDS: ${{ (github.event_name == 'schedule' || inputs.chained) && '600' || '0' }}
+      - name: Start the next collection
+        # Runs after a failed collection too. Cancelling a run does not start a successor.
+        if: ${{ !cancelled() }}
+        run: python -m scripts.chain
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          COLLECT_CHAIN: ${{ vars.IGNIS_COLLECT_CHAIN }}
+          # A chained run that did not wait for the timer starts no successor (scripts/chain.py).
+          COLLECT_CHAINED: ${{ inputs.chained }}

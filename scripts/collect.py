@@ -34,6 +34,16 @@ def seconds_since_last_check(sources, now=None):
             continue
     return (now - max(times)).total_seconds() if times else None
 
+def provider_summary(sources):
+    """Connected sources per provider group for the run log, for example 'satellite 4/4, weather 0/5'."""
+    groups = {}
+    for source in sources:
+        name = str(source.get("id", ""))
+        group = "satellite" if name in SATELLITE_SOURCES else "weather" if name.startswith("weather_") else name
+        good, total = groups.get(group, (0, 0))
+        groups[group] = (good + (source.get("status") == "connected"), total + 1)
+    return ", ".join(f"{group} {good}/{total}" for group, (good, total) in groups.items())
+
 def collect_once(store, min_interval=0):
     """One collection and publication. Returns 'skipped' when another run published moments ago."""
     points={}
@@ -51,7 +61,9 @@ def collect_once(store, min_interval=0):
                 points['incident_'+p['incident_id']]=((min(c[1] for c in coordinates)+max(c[1] for c in coordinates))/2,(min(c[0] for c in coordinates)+max(c[0] for c in coordinates))/2)
                 if len(points)>=20:break
         except (httpx.HTTPError,ValueError,KeyError):pass
+    started = time.monotonic()
     payload = collect(store, os.getenv("FIRMS_MAP_KEY", ""), os.getenv("FIRMS_AREA", "5.8,47.2,15.1,55.1"),points)
+    print(f"Providers after {time.monotonic() - started:.0f} s: {provider_summary(payload['sources'])}", flush=True)
     observations = payload.pop("observations")
     for start in range(0, max(1, len(observations)), 250):
         store.queue({**payload, "observations": observations[start:start + 250]})
