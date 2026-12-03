@@ -1,0 +1,94 @@
+{
+ "id": "us-sandy-fl-2023",
+ "route": "GitHub Actions, anthropics/claude-code-action (Claude plan)",
+ "model": "claude-opus-5-5",
+ "modelServed": "claude-opus-5-5",
+ "finished": "2026-12-03T23:04:29Z",
+ "costUsd": 0.0,
+ "run": "https://github.com/kletterrn/Ignis/actions/runs/47221376186",
+ "submission": {
+  "same_event": {
+   "confident": true,
+   "reason": "The NPS, InciWeb and WGCU/WUSF pages all describe the Sandy Wildfire in Big Cypress National Preserve (Collier County, FL), discovered May 1, 2023. InciWeb's final size of 19,814 acres matches the record's mapped perimeter of 19,829.8 acres, and the agency is NPS in both."
+  },
+  "timezone": "America/New_York",
+  "outbreak": {
+   "found": true,
+   "local_time": "2023-05-01 15:30",
+   "kind": "first report or discovery",
+   "time_quote": "Yesterday, May 1st, at approximately 3:30 PM, a wildfire was discovered in Big Cypress National Preserve,",
+   "quote": "Yesterday, May 1st, at approximately 3:30 PM, a wildfire was discovered in Big Cypress National Preserve,",
+   "url": "https://www.nps.gov/bicy/learn/news/big-cypress-national-preserve-issues-temporary-area-closure-for-the-sandy-wildfire.htm",
+   "publisher": "National Park Service, Big Cypress National Preserve"
+  },
+  "place": {
+   "description": "Big Cypress National Preserve, just west of the Blue Loop portion of the Florida Trail, Collier County, FL",
+   "lat": null,
+   "lon": null,
+   "quote": "located just west of the Blue Loop portion of Florida Trail.",
+   "url": "https://www.nps.gov/bicy/learn/news/big-cypress-national-preserve-issues-temporary-area-closure-for-the-sandy-wildfire.htm",
+   "publisher": "National Park Service, Big Cypress National Preserve"
+  },
+  "area_reports": [
+   {
+    "value": 50,
+    "unit": "acres",
+    "local_time": "2023-05-02 15:03",
+    "time_basis": "publication or update time of the page",
+    "quote": "The Sandy Wildfire is currently estimated to be about 50 acres, burning in a mixture of grass, brush and pine.",
+    "time_quote": "Published May 2, 2023 at 3:03 PM EDT",
+    "url": "https://news.wgcu.org/section/environment/2023-05-02/wildfire-in-big-cypress-prompts-section-of-trails-roads-closed",
+    "publisher": "WGCU News",
+    "published": "2023-05-02"
+   },
+   {
+    "value": 8400,
+    "unit": "acres",
+    "local_time": "2023-05-07 17:58",
+    "time_basis": "publication or update time of the page",
+    "quote": "An uncontrolled Collier County fire grows to 8,400 acres despite weeklong containment efforts",
+    "time_quote": "Published May 7, 2023 at 5:58 PM EDT",
+    "url": "https://www.wusf.org/weather/2023-05-07/uncontrolled-collier-county-fire-8400-acres-despite-weeklong-containment-efforts",
+    "publisher": "WUSF",
+    "published": "2023-05-07"
+   }
+  ],
+  "fuel": {
+   "class": "mixed",
+   "description": "A mix of grass, brush and pine. InciWeb also lists Southern Rough, tall grass, hardwood litter, palmetto and cypress.",
+   "quote": "The Sandy Wildfire is currently estimated to be about 50 acres, burning in a mixture of grass, brush and pine.",
+   "url": "https://www.nps.gov/bicy/learn/news/big-cypress-national-preserve-issues-temporary-area-closure-for-the-sandy-wildfire.htm",
+   "publisher": "National Park Service, Big Cypress National Preserve"
+  },
+  "notes": "The NPS release and InciWeb give 15:30 EDT on May 1 for the discovery or origin. IRWIN gives 15:15. InciWeb's final size is 19,814 acres as of 05/26/2023. The NPS release says 50 acres but only shows a date (May 2, last updated May 3), so the timed 50-acre figure comes from the WGCU copy of that release. The WUSF article says 8,398 acres 'by Sunday morning' (May 7), which is not a clock time, so I used its publication time with the 8,400 figure from the headline. Other reports: about 11,031 acres on May 10 and over 15,000 by May 12. I did not cite these with times. Cause: lightning (InciWeb)."
+ },
+ "verification": {
+  "timezone": "America/New_York",
+  "reports": [
+   {
+    "utc": "2023-05-02T19:03:00Z",
+    "verified": true,
+    "how": "downloaded by the verifier"
+   },
+   {
+    "utc": "2023-05-07T21:58:00Z",
+    "verified": true,
+    "how": "downloaded by the verifier"
+   }
+  ],
+  "outbreak": {
+   "utc": "2023-05-01T19:30:00Z",
+   "verified": true,
+   "how": "downloaded by the verifier"
+  },
+  "place": {
+   "verified": true,
+   "how": "downloaded by the verifier"
+  },
+  "fuel": {
+   "verified": true,
+   "how": "downloaded by the verifier"
+  }
+ },
+ "stopReason": "answer"
+}

@@ -1,0 +1,69 @@
+{
+ "id": "us-buck-tx-2021",
+ "route": "GitHub Actions, anthropics/claude-code-action (Claude plan)",
+ "model": "claude-opus-5-5",
+ "modelServed": "claude-opus-5-5",
+ "finished": "2026-12-03T23:04:48Z",
+ "costUsd": 0.0,
+ "run": "https://github.com/kletterrn/Ignis/actions/runs/47221376186",
+ "submission": {
+  "same_event": {
+   "confident": true,
+   "reason": "Albany News (Nov 4, 2021) describes the 'Buck Fire', which started on Lambshead Ranch in late October 2021 and burned over 18,600 acres in southern Throckmorton and northern Shackelford counties. That matches the record's place, date and mapped perimeter of 18,656.8 acres."
+  },
+  "timezone": "America/Chicago",
+  "outbreak": {
+   "found": false,
+   "local_time": "",
+   "kind": "none",
+   "time_quote": "",
+   "quote": "",
+   "url": "",
+   "publisher": ""
+  },
+  "place": {
+   "description": "",
+   "lat": null,
+   "lon": null,
+   "quote": "",
+   "url": "",
+   "publisher": ""
+  },
+  "area_reports": [
+   {
+    "value": 18600,
+    "unit": "acres",
+    "local_time": "2021-11-04 12:00",
+    "time_basis": "publication or update time of the page",
+    "quote": "consuming over 18,600 acres on four ranches",
+    "time_quote": "Thu, 11/04/2021 - 12:00",
+    "url": "https://www.thealbanynews.net/node/198219",
+    "publisher": "The Albany News",
+    "published": "2021-11-04"
+   }
+  ],
+  "fuel": {
+   "class": "grass",
+   "description": "Grass fire on remote ranchland (Lambshead Ranch area)",
+   "quote": "A grass fire that originated on the Matthews' Lambshead Ranch",
+   "url": "https://www.thealbanynews.net/node/198219",
+   "publisher": "The Albany News"
+  },
+  "notes": "The only area figure is the final total ('over 18,600 acres'), published about a week after discovery. Its time is the article's publication time, not when the figure applied. Search snippets showed earlier figures: InciWeb incident 8311 reported about 100 acres at 9 a.m. Oct 29, then 6,500 acres, then 10,000 overnight; an ops map gave 5,500 acres as of 10/29/2021 5:15; KOXE reported about 11,000 acres, 65% contained, late Saturday Oct 30. None of these pages could be opened (404/403), so those figures are left out. The early figures conflict with each other. The Albany News says the cause was possibly lightning a couple of days earlier that smoldered until high winds on Thursday Oct 28, so the fire may have been burning before the recorded discovery time. The record lists the fuel as Brush (2 feet); the news source calls it a grass fire. The fire started in Throckmorton County and crossed into Shackelford County."
+ },
+ "verification": {
+  "timezone": "America/Chicago",
+  "reports": [
+   {
+    "utc": "2021-11-04T17:00:00Z",
+    "verified": true,
+    "how": "downloaded by the verifier"
+   }
+  ],
+  "fuel": {
+   "verified": true,
+   "how": "downloaded by the verifier"
+  }
+ },
+ "stopReason": "answer"
+}

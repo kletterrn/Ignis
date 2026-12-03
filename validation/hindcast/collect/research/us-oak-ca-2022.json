@@ -1,0 +1,190 @@
+{
+ "id": "us-oak-ca-2022",
+ "route": "GitHub Actions, anthropics/claude-code-action (Claude plan)",
+ "model": "claude-opus-5-5",
+ "modelServed": "claude-opus-5-5",
+ "finished": "2026-12-03T23:05:05Z",
+ "costUsd": 0.0,
+ "run": "https://github.com/kletterrn/Ignis/actions/runs/47221376186",
+ "submission": {
+  "same_event": {
+   "confident": true,
+   "reason": "The CAL FIRE incident page and its updates (2022/7/22/oak-fire) describe the Oak Fire at Hwy 140 and Carstens Road near Midpines, Mariposa County, started 07/22/2022 2:10 PM, final size 19,244 acres. That matches the IRWIN record (discovered 14:10 PDT, 19,244.6 acres). The InciWeb page gives the same final size and coordinates matching the record."
+  },
+  "timezone": "America/Los_Angeles",
+  "outbreak": {
+   "found": true,
+   "kind": "reported start",
+   "local_time": "2022-07-22 14:15",
+   "time_quote": "Fri, 07/22/2022 - 02:15",
+   "quote": "East of the community of Midpines",
+   "url": "https://inciweb.wildfire.gov/incident-information/casnf-oak-fire",
+   "publisher": "InciWeb (USDA Forest Service, Sierra National Forest)"
+  },
+  "place": {
+   "description": "Hwy 140 and Carstens Road, near Midpines, Mariposa County (CAL FIRE). InciWeb gives 'East of the community of Midpines' at 37° 32' 55'' N, -119° 55' 15'', consistent with the record coordinates.",
+   "lat": null,
+   "lon": null,
+   "quote": "Hwy 140 and Carstens Road, near Midpines",
+   "url": "https://www.fire.ca.gov/incidents/2022/7/22/oak-fire",
+   "publisher": "CAL FIRE"
+  },
+  "area_reports": [
+   {
+    "value": 60,
+    "unit": "acres",
+    "local_time": "2022-07-22 15:37",
+    "time_basis": "publication or update time of the page",
+    "quote": "60",
+    "time_quote": "Incident Update on 07/22/2022 at 3:37 PM",
+    "url": "https://www.fire.ca.gov/incidents/2022/7/22/oak-fire/updates/ea70d2b0-bff1-4515-b42f-dddad987149b",
+    "publisher": "CAL FIRE",
+    "published": "2022-07-22"
+   },
+   {
+    "value": 611,
+    "unit": "acres",
+    "local_time": "2022-07-22 16:38",
+    "time_basis": "publication or update time of the page",
+    "quote": "611",
+    "time_quote": "Incident Update on 07/22/2022 at 4:38 PM",
+    "url": "https://www.fire.ca.gov/incidents/2022/7/22/oak-fire/updates/4be359c3-0cdf-41db-aa19-eba4e181ebc5",
+    "publisher": "CAL FIRE",
+    "published": "2022-07-22"
+   },
+   {
+    "value": 1300,
+    "unit": "acres",
+    "local_time": "2022-07-22 17:38",
+    "time_basis": "publication or update time of the page",
+    "quote": "1,300",
+    "time_quote": "Incident Update on 07/22/2022 at 5:38 PM",
+    "url": "https://www.fire.ca.gov/incidents/2022/7/22/oak-fire/updates/c1bea89c-f1f0-4119-a6a7-bf8faaae8f3c",
+    "publisher": "CAL FIRE",
+    "published": "2022-07-22"
+   },
+   {
+    "value": 1600,
+    "unit": "acres",
+    "local_time": "2022-07-22 19:28",
+    "time_basis": "publication or update time of the page",
+    "quote": "1,600",
+    "time_quote": "Incident Update on 07/22/2022 at 7:28 PM",
+    "url": "https://www.fire.ca.gov/incidents/2022/7/22/oak-fire/updates/45545612-b9e1-444e-a1b9-c9a839a95f91",
+    "publisher": "CAL FIRE",
+    "published": "2022-07-22"
+   },
+   {
+    "value": 4350,
+    "unit": "acres",
+    "local_time": "2022-07-22 23:13",
+    "time_basis": "publication or update time of the page",
+    "quote": "4,350",
+    "time_quote": "Incident Update on 07/22/2022 at 11:13 PM",
+    "url": "https://www.fire.ca.gov/incidents/2022/7/22/oak-fire/updates/830a6c15-a187-4724-821a-f20d128faab0",
+    "publisher": "CAL FIRE",
+    "published": "2022-07-22"
+   },
+   {
+    "value": 6555,
+    "unit": "acres",
+    "local_time": "2022-07-23 07:46",
+    "time_basis": "publication or update time of the page",
+    "quote": "6,555",
+    "time_quote": "Incident Update on 07/23/2022 at 7:46 AM",
+    "url": "https://www.fire.ca.gov/incidents/2022/7/22/oak-fire/updates/6e5ee4a6-6502-4615-ab20-fb02c8e7eaff",
+    "publisher": "CAL FIRE",
+    "published": "2022-07-23"
+   },
+   {
+    "value": 9500,
+    "unit": "acres",
+    "local_time": "2022-07-23 15:15",
+    "time_basis": "publication or update time of the page",
+    "quote": "9,500",
+    "time_quote": "Incident Update on 07/23/2022 at 3:15 PM",
+    "url": "https://www.fire.ca.gov/incidents/2022/7/22/oak-fire/updates/fa042746-fe47-4cde-a892-82969191e6a0",
+    "publisher": "CAL FIRE",
+    "published": "2022-07-23"
+   },
+   {
+    "value": 11900,
+    "unit": "acres",
+    "local_time": "2022-07-23 21:10",
+    "time_basis": "publication or update time of the page",
+    "quote": "11,900",
+    "time_quote": "Incident Update on 07/23/2022 at 9:10 PM",
+    "url": "https://www.fire.ca.gov/incidents/2022/7/22/oak-fire/updates/1473ac6b-0fd3-43f3-a8cc-a4df35136cb2",
+    "publisher": "CAL FIRE",
+    "published": "2022-07-23"
+   }
+  ],
+  "fuel": {
+   "class": "mixed",
+   "description": "Tall grass (2.5 ft), chaparral (6 ft) and timber (litter and understory). Heavy large ground fuels from the 2015-2016 beetle-kill tree mortality and later blow-down. CAL FIRE also reports high tree mortality and dense fuels throughout the fire area.",
+   "quote": "Tall Grass (2.5 feet) Chaparral (6 feet) Timber (Litter and Understory)",
+   "url": "https://inciweb.wildfire.gov/incident-information/casnf-oak-fire",
+   "publisher": "InciWeb (USDA Forest Service, Sierra National Forest)"
+  },
+  "notes": "The area figures come from the 'Size' field of CAL FIRE incident updates. That field shows only the number, without a unit. The unit is acres according to the CAL FIRE incident page ('19,244 Acres') and the update text ('The fire only grew 4 acres'). Because there is no unit, each quote is just the bare number, and each time is the update's own timestamp. Later CAL FIRE update sizes: 07/24 7:28 AM 14,281; 07/24 9:17 PM 15,603. InciWeb gives the start as 'Fri, 07/22/2022 - 02:15'. This is read as 14:15 PDT (12-hour clock without AM/PM), which is 5 minutes after CAL FIRE's 2:10 PM and the IRWIN record. UPI (July 23, 2022 / 11:54 AM, time zone not stated) reported 'more than 6,500 acres'; it was not used because the time zone is unclear. The fire ran into the Ferguson Fire burn scar on its northeast side. Cause: arson."
+ },
+ "verification": {
+  "timezone": "America/Los_Angeles",
+  "reports": [
+   {
+    "utc": "2022-07-22T22:37:00Z",
+    "verified": false,
+    "how": "page not readable"
+   },
+   {
+    "utc": "2022-07-22T23:38:00Z",
+    "verified": false,
+    "how": "page not readable"
+   },
+   {
+    "utc": "2022-07-23T00:38:00Z",
+    "verified": false,
+    "how": "page not readable"
+   },
+   {
+    "utc": "2022-07-23T02:28:00Z",
+    "verified": false,
+    "how": "page not readable"
+   },
+   {
+    "utc": "2022-07-23T06:13:00Z",
+    "verified": false,
+    "how": "page not readable"
+   },
+   {
+    "utc": "2022-07-23T14:46:00Z",
+    "verified": false,
+    "how": "page not readable"
+   },
+   {
+    "utc": "2022-07-23T22:15:00Z",
+    "verified": false,
+    "how": "page not readable"
+   },
+   {
+    "utc": "2022-07-24T04:10:00Z",
+    "verified": false,
+    "how": "page not readable"
+   }
+  ],
+  "outbreak": {
+   "utc": "2022-07-22T21:15:00Z",
+   "verified": true,
+   "how": "downloaded by the verifier"
+  },
+  "place": {
+   "verified": false,
+   "how": "page not readable"
+  },
+  "fuel": {
+   "verified": true,
+   "how": "downloaded by the verifier"
+  }
+ },
+ "stopReason": "answer"
+}

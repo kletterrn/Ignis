@@ -1,0 +1,56 @@
+{
+ "id": "us-deadman-mt-2024",
+ "route": "GitHub Actions, anthropics/claude-code-action (Claude plan)",
+ "model": "claude-opus-5-5",
+ "modelServed": "claude-opus-5-5",
+ "finished": "2026-12-03T23:04:28Z",
+ "costUsd": 0.0,
+ "run": "https://github.com/kletterrn/Ignis/actions/runs/47221376186",
+ "submission": {
+  "same_event": {
+   "confident": true,
+   "reason": "The sources describe a lightning-caused Deadman Fire that started 12 July 2024 about 17 miles south of Birney, north of Tongue River Reservoir, in Rosebud and Big Horn counties. They give 3:00am on 07/12/2024 as the origin time, which matches the IRWIN discovery time, and later sizes of about 19,000-20,000 acres, which fit the mapped perimeter of 19,982.8 acres."
+  },
+  "timezone": "America/Denver",
+  "outbreak": {
+   "found": true,
+   "local_time": "2024-07-12 03:00",
+   "kind": "reported start",
+   "time_quote": "Date of Origin: Friday, 07/12/2024 around 3:00am",
+   "quote": "Date of Origin: Friday, 07/12/2024 around 3:00am",
+   "url": "https://mooseradio.com/montana-wildfires-merge-southeast/",
+   "publisher": "Moose Radio"
+  },
+  "place": {
+   "description": "",
+   "lat": null,
+   "lon": null,
+   "quote": "",
+   "url": "",
+   "publisher": ""
+  },
+  "area_reports": [],
+  "fuel": {
+   "class": "mixed",
+   "description": "Green timber, grass, sagebrush and snags (incident status reproduced by Moose Radio). KTVQ also mentions stringers of timber and heavy pockets of older juniper.",
+   "quote": "Fuels Involved: Green Timber, grass, sage brush and snags",
+   "url": "https://mooseradio.com/montana-wildfires-merge-southeast/",
+   "publisher": "Moose Radio"
+  },
+  "notes": "I found no burned-area figure for the Deadman Fire alone that came with a usable clock time. KRTV gives 15,294 acres for Deadman and Anderson combined, reported Sunday 14 July after the two merged, and 22,208 acres for six fires as of 'Monday morning' 15 July; neither has a clock time, and the page timestamps did not load. Moose Radio gives 31,102 acres combined for Deadman, McGhee, Prairie and Four-Mile, current as of 07/16/2024 at 10:30pm. That is a complex total, not the Deadman perimeter. KTVQ gives 19,088 acres for Deadman alone, but the page date was not visible. The InciWeb daily update pages (07-18 to 07-22) did not show their text in the fetch. Several lightning fires on 12-13 July merged into the Deadman Fire, so early acreages mix several ignitions. The fuel source is a radio-station copy of the incident status page rather than the agency page itself. The IRWIN record says Grass, while the incident description says mixed timber, grass and sagebrush."
+ },
+ "verification": {
+  "timezone": "America/Denver",
+  "reports": [],
+  "outbreak": {
+   "utc": "2024-07-12T09:00:00Z",
+   "verified": true,
+   "how": "downloaded by the verifier"
+  },
+  "fuel": {
+   "verified": true,
+   "how": "downloaded by the verifier"
+  }
+ },
+ "stopReason": "answer"
+}

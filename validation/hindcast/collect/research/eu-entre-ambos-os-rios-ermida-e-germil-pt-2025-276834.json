@@ -1,0 +1,78 @@
+{
+ "id": "eu-entre-ambos-os-rios-ermida-e-germil-pt-2025-276834",
+ "route": "GitHub Actions, anthropics/claude-code-action (Claude plan)",
+ "model": "claude-opus-5-5",
+ "modelServed": "claude-opus-5-5",
+ "finished": "2026-12-03T23:05:02Z",
+ "costUsd": 0.0,
+ "run": "https://github.com/kletterrn/Ignis/actions/runs/47221376186",
+ "submission": {
+  "same_event": {
+   "confident": true,
+   "reason": "Several reports describe one large fire that started on Saturday 26 July 2025 around 21:47 near Parada, Lindoso parish, Ponte da Barca, inside Peneda-Gerês National Park. It spread toward Ermida, Germil and Entre Ambos-os-Rios. This matches the EFFIS location, the date (detection 26 July 21:25 UTC, about 22:25 local, shortly after the alert) and the size (about 6000 ha in the park reported on 31 July; EFFIS mapped 7225 ha)."
+  },
+  "timezone": "Europe/Lisbon",
+  "outbreak": {
+   "found": true,
+   "local_time": "2025-07-26 21:47",
+   "kind": "alarm or first call",
+   "time_quote": "O alerta para este fogo foi dado por volta das 21:47 de sábado.",
+   "quote": "O alerta para este fogo foi dado por volta das 21:47 de sábado.",
+   "url": "https://www.rtp.pt/noticias/pais/oitenta-operacionais-e-21-veiculos-combatem-fogo-em-ponte-da-barca_n1672054",
+   "publisher": "RTP"
+  },
+  "place": {
+   "description": "Near the village of Parada, Lindoso parish, Ponte da Barca municipality (Viana do Castelo district), inside Peneda-Gerês National Park",
+   "lat": null,
+   "lon": null,
+   "quote": "O fogo deflagrou no sábado à noite no lugar de Parada, na freguesia do Lindoso, no Parque Nacional da Peneda-Gerês.",
+   "url": "https://www.rtp.pt/noticias/pais/muitos-reacendimentos-complicam-combate-ao-fogo-em-ponte-da-barca-diz-autarca_n1672342",
+   "publisher": "RTP"
+  },
+  "area_reports": [
+   {
+    "value": 6000,
+    "unit": "ha",
+    "local_time": "2025-07-31 14:31",
+    "time_basis": "publication or update time of the page",
+    "quote": "O incêndio que deflagrou no sábado em Ponte da Barca já consumiu cerca de seis mil hectares",
+    "time_quote": "14:31",
+    "url": "https://observador.pt/liveblogs/incendio-em-arouca-e-o-que-mais-preocupa-em-ponte-de-lima-chamas-estao-em-fase-de-resolucao/",
+    "publisher": "Observador (Lusa)",
+    "published": "2025-07-31"
+   }
+  ],
+  "fuel": {
+   "class": "shrub",
+   "description": "Scrubland (mato) at the start of the fire, according to the Alto Minho sub-regional command. EFFIS land cover is 86% other natural land cover (mountain scrub and heath of Peneda-Gerês).",
+   "quote": "a arder em zona de mato",
+   "url": "https://www.rtp.pt/noticias/pais/oitenta-operacionais-e-21-veiculos-combatem-fogo-em-ponte-da-barca_n1672054",
+   "publisher": "RTP"
+  },
+  "notes": "The start time of 21:47 on Saturday 26 July comes from ANEPC (quoted by CM: 'Segundo o 'site' da ANEPC, o incêndio começou às 21h47 de sábado, no Lindoso, Ponte da Barca') and is confirmed by the mayor. The start place is Parada, in Lindoso parish. One Observador liveblog entry wrongly says 'lugar de Parada, freguesia de Ponte da Barca'. No burned-area figure with a clock time was found for the first 48 hours. The only timed figure is the mayor's estimate of about 6000 ha on 31 July (liveblog entry at 14:31, repeated at 15:15). That figure covers only the part inside Peneda-Gerês National Park, and he said it would grow. The fire had many rekindlings and several active fronts, including Britelo, Ermida and Germil. It was declared under control around 3 August and extinguished on 4 August. A later provisional Lusa total was about 7550 ha. An ICNF table apparently gives 5707 ha, but I could not verify it because the PDF would not parse. The RTP article pages show no visible date stamp; the Sunday 27 July context comes from their text."
+ },
+ "verification": {
+  "timezone": "Europe/Lisbon",
+  "reports": [
+   {
+    "utc": "2025-07-31T13:31:00Z",
+    "verified": false,
+    "how": "figure not in the quote"
+   }
+  ],
+  "outbreak": {
+   "utc": "2025-07-26T20:47:00Z",
+   "verified": true,
+   "how": "downloaded by the verifier"
+  },
+  "place": {
+   "verified": true,
+   "how": "downloaded by the verifier"
+  },
+  "fuel": {
+   "verified": true,
+   "how": "downloaded by the verifier"
+  }
+ },
+ "stopReason": "answer"
+}

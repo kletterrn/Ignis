@@ -1,0 +1,106 @@
+{
+ "id": "us-table-rock-sc-2025",
+ "route": "GitHub Actions, anthropics/claude-code-action (Claude plan)",
+ "model": "claude-opus-5-5",
+ "modelServed": "claude-opus-5-5",
+ "finished": "2026-12-03T23:04:43Z",
+ "costUsd": 0.0,
+ "run": "https://github.com/kletterrn/Ignis/actions/runs/47221376186",
+ "submission": {
+  "same_event": {
+   "confident": true,
+   "reason": "The sources describe the Table Rock Fire in Table Rock State Park, northern Pickens County, SC. It was started by teenage hikers in March 2025 and grew to about 13,300–13,800 acres as part of the Table Rock Complex. This matches the record's place, dates and final size of 13,845 acres."
+  },
+  "timezone": "America/New_York",
+  "outbreak": {
+   "found": true,
+   "local_time": "2025-03-21 17:45",
+   "kind": "first report or discovery",
+   "time_quote": "The Table Rock Fire in South Carolina's Upstate started late Friday, March 21, and has burned about 1,300 acres",
+   "quote": "Pickens County sheriff's deputies first spotted the Table Rock Fire at about 5:45 p.m. Friday",
+   "url": "https://www.yahoo.com/news/upstate-sc-wildfires-burn-upwards-213219320.html",
+   "publisher": "SC Daily Gazette (via Yahoo News)"
+  },
+  "place": {
+   "description": "Table Rock State Park, northern Pickens County near the North Carolina border (no coordinates given by sources)",
+   "lat": null,
+   "lon": null,
+   "quote": "northern Pickens County near the North Carolina border",
+   "url": "https://www.yahoo.com/news/no-injuries-damage-structures-sc-202311918.html",
+   "publisher": "SC Daily Gazette (via Yahoo News)"
+  },
+  "area_reports": [
+   {
+    "value": 1300,
+    "unit": "acres",
+    "local_time": "2025-03-24 17:32",
+    "time_basis": "publication or update time of the page",
+    "quote": "The Table Rock Fire in South Carolina's Upstate started late Friday, March 21, and has burned about 1,300 acres",
+    "time_quote": "Mon, March 24, 2025 at 9:32 PM UTC",
+    "url": "https://www.yahoo.com/news/upstate-sc-wildfires-burn-upwards-213219320.html",
+    "publisher": "SC Daily Gazette (via Yahoo News)",
+    "published": "2025-03-24"
+   },
+   {
+    "value": 4500,
+    "unit": "acres",
+    "local_time": "2025-03-26 19:19",
+    "time_basis": "publication or update time of the page",
+    "quote": "Officials with the South Carolina Forestry Commission said the Table Rock State Park fire has exceeded 4,500 acres in size.",
+    "time_quote": "Wed, March 26, 2025 at 11:19 PM UTC",
+    "url": "https://www.yahoo.com/news/table-rock-fire-continues-grow-231908379.html",
+    "publisher": "WSPA (via Yahoo News)",
+    "published": "2025-03-26"
+   },
+   {
+    "value": 13287,
+    "unit": "acres",
+    "local_time": "2025-04-01 10:30",
+    "time_basis": "publication or update time of the page",
+    "quote": "13,287 acres",
+    "time_quote": "04/01/2025 - 10:30",
+    "url": "https://inciweb.wildfire.gov/incident-publication/scscs-2025-table-rock-complex/table-rock-complex-daily-update-04-01-2025",
+    "publisher": "InciWeb (Table Rock Complex)",
+    "published": "2025-04-01"
+   }
+  ],
+  "fuel": {
+   "class": "unknown",
+   "description": "Mountain forest with a heavy load of downed trees and timber left by Hurricane Helene, plus dry fuels. No source opened names the vegetation type; the IRWIN record says hardwood litter.",
+   "quote": "High winds, dry conditions and downed trees from Hurricane Helene fueled the fire's spread",
+   "url": "https://www.yahoo.com/news/upstate-sc-wildfires-burn-upwards-213219320.html",
+   "publisher": "SC Daily Gazette (via Yahoo News)"
+  },
+  "notes": "The start time conflicts. News sources say Pickens County deputies first spotted the fire at about 5:45 p.m. on Friday 2025-03-21. IRWIN gives discovery as 2025-03-22 09:26, about 15.7 hours later. Early sizes were small: FITSNews reported 300 acres on 2025-03-23 (from 'up from 300 acres the previous day'), Pickens County EM reportedly gave 110 acres on Sunday 3/23, and FITSNews on 3/25 said the size was revised down to 1,156 acres. None of these had a clock time, so they are left out. The fire crossed into North Carolina; InciWeb's 4/1 figure of 13,287 acres is 12,652 in SC plus 635 in NC. The complex also included the separate Persimmon Ridge Fire in Greenville County, which started 3/22, so combined complex acreage must not be used for Table Rock. A 150-acre backburn (burnout) was set near homes. The 1,300 and 4,500 acre figures are timed by the Yahoo republication timestamp, not by a time stated in the text."
+ },
+ "verification": {
+  "timezone": "America/New_York",
+  "reports": [
+   {
+    "utc": "2025-03-24T21:32:00Z",
+    "verified": true,
+    "how": "downloaded by the verifier"
+   },
+   {
+    "utc": "2025-03-26T23:19:00Z",
+    "verified": true,
+    "how": "downloaded by the verifier"
+   },
+   {
+    "utc": "2025-04-01T14:30:00Z",
+    "verified": true,
+    "how": "downloaded by the verifier"
+   }
+  ],
+  "outbreak": {
+   "utc": "2025-03-21T21:45:00Z",
+   "verified": true,
+   "how": "downloaded by the verifier"
+  },
+  "place": {
+   "verified": true,
+   "how": "downloaded by the verifier"
+  }
+ },
+ "stopReason": "answer"
+}

@@ -1,0 +1,65 @@
+{
+ "id": "us-pinnacle-or-2025",
+ "route": "GitHub Actions, anthropics/claude-code-action (Claude plan)",
+ "model": "claude-opus-5-5",
+ "modelServed": "claude-opus-5-5",
+ "finished": "2026-12-03T23:04:35Z",
+ "costUsd": 0.0,
+ "run": "https://github.com/kletterrn/Ignis/actions/runs/47221376186",
+ "submission": {
+  "same_event": {
+   "confident": true,
+   "reason": "KTVL (Curry County, Ore., 11 Sep 2025) names the Pinnacle Fire as one of the lightning-caused fires in the Moon Complex on the Rogue River-Siskiyou National Forest. Wild Coast Compass says the fires started on 3 September 2025 near the Rogue River, northeast of Agness. Place, date and agency (USFS) match the record. The 2,084-acre figure on 11 September fits a fire that later reached about 19,500 acres."
+  },
+  "timezone": "America/Los_Angeles",
+  "outbreak": {
+   "found": false,
+   "local_time": "",
+   "kind": "none",
+   "time_quote": "",
+   "quote": "",
+   "url": "",
+   "publisher": ""
+  },
+  "place": {
+   "description": "",
+   "lat": null,
+   "lon": null,
+   "quote": "",
+   "url": "",
+   "publisher": ""
+  },
+  "area_reports": [
+   {
+    "value": 2084,
+    "unit": "acres",
+    "local_time": "2025-09-11 10:34",
+    "time_basis": "publication or update time of the page",
+    "quote": "The Pinnacle Fire is 2,084 acres.",
+    "time_quote": "Thu, September 11, 2025 at 10:34 AM",
+    "url": "https://ktvl.com/news/local/moon-complex-fires-in-southern-oregon-burn-3910-acres-containment-at-4",
+    "publisher": "KTVL News 10",
+    "published": "2025-09-11"
+   }
+  ],
+  "fuel": {
+   "class": "unknown",
+   "description": "No opened source describes the vegetation that burned in the Pinnacle Fire. The official record lists Timber.",
+   "quote": "",
+   "url": "",
+   "publisher": ""
+  },
+  "notes": "The task says the fire was not part of a complex, but the sources call Pinnacle one of the six lightning fires in the USFS Moon Complex (Backbone, Brushy, Pinnacle, Tate, Paradise, Stair). The lightning started them on 3 September 2025 on the Rogue River-Siskiyou NF, about 10 miles northeast of Agness. The record's 19,494-acre perimeter is close to the complex's final total of about 19,520 acres, so the Pinnacle perimeter in the record may include merged neighbouring fires. Fires in the complex merged around 7-8 September. The 2,084-acre figure on 11 September may therefore cover more than the original Pinnacle start. Its time is the KTVL publication time; the article also says 'As of Thursday morning' for the complex total of 3,910 acres. An NWCC blog post of 6 September reportedly gives a combined figure of about 635 acres for Pinnacle and Stair, but the page could not be opened (blocked). No first-48-hour figure was confirmed."
+ },
+ "verification": {
+  "timezone": "America/Los_Angeles",
+  "reports": [
+   {
+    "utc": "2025-09-11T17:34:00Z",
+    "verified": true,
+    "how": "downloaded by the verifier"
+   }
+  ]
+ },
+ "stopReason": "answer"
+}

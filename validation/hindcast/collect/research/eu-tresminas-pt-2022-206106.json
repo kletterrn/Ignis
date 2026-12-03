@@ -1,0 +1,78 @@
+{
+ "id": "eu-tresminas-pt-2022-206106",
+ "route": "GitHub Actions, anthropics/claude-code-action (Claude plan)",
+ "model": "claude-opus-5-5",
+ "modelServed": "claude-opus-5-5",
+ "finished": "2026-12-03T23:04:36Z",
+ "costUsd": 0.0,
+ "run": "https://github.com/kletterrn/Ignis/actions/runs/47221376186",
+ "submission": {
+  "same_event": {
+   "confident": true,
+   "reason": "Sources describe the fire that started on 17 July 2022 in Cortinhas (Carva e Vilares parish, Murça) and spread the same day into Vila Pouca de Aguiar, the municipality that contains Tresminas, and later into Valpaços. The EFFIS box (lat 41.41-41.54, lon -7.54 to -7.39) covers Murça up to the Tresminas area. The 16:35 local start is consistent with the first satellite detection at 21:23 UTC. ICNF's final figure for the Murça (Carva) fire is about 7,058 ha, close to the 7,641 ha EFFIS mapped."
+  },
+  "timezone": "Europe/Lisbon",
+  "outbreak": {
+   "found": true,
+   "local_time": "2022-07-17 16:35",
+   "kind": "reported start",
+   "time_quote": "Date Registered: 17-07-2022 16:35",
+   "quote": "Date Registered: 17-07-2022 16:35",
+   "url": "https://www.safecommunitiesportugal.com/rural-fire-murca-vila-real/",
+   "publisher": "Safe Communities Portugal"
+  },
+  "place": {
+   "description": "Cortinhas, Carva e Vilares parish, Murça municipality, Vila Real district. The fire spread the same day into Vila Pouca de Aguiar (Tresminas area) and later into Valpaços.",
+   "lat": null,
+   "lon": null,
+   "quote": "O incêndio começou domingo à tarde em Cortinhas, no concelho de Murça",
+   "url": "https://www.cmjornal.pt/portugal/amp/20220718-2259-11-fogo-de-murca-ja-lavra-em-tres-concelhos",
+   "publisher": "Correio da Manhã (Lusa)"
+  },
+  "area_reports": [
+   {
+    "value": 3000,
+    "unit": "ha",
+    "local_time": "2022-07-18 23:12",
+    "time_basis": "publication or update time of the page",
+    "quote": "Estamos a falar numa área já superior a 3.000 hectares",
+    "time_quote": "18 de julho de 2022 às 23:12",
+    "url": "https://www.cmjornal.pt/portugal/amp/20220718-2259-11-fogo-de-murca-ja-lavra-em-tres-concelhos",
+    "publisher": "Correio da Manhã (Lusa)",
+    "published": "2022-07-18"
+   }
+  ],
+  "fuel": {
+   "class": "mixed",
+   "description": "Mostly bush (mato) at the start, then maritime pine (pinheiro-bravo) stands and chestnut groves (souto). Farmland was also affected.",
+   "quote": "The fire is consuming bush and pine forest and threatens houses.",
+   "url": "https://www.safecommunitiesportugal.com/rural-fire-murca-vila-real/",
+   "publisher": "Safe Communities Portugal"
+  },
+  "notes": "The 3,000 ha figure is a lower bound ('superior a') stated by the mayor of Vila Pouca de Aguiar. It probably covers Murça and Vila Pouca de Aguiar only, before the fire grew in Valpaços. On 19 July the mayor of Murça estimated 10,000-12,000 ha across three municipalities; this was not used because it is a range and an overestimate. The provisional ICNF report gives 7,058 ha for Murça (Carva), 17/07/2022, and lists a separate 1,800 ha fire at Vila Pouca de Aguiar Tresminas on the same date. That page was not opened or quoted, so whether the Tresminas record is a separate ignition inside the EFFIS scar is unresolved. The EFFIS polygon may merge the two. The start time is the ANEPC registration time as republished by Safe Communities Portugal."
+ },
+ "verification": {
+  "timezone": "Europe/Lisbon",
+  "reports": [
+   {
+    "utc": "2022-07-18T22:12:00Z",
+    "verified": true,
+    "how": "downloaded by the verifier"
+   }
+  ],
+  "outbreak": {
+   "utc": "2022-07-17T15:35:00Z",
+   "verified": true,
+   "how": "downloaded by the verifier"
+  },
+  "place": {
+   "verified": true,
+   "how": "downloaded by the verifier"
+  },
+  "fuel": {
+   "verified": true,
+   "how": "downloaded by the verifier"
+  }
+ },
+ "stopReason": "answer"
+}

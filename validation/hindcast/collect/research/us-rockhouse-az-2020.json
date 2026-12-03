@@ -1,0 +1,73 @@
+{
+ "id": "us-rockhouse-az-2020",
+ "route": "GitHub Actions, anthropics/claude-code-action (Claude plan)",
+ "model": "claude-opus-5-5",
+ "modelServed": "claude-opus-5-5",
+ "finished": "2026-12-03T23:04:47Z",
+ "costUsd": 0.0,
+ "run": "https://github.com/kletterrn/Ignis/actions/runs/47221376186",
+ "submission": {
+  "same_event": {
+   "confident": true,
+   "reason": "Globe Miami Times lists the Rockhouse Fire as a lightning fire that started 8/21 about 22 miles southeast of San Carlos, AZ, 3.5 miles southeast of San Carlos Reservoir. That matches the IRWIN discovery date of 2020-08-21 and the point at 33.169, -110.448 on San Carlos Apache (BIA) land. Later sources give about 19,000+ acres, which is consistent with the mapped 19,506 acres."
+  },
+  "timezone": "America/Phoenix",
+  "outbreak": {
+   "found": false,
+   "local_time": "",
+   "kind": "none",
+   "time_quote": "",
+   "quote": "",
+   "url": "",
+   "publisher": ""
+  },
+  "place": {
+   "description": "Remote area 3.5 miles southeast of San Carlos Reservoir, about 22 miles southeast of San Carlos, AZ (San Carlos Apache Reservation). This agrees with the official record.",
+   "lat": null,
+   "lon": null,
+   "quote": "The Rockhouse Fire is burning in remote location 3.5 miles southeast of San Carlos Reservoir.",
+   "url": "https://www.globemiamitimes.com/fire-update-aug-29-outflow-winds-and-flash-flooding-a-concern-with-thunderstorms-today/",
+   "publisher": "Globe Miami Times"
+  },
+  "area_reports": [
+   {
+    "value": 7805,
+    "unit": "acres",
+    "local_time": "2020-08-30 05:55",
+    "time_basis": "publication or update time of the page",
+    "quote": "7,805 acres",
+    "time_quote": "Posted Sunday, August 30, 2020 5:55 am",
+    "url": "https://www.globemiamitimes.com/fire-update-aug-29-outflow-winds-and-flash-flooding-a-concern-with-thunderstorms-today/",
+    "publisher": "Globe Miami Times",
+    "published": "2020-08-30"
+   }
+  ],
+  "fuel": {
+   "class": "mixed",
+   "description": "Grass and brush. The official record gives short grass (1 foot).",
+   "publisher": "Globe Miami Times",
+   "quote": "Grass and Brush",
+   "url": "https://www.globemiamitimes.com/fire-update-aug-29-outflow-winds-and-flash-flooding-a-concern-with-thunderstorms-today/"
+  },
+  "notes": "I found no burned-area figure from the first 48 hours after discovery. The only figure with a time is 7,805 acres. It comes from an article titled 'Fire Update Aug 29' that was posted Aug 30, 2020 at 05:55, so the figure may describe Aug 29 rather than the posting time. KJZZ (published Sep 1, 2020 9:37 AM MST) says 'over 19,000 acres'. I left that out because it is a lower bound, not an exact value. A September InciWeb summary reportedly gives 19,506 acres, but the InciWeb pages and the infrared map PDFs returned 404 or redirect errors. The fire jumped from 7,805 to more than 19,000 acres between Aug 29/30 and Sep 1. The incident was managed together with the Griffin, Alder and Juniper fires."
+ },
+ "verification": {
+  "timezone": "America/Phoenix",
+  "reports": [
+   {
+    "utc": "2020-08-30T12:55:00Z",
+    "verified": true,
+    "how": "downloaded by the verifier"
+   }
+  ],
+  "place": {
+   "verified": true,
+   "how": "downloaded by the verifier"
+  },
+  "fuel": {
+   "verified": true,
+   "how": "downloaded by the verifier"
+  }
+ },
+ "stopReason": "answer"
+}

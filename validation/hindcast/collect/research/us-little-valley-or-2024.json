@@ -1,0 +1,110 @@
+{
+ "id": "us-little-valley-or-2024",
+ "route": "GitHub Actions, anthropics/claude-code-action (Claude plan)",
+ "model": "claude-opus-5-5",
+ "modelServed": "claude-opus-5-5",
+ "finished": "2026-12-03T23:04:57Z",
+ "costUsd": 0.0,
+ "run": "https://github.com/kletterrn/Ignis/actions/runs/47221376186",
+ "submission": {
+  "same_event": {
+   "confident": true,
+   "reason": "Sources describe the lightning-caused Little Valley Fire near Harper/Little Valley, west of Vale, Malheur County, OR, starting June 26, 2024 and reaching about 17,000-18,000 acres. That matches the IRWIN record (OR-VAD-240091, BLM Vale, 17,900.8 acres)."
+  },
+  "timezone": "America/Boise",
+  "outbreak": {
+   "found": true,
+   "local_time": "2024-06-26 13:00",
+   "kind": "first report or discovery",
+   "time_quote": "The fire was reported around 1 p.m. MT after a storm cell moved through the area.",
+   "quote": "The fire was reported around 1 p.m. MT after a storm cell moved through the area.",
+   "url": "https://nwccinfo.blogspot.com/2024/06/6262024-little-valley-fire-update.html",
+   "publisher": "Northwest Interagency Coordination Center"
+  },
+  "place": {
+   "description": "About two miles south of Little Valley, Oregon (near Harper, Malheur County)",
+   "lat": null,
+   "lon": null,
+   "quote": "sparking a grass-fire-turned-wildfire about two (2) miles south of Little Valley, Oregon.",
+   "url": "https://thenwfireblog.com/2024/06/28/little-valley-fire-or-pm-june-28th-update",
+   "publisher": "The Northwest Fire Blog"
+  },
+  "area_reports": [
+   {
+    "value": 4000,
+    "unit": "acres",
+    "local_time": "2024-06-26 17:00",
+    "time_basis": "stated in source",
+    "quote": "BLM officials said the fire was around 4,000 acres at 5 p.m., but as of 9 p.m., it had grown to 12,000 acres.",
+    "time_quote": "BLM officials said the fire was around 4,000 acres at 5 p.m., but as of 9 p.m., it had grown to 12,000 acres.",
+    "url": "https://ktvb.com/article/news/local/vale-blm-fire-crews-continue-battle-12000-acre-fire-near-harper-oregon/277-6d43c463-9844-419a-9122-a452fcb4a8c7",
+    "publisher": "KTVB",
+    "published": "2024-06-26"
+   },
+   {
+    "value": 12000,
+    "unit": "acres",
+    "local_time": "2024-06-26 21:00",
+    "time_basis": "stated in source",
+    "quote": "BLM officials said the fire was around 4,000 acres at 5 p.m., but as of 9 p.m., it had grown to 12,000 acres.",
+    "time_quote": "BLM officials said the fire was around 4,000 acres at 5 p.m., but as of 9 p.m., it had grown to 12,000 acres.",
+    "url": "https://ktvb.com/article/news/local/vale-blm-fire-crews-continue-battle-12000-acre-fire-near-harper-oregon/277-6d43c463-9844-419a-9122-a452fcb4a8c7",
+    "publisher": "KTVB",
+    "published": "2024-06-26"
+   },
+   {
+    "value": 17336,
+    "unit": "acres",
+    "local_time": "2024-06-29 00:05",
+    "time_basis": "publication or update time of the page",
+    "quote": "The fire has burned quickly through 17,336 acres, an increase of 6,336 acres within 24 hours",
+    "time_quote": "Published Friday, June 28, 2024, 2305 PT",
+    "url": "https://thenwfireblog.com/2024/06/28/little-valley-fire-or-pm-june-28th-update",
+    "publisher": "The Northwest Fire Blog",
+    "published": "2024-06-28"
+   }
+  ],
+  "fuel": {
+   "class": "mixed",
+   "description": "Grass and brush (rangeland). The official record says Grass-Shrub.",
+   "quote": "The fire, which is burning grass and brush, is listed as 0% contained.",
+   "url": "https://www.yahoo.com/news/lightning-caused-little-valley-fire-182349319.html",
+   "publisher": "KOIN (via Yahoo News)"
+  },
+  "notes": "The KTVB 5 p.m. and 9 p.m. figures come from the article's summary line above the photo, not the body text. The page is stamped 11:12 PM MDT June 26, 2024, so the times are taken as Mountain time. NWCC's post (5:57 PM, no time zone given) also says 4,000 acres. It wasn't used as a timed report because the blog's time zone is unknown. The Northwest Fire Blog figure of 17,336 acres is timed only by the post's publication time (2305 PT on June 28, given here as 00:05 MDT on June 29). The acreage itself was probably current earlier that day. The blog is not an official source. KOIN (June 27) gave conflicting figures, 11,000 and 18,000 acres, which were left out. The reported start of about 1 p.m. MT is consistent with the 12:42 MDT discovery in the record. The place given is a text description only, with no coordinates."
+ },
+ "verification": {
+  "timezone": "America/Boise",
+  "reports": [
+   {
+    "utc": "2024-06-26T23:00:00Z",
+    "verified": true,
+    "how": "downloaded by the verifier"
+   },
+   {
+    "utc": "2024-06-27T03:00:00Z",
+    "verified": true,
+    "how": "downloaded by the verifier"
+   },
+   {
+    "utc": "2024-06-29T06:05:00Z",
+    "verified": true,
+    "how": "downloaded by the verifier"
+   }
+  ],
+  "outbreak": {
+   "utc": "2024-06-26T19:00:00Z",
+   "verified": false,
+   "how": "page not readable"
+  },
+  "place": {
+   "verified": true,
+   "how": "downloaded by the verifier"
+  },
+  "fuel": {
+   "verified": true,
+   "how": "downloaded by the verifier"
+  }
+ },
+ "stopReason": "answer"
+}

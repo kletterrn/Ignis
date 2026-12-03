@@ -1,0 +1,90 @@
+{
+ "id": "us-dollar-lake-wy-2025",
+ "route": "GitHub Actions, anthropics/claude-code-action (Claude plan)",
+ "model": "claude-opus-5-5",
+ "modelServed": "claude-opus-5-5",
+ "finished": "2026-12-03T23:04:50Z",
+ "costUsd": 0.0,
+ "run": "https://github.com/kletterrn/Ignis/actions/runs/47221376186",
+ "submission": {
+  "same_event": {
+   "confident": true,
+   "reason": "All sources name the Dollar Lake Fire in the Green River Lakes area of the Bridger-Teton NF (Pinedale RD), north of Kendall/Cora in Sublette County, WY. It was reported at 2:16 p.m. on Aug 21, 2025, matching the IRWIN discovery time, and the official final acreage of 19408 is close to the mapped 19466.9."
+  },
+  "timezone": "America/Denver",
+  "outbreak": {
+   "found": true,
+   "local_time": "2025-08-21 14:16",
+   "kind": "first report or discovery",
+   "time_quote": "The fire was reported at 2:16 p.m. on Thursday, August 21.",
+   "quote": "The fire was reported at 2:16 p.m. on Thursday, August 21.",
+   "url": "https://gacc.nifc.gov/gbcc/dispatch/wy-tdc/home/information/wildfires-incidents/2025/dollar-lake",
+   "publisher": "Teton Interagency Dispatch Center (NIFC GBCC)"
+  },
+  "place": {
+   "description": "Green River Lakes area (near Dollar Lake), Pinedale Ranger District, Bridger-Teton National Forest, about 8 miles north of Kendall, Sublette County, WY",
+   "lat": null,
+   "lon": null,
+   "quote": "The Dollar Lake Fire burned in the Green River Lakes area of the Bridger-Teton National Forest's Pinedale Ranger District.",
+   "url": "https://gacc.nifc.gov/gbcc/dispatch/wy-tdc/home/information/wildfires-incidents/2025/dollar-lake",
+   "publisher": "Teton Interagency Dispatch Center (NIFC GBCC)"
+  },
+  "area_reports": [
+   {
+    "value": 600,
+    "unit": "acres",
+    "local_time": "2025-08-21 18:15",
+    "time_basis": "stated in source",
+    "quote": "the wind-driven fire went from 20 acres to 600 acres",
+    "time_quote": "By 6:15 p.m.",
+    "url": "https://buckrail.com/dollar-lake-fire-grows-to-1388-acres-in-less-than-a-day/",
+    "publisher": "Buckrail",
+    "published": "2025-08-22"
+   },
+   {
+    "value": 1388,
+    "unit": "acres",
+    "local_time": "2025-08-22 10:00",
+    "time_basis": "publication or update time of the page",
+    "quote": "By Friday morning, it had more than doubled, reaching 1,388 acres.",
+    "time_quote": "August 22, 2025, 10:00 am",
+    "url": "https://buckrail.com/dollar-lake-fire-grows-to-1388-acres-in-less-than-a-day/",
+    "publisher": "Buckrail",
+    "published": "2025-08-22"
+   }
+  ],
+  "fuel": {
+   "class": "unknown",
+   "description": "Thick timber along the road to Green River Lakes, Bridger-Teton National Forest. The source does not name the species; the IRWIN record says 'Timber'.",
+   "quote": "From its early stages, the Dollar Lake Fire involved thick timber",
+   "url": "https://wyofile.com/western-wyoming-fire-explodes-to-600-acres-closing-green-river-lakes-road-and-prompting-evacuations/",
+   "publisher": "WyoFile"
+  },
+  "notes": "The 1,388-acre figure is stated only as 'By Friday morning', so its time is the page's publication time (10:00 am Aug 22); it may have applied earlier. WyoFile has the 600-acre estimate from Sublette County EM 'just before 6 p.m. Thursday' (Aug 21), which agrees with BTNF's 6:15 p.m. figure. Official incident updates (Bridger-Teton NF / IMT PDFs) have acreage by date only, with no clock time: about 5000 acres on Aug 22 ('started the day around 1300 acres'), 8660 acres on Aug 23 and 9891 on Aug 24. The Teton dispatch page gives coordinates 43.328, -109.9922, slightly different from the IRWIN point 43.3171, -110.0129; I didn't copy that line verbatim, so lat/lon are left null."
+ },
+ "verification": {
+  "timezone": "America/Denver",
+  "reports": [
+   {
+    "utc": "2025-08-22T00:15:00Z",
+    "verified": true,
+    "how": "downloaded by the verifier"
+   },
+   {
+    "utc": "2025-08-22T16:00:00Z",
+    "verified": true,
+    "how": "downloaded by the verifier"
+   }
+  ],
+  "outbreak": {
+   "utc": "2025-08-21T20:16:00Z",
+   "verified": true,
+   "how": "downloaded by the verifier"
+  },
+  "place": {
+   "verified": true,
+   "how": "downloaded by the verifier"
+  }
+ },
+ "stopReason": "answer"
+}

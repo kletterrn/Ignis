@@ -1,0 +1,69 @@
+{
+ "id": "us-tate-or-2025",
+ "route": "GitHub Actions, anthropics/claude-code-action (Claude plan)",
+ "model": "claude-opus-5-5",
+ "modelServed": "claude-opus-5-5",
+ "finished": "2026-12-03T23:04:36Z",
+ "costUsd": 0.0,
+ "run": "https://github.com/kletterrn/Ignis/actions/runs/47221376186",
+ "submission": {
+  "same_event": {
+   "confident": false,
+   "reason": "The Tate Fire (#392) is one of six lightning fires from 3 Sep 2025 that made up the Moon Complex on the Rogue River-Siskiyou NF. Sources say Tate itself stayed small: 19 acres on 6 Sep and 26 acres, contained, by 12 Sep. The record's 18,290-acre perimeter matches the size of the whole Moon Complex (17,316 acres on 28 Sep, 18,316 on 30 Sep), not the Tate Fire. The record therefore probably mixes the Tate name/point with the complex perimeter. Place and date agree; size does not."
+  },
+  "timezone": "America/Los_Angeles",
+  "outbreak": {
+   "found": false,
+   "local_time": "",
+   "kind": "none",
+   "time_quote": "",
+   "quote": "",
+   "url": "",
+   "publisher": ""
+  },
+  "place": {
+   "description": "Tate Fire (#392), 5 miles southeast of Half Moon Bar Lodge, Rogue River area, Curry County, Oregon (Moon Complex)",
+   "lat": null,
+   "lon": null,
+   "quote": "The Tate Fire (#392) is 5 miles southeast of Half Moon Bar Lodge.",
+   "url": "https://nwccinfo.blogspot.com/2025/09/962025-moon-complex-update.html",
+   "publisher": "Northwest Coordination Center (NWCC) info blog"
+  },
+  "area_reports": [
+   {
+    "value": 19,
+    "unit": "acres",
+    "local_time": "2025-09-06 09:41",
+    "time_basis": "publication or update time of the page",
+    "quote": "The size has been adjusted to 19 acres after better mapping.",
+    "time_quote": "Saturday, September 6, 2025",
+    "url": "https://nwccinfo.blogspot.com/2025/09/962025-moon-complex-update.html",
+    "publisher": "Northwest Coordination Center (NWCC) info blog",
+    "published": "2025-09-06"
+   }
+  ],
+  "fuel": {
+   "class": "unknown",
+   "description": "No source found names the vegetation that burned in the Tate Fire.",
+   "quote": "",
+   "url": "",
+   "publisher": ""
+  },
+  "notes": "The Moon Complex was started by lightning on 3 Sep 2025. It had six fires: Backbone, Brushy, Pinnacle, Tate, Paradise and Stair. Tate stayed small: 19 acres on 6 Sep (NWCC post time 9:41 AM per the fetched page) and 26 acres, contained, by 12 Sep (dailydispatch.com, date only, so not used). The complex's large growth (to ~17,316 acres by 28 Sep and 18,316 by 30 Sep) came from other fires, mainly Stair/Pinnacle and Backbone/Paradise. The record's 18,290-acre perimeter is almost certainly the complex perimeter, so it should not be used as the Tate Fire's final size. The 09:41 time comes from the blog's post timestamp, which WebFetch reported. The verbatim time_quote only gives the date header."
+ },
+ "verification": {
+  "timezone": "America/Los_Angeles",
+  "reports": [
+   {
+    "utc": "2025-09-06T16:41:00Z",
+    "verified": false,
+    "how": "page not readable"
+   }
+  ],
+  "place": {
+   "verified": false,
+   "how": "page not readable"
+  }
+ },
+ "stopReason": "answer"
+}

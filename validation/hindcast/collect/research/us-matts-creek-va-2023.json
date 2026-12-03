@@ -1,0 +1,101 @@
+{
+ "id": "us-matts-creek-va-2023",
+ "route": "GitHub Actions, anthropics/claude-code-action (Claude plan)",
+ "model": "claude-opus-5-5",
+ "modelServed": "claude-opus-5-5",
+ "finished": "2026-12-03T23:04:59Z",
+ "costUsd": 0.0,
+ "run": "https://github.com/kletterrn/Ignis/actions/runs/47221376186",
+ "submission": {
+  "same_event": {
+   "confident": true,
+   "reason": "WSLS and Cardinal News describe the Matts Creek Fire in the James River Face Wilderness, Bedford County, VA. Both say it was reported on Sunday Nov. 12, 2023, and both give a final size of 11,020 acres, which matches the IRWIN record."
+  },
+  "timezone": "America/New_York",
+  "outbreak": {
+   "found": false,
+   "local_time": "",
+   "kind": "none",
+   "time_quote": "",
+   "quote": "",
+   "url": "",
+   "publisher": ""
+  },
+  "place": {
+   "description": "",
+   "lat": null,
+   "lon": null,
+   "quote": "",
+   "url": "",
+   "publisher": ""
+  },
+  "area_reports": [
+   {
+    "value": 150,
+    "unit": "acres",
+    "local_time": "2023-11-14 12:00",
+    "time_basis": "stated in source",
+    "quote": "the fire had grown to 150 acres, still 0% contained.",
+    "time_quote": "UPDATE - November 14, 2023 @ 12 P.M.",
+    "url": "https://www.wsls.com/news/local/2023/11/13/usda-matts-creek-fire-in-bedford-co-spans-15-acres-0-contained",
+    "publisher": "WSLS 10",
+    "published": "2023-11-13"
+   },
+   {
+    "value": 1200,
+    "unit": "acres",
+    "local_time": "2023-11-14 19:00",
+    "time_basis": "stated in source",
+    "quote": "As of Tuesday evening, the fire had spread to span across nearly 1,200 acres of land – still 0% contained.",
+    "time_quote": "UPDATE - November 14, 2023 @ 7 P.M.",
+    "url": "https://www.wsls.com/news/local/2023/11/13/usda-matts-creek-fire-in-bedford-co-spans-15-acres-0-contained",
+    "publisher": "WSLS 10",
+    "published": "2023-11-13"
+   },
+   {
+    "value": 1400,
+    "unit": "acres",
+    "local_time": "2023-11-15 11:30",
+    "time_basis": "stated in source",
+    "quote": "The Matts Creek wildfire in Bedford County has spread to about 1,400 acres of land",
+    "time_quote": "UPDATE - November 15, 2023 @ 11:30 a.m.",
+    "url": "https://www.wsls.com/news/local/2023/11/13/usda-matts-creek-fire-in-bedford-co-spans-15-acres-0-contained",
+    "publisher": "WSLS 10",
+    "published": "2023-11-13"
+   }
+  ],
+  "fuel": {
+   "class": "broadleaf",
+   "description": "Trees, shrubs and leaf litter in the James River Face Wilderness (hardwood forest). The official record lists Hardwood Litter.",
+   "quote": "As the fire consumed trees, shrubs and leaf litter, smoke blew through nearby communities",
+   "url": "https://cardinalnews.org/?p=59981",
+   "publisher": "Cardinal News"
+  },
+  "notes": "The WSLS rolling-update article has conflicting early figures. An update headed 'November 14, 2023 @ 6 p.m.' says 2,500 acres, but the 7 p.m. update an hour later says 'nearly 1,200 acres'. I left out the 2,500 figure as likely wrong. The original Monday Nov. 13 story gives about 15 acres 'As of Monday afternoon', with no clock time, so I left it out. Cardinal News says the fire 'measured 30 acres when initially spotted', with no time given. WSLS also miswrites the report date once as 'Sunday, Nov. 13'; Sunday was Nov. 12. Later figures in the WSLS article: 2,700 acres (Nov 16 9:15 a.m.), 2,750 (Nov 16 11 a.m.), 3,600 (Nov 16 7 p.m.), 5,148 (Nov 17 9 a.m.), 5,978 (Nov 17 7:45 p.m.), 6,835 (Nov 18 7 p.m.), 7,614 (Nov 19 11 a.m.), 10,106 (Nov 20 10 a.m.), 10,813 (Nov 20 10 p.m.), 11,016 (Nov 21 8 a.m.), 11,020 (Nov 21 5 p.m.). I did not copy these verbatim, so they are not listed as area reports. The InciWeb pages did not render their text through the fetch tool."
+ },
+ "verification": {
+  "timezone": "America/New_York",
+  "reports": [
+   {
+    "utc": "2023-11-14T17:00:00Z",
+    "verified": true,
+    "how": "downloaded by the verifier"
+   },
+   {
+    "utc": "2023-11-15T00:00:00Z",
+    "verified": true,
+    "how": "downloaded by the verifier"
+   },
+   {
+    "utc": "2023-11-15T16:30:00Z",
+    "verified": true,
+    "how": "downloaded by the verifier"
+   }
+  ],
+  "fuel": {
+   "verified": true,
+   "how": "downloaded by the verifier"
+  }
+ },
+ "stopReason": "answer"
+}
