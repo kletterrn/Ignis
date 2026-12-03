@@ -43,18 +43,20 @@ async function cachedFile(file, url, binary) {
   return body ?? (binary ? Buffer.alloc(0) : '');
 }
 
-// ---- elevation: Terrarium PNG tiles (8-bit RGB or RGBA, not interlaced) ------------------------
+// ---- PNG reader: 8-bit RGB / RGBA (Terrarium elevation) and 8-bit palette (GIBS NDVI), not interlaced ----
 function decodePng(buffer) {
   if (buffer.readUInt32BE(0) !== 0x89504e47) throw new Error('Not a PNG file');
-  let offset = 8, width = 0, height = 0, channels = 0;
+  let offset = 8, width = 0, height = 0, channels = 0, palette = null, alpha = null;
   const parts = [];
   while (offset < buffer.length) {
     const length = buffer.readUInt32BE(offset), type = buffer.toString('latin1', offset + 4, offset + 8), data = buffer.subarray(offset + 8, offset + 8 + length);
     if (type === 'IHDR') {
       width = data.readUInt32BE(0); height = data.readUInt32BE(4);
-      if (data[8] !== 8 || (data[9] !== 2 && data[9] !== 6) || data[12] !== 0) throw new Error('Unsupported PNG layout');
-      channels = data[9] === 2 ? 3 : 4;
-    } else if (type === 'IDAT') parts.push(data);
+      if (data[8] !== 8 || ![2, 3, 6].includes(data[9]) || data[12] !== 0) throw new Error('Unsupported PNG layout');
+      channels = data[9] === 2 ? 3 : data[9] === 6 ? 4 : 1;
+    } else if (type === 'PLTE') palette = data;
+    else if (type === 'tRNS') alpha = data;
+    else if (type === 'IDAT') parts.push(data);
     offset += 12 + length;
   }
   const raw = zlib.inflateSync(Buffer.concat(parts)), stride = width * channels, pixels = new Uint8Array(height * stride);
@@ -70,7 +72,12 @@ function decodePng(buffer) {
       pixels[out + x] = (raw[line + x] + predicted) & 255;
     }
   }
-  return {width, height, channels, pixels};
+  if (channels !== 1) return {width, height, channels, pixels};
+  // Palette image → RGBA.
+  if (!palette) throw new Error('Palette PNG without palette');
+  const rgba = new Uint8Array(width * height * 4);
+  for (let k = 0; k < width * height; k++) { const index = pixels[k]; rgba.set([palette[3 * index], palette[3 * index + 1], palette[3 * index + 2], alpha && index < alpha.length ? alpha[index] : 255], 4 * k); }
+  return {width, height, channels: 4, pixels: rgba};
 }
 const tileXY = (lon, lat, zoom) => { const k = 2 ** zoom, r = lat * RAD; return [(lon + 180) / 360 * k, (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * k]; };
 const elevationTiles = new Map();
@@ -130,6 +137,26 @@ async function loadForestType(grid) {
   const image = decodePng(await cachedFile(path.join(CACHE, 'clc5', key + '.png'), url, true));
   if (image.width !== size || image.height !== size) throw new Error('Unexpected forest-type picture');
   return landcover.forestTypeGrid(grid, image.pixels, size, image.channels);
+}
+
+// ---- vegetation: relative greenness from NASA GIBS MODIS NDVI composites, as in the browser ----------
+// The composite used ended before the start day (PROTOCOL.md). The result is kept in inputs/ so a rerun
+// does not depend on the provider.
+const vegetation = require('../../static/vegetation.js');
+async function loadVegetation(fireCase, startMs, origin) {
+  const file = path.join(INPUTS, `vegetation-${fireCase.id}.json`);
+  if (fs.existsSync(file)) { const stored = JSON.parse(fs.readFileSync(file, 'utf8')); if (stored.startUtc === new Date(startMs).toISOString() && stored.at.lon === origin.lon && stored.at.lat === origin.lat) return stored.result; }
+  const loadTile = async url => {
+    const key = url.replace(/^.*\/best\//, '').replace(/[^A-Za-z0-9.]+/g, '_');
+    const bytes = await cachedFile(path.join(CACHE, 'gibs', key), url, true);
+    if (!bytes.length) return null;
+    const image = decodePng(bytes);
+    return {width: image.width, height: image.height, data: image.pixels};
+  };
+  const result = await vegetation.greenness(origin.lon, origin.lat, startMs, loadTile);
+  fs.mkdirSync(INPUTS, {recursive: true});
+  fs.writeFileSync(file, JSON.stringify({source: result.source + ' via NASA GIBS (https://gibs.earthdata.nasa.gov/); NASA open data', startUtc: new Date(startMs).toISOString(), at: {lon: origin.lon, lat: origin.lat}, result}, null, 1));
+  return result;
 }
 
 // ---- weather: Open-Meteo historical archive (reanalysis), hourly, UTC ---------------------------
@@ -286,6 +313,36 @@ function timeToArea(run, targetHa, horizonMin) {
   return null;
 }
 
+// ---- start time by rule (PROTOCOL.md) -----------------------------------------------------------
+// The earlier of the documented outbreak and the first FIRMS detection on or within 500 m of the scar in
+// the 24 hours before it. Returns the case with startUtc moved and the report times shifted so that they
+// keep their clock time; startDocumentedUtc and startShiftMin record the change.
+async function prepareCase(fireCase) {
+  const documented = Date.parse(fireCase.startUtc), output = {...fireCase, startDocumentedUtc: fireCase.startUtc, startShiftMin: 0, startRule: 'documented outbreak'};
+  if (fireCase.detections === false) return output;
+  const rings = ringsOf(await loadPerimeter(fireCase)), data = await loadDetections(fireCase, rings);
+  const lons = rings.flat().map(point => point[0]), lats = rings.flat().map(point => point[1]);
+  const lat = (Math.min(...lats) + Math.max(...lats)) / 2, lon = (Math.min(...lons) + Math.max(...lons)) / 2;
+  const half = Math.max((Math.max(...lons) - Math.min(...lons)) * 111195 * Math.cos(lat * RAD), (Math.max(...lats) - Math.min(...lats)) * 111195) / 2 + 800;
+  const grid = spread.createGrid(lat, lon, half, 25), scar = new Uint8Array(grid.size);
+  spread.rasterize(grid, scar, rings, 1);
+  const reach = Math.ceil(500 / grid.cell);
+  let earliest = documented, product = null;
+  for (const item of data.detections) {
+    const time = Date.parse(item.time);
+    if (!(time < earliest && time >= documented - 24 * HOUR)) continue;
+    const ci = Math.round(grid.col(item.lon)), cj = Math.round(grid.row(item.lat));
+    let near = false;
+    for (let j = Math.max(0, cj - reach); j <= Math.min(grid.ny - 1, cj + reach) && !near; j++) for (let i = Math.max(0, ci - reach); i <= Math.min(grid.nx - 1, ci + reach); i++) if (scar[j * grid.nx + i] && Math.hypot(i - ci, j - cj) <= reach) { near = true; break; }
+    if (near) { earliest = time; product = item.product; }
+  }
+  if (earliest === documented) return output;
+  const shiftH = (documented - earliest) / HOUR, round = value => Math.round(value * 100) / 100;
+  return {...output, startUtc: new Date(earliest).toISOString(), startShiftMin: Math.round(shiftH * 60), startRule: `first ${product === 'modis' ? 'MODIS' : 'VIIRS'} detection on the scar, before the documented outbreak`,
+    spreadHours: round(fireCase.spreadHours + shiftH), observations: (fireCase.observations || []).map(item => ({...item, hours: round(item.hours + shiftH), documentedHours: item.hours})),
+    checkpoints: (fireCase.checkpoints || []).map(point => ({...point, minutesAfterStart: point.minutesAfterStart + Math.round(shiftH * 60)}))};
+}
+
 // ---- one fire ----------------------------------------------------------------------------------
 /* fireCase: see fires.json. scenarioList: scenario definitions (static/scenarios.js format).
    Returns the inputs used and, per scenario, the comparison at each evaluation time. */
@@ -303,9 +360,13 @@ async function hindcast(fireCase, scenarioList, options = {}) {
   const burnable = async grid => { const classes = new Uint8Array(grid.size).fill(1); for (const area of (await loadCover(grid)).areas) spread.rasterize(grid, classes, area.lines, area.cover === 5 ? forest : area.cover); return classes.map(value => value !== 0 && (value !== 2 || crops) ? 1 : 0); };
   const origin = fireCase.ignition.lon !== undefined ? {lon: fireCase.ignition.lon, lat: fireCase.ignition.lat} : await upwindEnd(rings, series, startMs, burnable);
   origin.radiusM = fireCase.ignition.radiusM ?? 30;
-  const hours = Object.fromEntries(scenarioList.map(scenario => [scenario.key, scenarios.scenarioHours(series, startMs, horizon, scenario)]));
+  // Vegetation state from the composite that ended before the start day; none if the provider fails.
+  let green = null;
+  if (fireCase.vegetation !== false && options.vegetation !== false) { try { green = await loadVegetation(fireCase, startMs, origin); } catch (error) { if (OFFLINE) throw error; green = null; } }
+  const hours = Object.fromEntries(scenarioList.map(scenario => [scenario.key, scenarios.scenarioHours(series, startMs, horizon, scenario, green)]));
   const fallbacks = [];
   const context = {origin, hours, horizonMin, forest, crops, fuel: 'auto', loadCover, loadElevation, loadForestType: fireCase.forestMap === false ? undefined : loadForestType, maxHalfM: options.maxHalfM,
+    preFireForest: options.preFireForest !== false && startMs >= Date.UTC(2018, 0, 1),
     onFallback: (kind, error) => { if (options.strict !== false) throw error; fallbacks.push(kind); }};
   const runs = {};
   for (const scenario of scenarioList) runs[scenario.key] = await scenarios.scenarioRun(context, scenario);
@@ -313,11 +374,11 @@ async function hindcast(fireCase, scenarioList, options = {}) {
   const times = (options.evaluateHours || [1, 3, 6, 12]).filter(value => value <= horizon), scarHa = perimeter.features.reduce((sum, feature) => sum + Number(feature.properties.AREA_HA || 0), 0);
   const first = hours[scenarioList[0].key], weather = first.slice(0, -1).map(hour => hour.sample);
   const mean = key => Math.round(weather.reduce((sum, sample) => sum + sample[key], 0) / weather.length * 10) / 10;
-  const result = {id: fireCase.id, name: fireCase.name, role: fireCase.role, startUtc: fireCase.startUtc, horizonHours: horizon,
+  const result = {id: fireCase.id, name: fireCase.name, role: fireCase.role, startUtc: fireCase.startUtc, startDocumentedUtc: fireCase.startDocumentedUtc || fireCase.startUtc, startShiftMin: fireCase.startShiftMin || 0, startRule: fireCase.startRule || 'documented outbreak', horizonHours: horizon,
     ignition: {lon: origin.lon, lat: origin.lat, radiusM: origin.radiusM, basis: fireCase.ignition.lon !== undefined ? 'documented or chosen: ' + fireCase.ignition.basis : `inferred: upwind end of the burnable part of the scar for the mean wind of the first six hours (towards ${origin.windToDeg}°)`},
     scar: {effisHa: scarHa, officialHa: fireCase.officialHa ?? null, forestCountedAs: (fireCase.forestMap === false ? '' : 'CORINE 2018 type where mapped, otherwise ') + (forest === 5 ? 'conifer / mixed' : 'broadleaf')},
     weather: {windKmh: mean('wind'), gustKmh: mean('gust'), tempC: mean('temp'), humidity: mean('humidity'), rainMm: Math.round(weather.reduce((sum, sample) => sum + (sample.rain || 0), 0) * 10) / 10, windToDeg: Math.round(meanWindTo(series, startMs, Math.min(horizon, 12))), fineFuelMoistureStart: Math.round(first[0].moisture.d1 * 10) / 10},
-    fallbacks, scenarios: {}};
+    vegetation: green, preFireForest: context.preFireForest, fallbacks, scenarios: {}};
   // Dated satellite detections of the fire: overpasses within the run, and detections before the stated start.
   const detected = fireCase.detections === false ? null : await loadDetections(fireCase, rings), passes = detected ? overpasses(reference, detected, startMs) : [];
   const timed = passes.filter(pass => pass.hours > 0 && pass.hours <= horizon);
@@ -329,9 +390,12 @@ async function hindcast(fireCase, scenarioList, options = {}) {
       minutesToScarArea: reach, atScarArea: reach ? compare(reference, run, reach, origin) : null,
       at: times.map(value => compare(reference, run, value * 60, origin)),
       progression: timed.map(pass => ({time: pass.time, product: pass.product, hours: pass.hours, count: pass.points.length, ...timing(run, pass)})),
+      crownSpots: run.crownSpots,
+      // Third reading for the base scenario: fire-fighting with the fixed standard response (scenarios.FORCES).
+      suppressed: scenario.key === 'base' && options.suppression !== false ? (() => { const s = scenarios.suppressionRun(run, options.forces || scenarios.FORCES, horizonMin); return {containedMin: s.containedMin, builtM: s.builtM, at: times.map(value => ({minutes: value * 60, modelHa: Math.round(areaAt({grid: run.grid, arrival: s.arrival}, value * 60) * 10) / 10}))}; })() : null,
       checkpoints: (fireCase.checkpoints || []).map(point => { const minutes = spread.earliestNear(run.grid, run.arrival, point.lon, point.lat, point.radiusM || 200); return {name: point.name, observedMin: point.minutesAfterStart, modelMin: Number.isFinite(minutes) ? Math.round(minutes) : null}; })};
   }
   return {result, runs, reference, origin};
 }
 
-module.exports = {ROOT, CACHE, INPUTS, FIRMS_PRODUCTS, decodePng, loadElevation, loadCover, loadForestType, loadDetections, overpasses, timing, loadWeather, loadPerimeter, ringsOf, meanWindTo, upwindEnd, referenceGrid, compare, areaAt, timeToArea, hindcast, fire, spread, scenarios};
+module.exports = {ROOT, CACHE, INPUTS, FIRMS_PRODUCTS, decodePng, loadVegetation, prepareCase, loadElevation, loadCover, loadForestType, loadDetections, overpasses, timing, loadWeather, loadPerimeter, ringsOf, meanWindTo, upwindEnd, referenceGrid, compare, areaAt, timeToArea, hindcast, fire, spread, scenarios};

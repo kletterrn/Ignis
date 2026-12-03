@@ -1,0 +1,17 @@
+{
+ "source": "NASA GIBS, MODIS Terra NDVI (MOD13A1 16-day, MOD13A3 monthly) via NASA GIBS (https://gibs.earthdata.nasa.gov/); NASA open data",
+ "startUtc": "2022-07-25T11:28:00.000Z",
+ "at": {
+  "lon": 13.19225,
+  "lat": 51.54641
+ },
+ "result": {
+  "greenness": 0.35,
+  "ndvi": 0.529,
+  "samples": 441,
+  "composite": "2022-06-26",
+  "compositeEnd": "2022-07-11",
+  "months": 24,
+  "source": "NASA GIBS, MODIS Terra NDVI (MOD13A1 16-day, MOD13A3 monthly)"
+ }
+}

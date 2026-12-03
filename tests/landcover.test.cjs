@@ -60,7 +60,9 @@ test('land cover classes follow the documented mapping and paint order',()=>{
   assert.deepEqual(cover.classify('landcover',{class:'grass',subclass:'meadow'}),[1,1]);
   assert.deepEqual(cover.classify('landcover',{class:'farmland',subclass:'farmland'}),[2,1]);
   assert.deepEqual(cover.classify('landcover',{class:'farmland',subclass:'vineyard'}),[1,1]);
-  assert.deepEqual(cover.classify('landcover',{class:'wetland',subclass:'bog'}),[3,2]);
+  assert.deepEqual(cover.classify('landcover',{class:'wetland',subclass:'bog'}),[6,2]);
+  assert.deepEqual(cover.classify('landcover',{class:'wetland',subclass:'wetland'}),[6,2]);
+  assert.deepEqual(cover.classify('landcover',{class:'wetland',subclass:'tidalflat'}),[0,2]);
   assert.deepEqual(cover.classify('landuse',{class:'residential'}),[0,4]);
   // Military training areas keep their mapped vegetation: they are frequent fire sites.
   assert.equal(cover.classify('landuse',{class:'military'}),null);

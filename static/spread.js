@@ -147,7 +147,8 @@
   /* input: {grid, fuel: Uint8Array of fuel-model numbers (0 = cannot burn), tan, upslope (optional),
      ignition: [cell indices], horizonMin, hours: [{wind km/h at 10 m, windFrom degrees, moisture, blocked}],
      shelteredFactor, windOffsetDeg, crown: {models: [..], canopyBaseM, foliarMoisture} | null,
-     barriers: barrierIndex(...) (optional), spotting: {coverHeightM: {[fuel model]: metres}, delayMin} (optional)}.
+     barriers: barrierIndex(...) (optional), spotting: {coverHeightM: {[fuel model]: metres}, delayMin,
+     crown: torching-tree description for fire.torchingSpotDistance (optional)} (optional)}.
      A barrier stops a move that crosses it unless the flame length of the front facing it (the
      elliptical rate perpendicular to the barrier, so a flank running along a road meets it with flank
      intensity) exceeds its width: Wilson (1988) found flame length a fair estimate of the firebreak width a grass fire
@@ -183,7 +184,7 @@
     const crownLimit = crown ? fire.crownThreshold(crown.canopyBaseM, crown.foliarMoisture) : Infinity;
     // Lazily cached per cell and hour: heading rate (m/min), heading bearing, eccentricity.
     const cache = new Float32Array(grid.size * steps * 3).fill(NaN);
-    const result = {arrival: new Float64Array(grid.size).fill(Infinity), maxFlameM: 0, maxIntensityKw: 0, crownFire: false, reachedEdge: false, burnableIgnition: 0, start: null, held: 0, spots: 0, spotCells: []};
+    const result = {arrival: new Float64Array(grid.size).fill(Infinity), maxFlameM: 0, maxIntensityKw: 0, crownFire: false, reachedEdge: false, burnableIgnition: 0, start: null, held: 0, spots: 0, crownSpots: 0, spotCells: []};
     const barriers = input.barriers && input.barriers.count ? input.barriers : null, spotting = input.spotting || null;
     const crowned = new Uint8Array(grid.size * steps);
     function state(index, h) {
@@ -244,13 +245,25 @@
       return fire.intensity(bedFor(h, fuel[index]).bed, rate * fire.FT_PER_M).flameM;
     }
     // Firebrands from a burning cell: across unburnable ground or a barrier to the first fuel beyond.
+    // A cell in crown fire (torching or crowning trees) throws them farther, Albini (1979). As for surface
+    // fire, they are not landed inside continuous fuel: the distance is an upper limit, and igniting at it
+    // ahead of every crowning cell would make the fire leapfrog at the maximum distance.
     function spot(index, time) {
       const h = Math.min(steps - 1, Math.floor(time / 60)), base = state(index, h), ros = cache[base], entry = beds[h];
       if (!(ros > 0)) return;
-      const flame = fire.intensity(bedFor(h, fuel[index]).bed, ros * fire.FT_PER_M).flameM;
-      const reach = fire.spotDistance(flame, entry.wind20, spotting.coverHeightM?.[fuel[index]] || 0) / cell;
+      const flame = fire.intensity(bedFor(h, fuel[index]).bed, ros * fire.FT_PER_M).flameM, cover = spotting.coverHeightM?.[fuel[index]] || 0;
+      let reach = fire.spotDistance(flame, entry.wind20, cover) / cell;
+      const torching = spotting.crown && crowned[index * steps + h] === 1;
+      if (torching) reach = Math.max(reach, fire.torchingSpotDistance(entry.wind20, cover, spotting.crown) / cell);
       if (!(reach > 1)) return;
       const dx = Math.sin(entry.windTo), dy = Math.cos(entry.windTo), i0 = index % nx, j0 = (index - i0) / nx;
+      const land = (target, s) => {
+        const arrive = time + s * cell / Math.max(entry.wind20 / fire.FT_PER_M, 1) + (spotting.delayMin ?? 10);
+        if (arrive < result.arrival[target]) {
+          if (result.arrival[target] === Infinity) { result.spots++; if (torching) result.crownSpots++; if (result.spotCells.length < 200) result.spotCells.push({from: index, to: target, minutes: arrive, crown: torching}); }
+          result.arrival[target] = arrive; heap.push(arrive, target);
+        }
+      };
       let pi = i0, pj = j0, gap = false;
       for (let s = .5; s <= reach; s += .5) {
         const ci = Math.round(i0 + dx * s), cj = Math.round(j0 + dy * s);
@@ -258,14 +271,7 @@
         if (ci < 0 || cj < 0 || ci >= nx || cj >= ny) return;
         const target = cj * nx + ci;
         if (!fuel[target] || (barriers && barriers.near[target] && barriers.crossing(pi, pj, ci, cj) > 0)) gap = true;
-        else if (gap) {
-          const arrive = time + s * cell / Math.max(entry.wind20 / fire.FT_PER_M, 1) + (spotting.delayMin ?? 10);
-          if (arrive < result.arrival[target]) {
-            if (result.arrival[target] === Infinity) { result.spots++; if (result.spotCells.length < 200) result.spotCells.push({from: index, to: target, minutes: arrive}); }
-            result.arrival[target] = arrive; heap.push(arrive, target);
-          }
-          return;
-        }
+        else if (gap) { land(target, s); return; }
         pi = ci; pj = cj;
       }
     }
@@ -512,6 +518,59 @@
       return {minutes, lengthM, totalM, headRate};
     });
   }
+  /* Fire-fighting as a race between line building and the fire edge, after the containment logic of
+     Fried & Fried (1996, Forest Science 42): forces build line along the edge from `atMin`, each at the
+     published production rate for the fuel it works in (NWCG Fireline Handbook, PMS 410-1, 2004,
+     Appendix A: initial action by engine crews of five or more, sustained 20-person crews), and only
+     where the edge's flame length lets them attack directly (Andrews & Rothermel 1982: hand tools below
+     1.2 m, engines below 2.4 m; never at crown fire). The fire counts as contained at the first step
+     at which the line built so far is as long as the active edge of the unsuppressed fire and no part of
+     that edge is beyond the forces' limit. The active edge of the unsuppressed fire is longer than that
+     of a fire being fought, so containment comes later than in the real tactic; the published rates
+     are higher than crews achieved in a field study (Broyles 2011), which works the other way.
+     plan = {groups: [{kind: 'engine' | 'crew', count, atMin}]}; front = behaviour(...). Returns
+     {containedMin (null if not within the horizon), arrival (cells burned by then; others Infinity),
+     steps: [{minutes, builtM, edgeM, hotM}], builtM}. */
+  const CHAIN_M = 20.1168;
+  const PRODUCTION = {
+    engine: {limitM: 2.4, chainsPerHour: {1: 40, 2: 25, 3: 16, 4: 20, 5: 20, 6: 20, 7: 20, 8: 60, 9: 60, 10: 20, 11: 20, 12: 20, 13: 20}},
+    crew: {limitM: 1.2, chainsPerHour: {1: 18, 2: 16, 3: 3, 4: 3, 5: 4, 6: 4, 7: 2, 8: 24, 9: 24, 10: 4, 11: 9, 12: 4, 13: 3}}
+  };
+  function contain(grid, arrival, fuel, front, plan, horizonMin, stepMin = 5) {
+    const {nx, ny, cell} = grid, side = cell * Math.PI / 4, groups = (plan.groups || []).filter(group => group.count > 0 && PRODUCTION[group.kind]);
+    const out = {containedMin: null, arrival, steps: [], builtM: 0};
+    if (!groups.length) return out;
+    const first = Math.max(0, Math.min(...groups.map(group => group.atMin)));
+    let built = 0;
+    for (let minutes = first + stepMin; minutes <= horizonMin + 1e-9; minutes += stepMin) {
+      const lengthBy = {}, open = index => { const value = arrival[index]; return value > minutes && value < Infinity ? 1 : 0; };
+      let edge = 0, hot = 0;
+      const present = groups.filter(group => group.atMin < minutes), limit = Math.max(0, ...present.map(group => PRODUCTION[group.kind].limitM));
+      const attackable = {engine: 0, crew: 0}, weighted = {engine: 0, crew: 0};
+      for (let index = 0; index < arrival.length; index++) {
+        if (!(arrival[index] <= minutes) || !fuel[index]) continue;
+        const i = index % nx, j = (index - i) / nx;
+        const sides = (i > 0 ? open(index - 1) : 0) + (i < nx - 1 ? open(index + 1) : 0) + (j > 0 ? open(index - nx) : 0) + (j < ny - 1 ? open(index + nx) : 0);
+        if (!sides) continue;
+        const length = sides * side, flame = front.crowned[index] ? Infinity : front.flame[index];
+        edge += length;
+        if (!(flame < limit)) hot += length;
+        for (const kind of ['engine', 'crew']) if (flame < PRODUCTION[kind].limitM) { attackable[kind] += length; weighted[kind] += length * (PRODUCTION[kind].chainsPerHour[fuel[index]] || 0); }
+        lengthBy[fuel[index]] = (lengthBy[fuel[index]] || 0) + length;
+      }
+      // Line built in this step: each group works at the length-weighted rate over the edge it may attack.
+      for (const group of present) {
+        const kind = group.kind, active = Math.min(stepMin, minutes - group.atMin);
+        if (attackable[kind] > 0) built += group.count * weighted[kind] / attackable[kind] * CHAIN_M / 60 * active;
+      }
+      out.steps.push({minutes, builtM: Math.round(built), edgeM: Math.round(edge), hotM: Math.round(hot)});
+      if (edge > 0 && built >= edge && hot <= .02 * edge) { out.containedMin = minutes; break; }
+      if (edge === 0 && minutes > first + stepMin) { out.containedMin = minutes; break; }
+    }
+    out.builtM = Math.round(built);
+    if (out.containedMin !== null) { const t = out.containedMin; out.arrival = Float64Array.from(arrival, value => value <= t ? value : Infinity); }
+    return out;
+  }
   // Earliest modelled arrival along lines of [lon, lat] points (a road, a railway), with the place
   // where the fire first reaches them. Points outside the grid are ignored.
   function earliestAlong(grid, arrival, lines) {
@@ -571,6 +630,6 @@
     for (const index of cellsInCircle(grid, lon, lat, radiusM)) if (arrival[index] < best) best = arrival[index];
     return best;
   }
-  const api = {createGrid, rasterize, cellsInCircle, barrierIndex, intersects, terrain, simulate, envelope, isochrone, paint, colourRamp, smoothRing, behaviour, paintFront, frontProfile, earliestAlong, reachedWindow, timeline, burning, summary, earliestNear};
+  const api = {createGrid, rasterize, cellsInCircle, barrierIndex, intersects, terrain, simulate, envelope, isochrone, paint, colourRamp, smoothRing, behaviour, paintFront, frontProfile, PRODUCTION, contain, earliestAlong, reachedWindow, timeline, burning, summary, earliestNear};
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.IgnisSpread = api;
 })(typeof window !== 'undefined' ? window : globalThis);
