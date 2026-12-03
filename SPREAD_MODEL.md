@@ -26,11 +26,13 @@ needed.
 | Surface fire rate, intensity, flame length | Rothermel (1972) with the Albini (1976) and BEHAVE revisions as documented by Andrews (2018, RMRS-GTR-371); the 13 standard fuel models of Anderson (1982) | `static/firemodel.js` |
 | Wind and slope | Vector addition of wind and slope factors, effective wind speed, Rothermel wind limit, length-to-breadth ratio 1 + 0.25 × effective midflame wind (mi/h) | `static/firemodel.js` |
 | Wind reduction | 10 m wind → 20 ft (÷ 1.15); open fuels by Albini & Baughman (1979); below a closed canopy a fixed factor (0.2 base, 0.3 unfavourable), which now applies to broadleaf forest only: conifer forest is an open fuel model | `static/firemodel.js` |
+| Live fuel and curing | Relative greenness from MODIS NDVI composites served by NASA GIBS (Burgan & Hartford 1993); live herbaceous moisture 30 + 90 g %, live woody 60 + 90 g %, cured share of the herbaceous load 1 − g (Burgan, Klaver & Klaver 1998; Scott & Burgan 2005). The signal only makes fuel drier than the fixed values | `static/vegetation.js`, `static/scenarios.js` (`liveFuelOf`), `static/firemodel.js` (`fuelBed`) |
 | Dead fuel moisture | Equilibrium moisture (Simard 1968) followed with 1 / 10 / 100 h time lags over the preceding days; rain sets fine fuel to 35 % (NFDRS convention). Wetting of the heavier classes is a stated simplification | `static/firemodel.js` |
 | Crown fire (unfavourable scenario only) | Van Wagner (1977) initiation threshold with an assumed 2 m canopy base and 100 % foliar moisture. A conifer stand above it is flagged as crown fire and takes the active crown rate of Rothermel (1991), 3.34 × fuel model 10 at 40 % of the 20 ft wind, where that is faster than the surface fire below it. With conifer forest as fuel model 2 the surface rate is usually the faster one, so the flag mostly marks intensity, not extra speed | `static/firemodel.js` |
 | Growth over the landscape | Minimum travel time on a square grid (after Finney 2002), 16 neighbours, hourly changing weather, elliptical spread from each cell, half of each step at the source and half at the target cell's rate | `static/spread.js` |
-| Barriers narrower than a cell | Roads, tracks, railways, rivers, streams and ditches from the map, and lines the user draws, each with a width; a move across one is stopped unless the flame length of the front facing it exceeds the width (Wilson 1988) | `static/spread.js` (`barrierIndex`), `static/landcover.js` |
-| Spotting (unfavourable scenario) | Maximum spotting distance from a wind-driven surface fire, Albini (1983) as extended by Chase (1984), transcribed from the public-domain BehavePlus code; firebrands cross unburnable gaps and held barriers downwind | `static/firemodel.js` (`spotDistance`), `static/spread.js` |
+| Barriers narrower than a cell | Roads, tracks, railways, rivers and streams from the map, and lines the user draws, each with a width; a move across one is stopped unless the flame length of the front facing it exceeds the width (Wilson 1988). Ditches and drains do not count | `static/spread.js` (`barrierIndex`), `static/landcover.js`, `static/scenarios.js` (`ignoreBarriers`) |
+| Spotting (unfavourable scenario) | Maximum spotting distance from a wind-driven surface fire, Albini (1983) as extended by Chase (1984), and from torching trees where the stand is in crown fire, Albini (1979); both transcribed from the public-domain BehavePlus code; firebrands cross unburnable gaps and held barriers downwind | `static/firemodel.js` (`spotDistance`, `torchingSpotDistance`), `static/spread.js` |
+| Fire-fighting (third reading) | Line built at the edge from the forces' arrival at the production rates of the NWCG Fireline Handbook (PMS 410-1, 2004), only where flames allow direct attack (Andrews & Rothermel 1982); contained when the line built equals the active edge (after Fried & Fried 1996) | `static/spread.js` (`contain`), `static/scenarios.js` (`suppressionRun`) |
 | Forest type | CORINE Land Cover 5 ha (2018) of the BKG: broadleaf, coniferous or mixed forest where mapped; the user's choice elsewhere | `static/landcover.js` (`forestTypeGrid`) |
 | Official warnings | DWD warnings for the start point; warned gusts enter the unfavourable scenario for the warned hours | `static/scenarios.js` (`readWarnings`, `warnedSeries`) |
 | Isochrones | Marching squares on arrival times; closed GeoJSON rings with holes | `static/spread.js` |
@@ -49,19 +51,95 @@ slow surface fire, up to 100 m cells on at most 20 km × 20 km for a fast run.
 | --- | --- | --- |
 | Wind | forecast mean wind | a quarter of the way from mean wind to gusts; direction −20°, 0°, +20° (earliest arrival of the three runs) |
 | Dead fuel moisture | as calculated | 2 percentage points drier (not below 3 %) |
-| Live fuel moisture | herbaceous 90 %, woody 100 % | herbaceous 60 %, woody 80 % |
+| Live fuel moisture | herbaceous 90 %, woody 100 %, no curing; drier where satellite greenness says so | herbaceous 60 %, woody 80 %; greenness taken 0.2 lower |
 | Conifer / mixed forest | fuel model 2, timber with grass and understory | fuel model 2; crown fire flagged above the initiation threshold |
 | Broadleaf forest | fuel model 8, compact litter | fuel model 9 |
-| Heath, scrub, bog | fuel model 5 | fuel model 5 |
+| Heath, scrub | fuel model 5 | fuel model 5 |
+| Wetland (bog, marsh, reed; untyped wetland) | fuel model 3, tall grass | fuel model 3 |
 | Grassland | fuel model 1, cured short grass | fuel model 1 |
 | Arable land | fuel model 1 from June to September, otherwise does not burn (switchable) | same |
 | Water, built-up areas, quarries, sand, rock | do not burn | do not burn |
-| Roads, railways, watercourses, drawn lines | stop the fire where wider than its flame length | same, but spotting can carry the fire across |
+| Roads, railways, rivers, streams, drawn lines | stop the fire where wider than its flame length; ditches and drains do not | same, but spotting (from surface fire and from torching trees) can carry the fire across |
 | Gusts | not used | a quarter of the way from mean wind to the gust; in hours with a DWD gust warning the warned gust counts |
 
 Both scenarios use the same fuels; the unfavourable one differs in weather, in
-spotting and in taking the earliest arrival over three wind directions. It can
-therefore not fall behind the base scenario (tested).
+live fuel, in spotting and in taking the earliest arrival over three wind
+directions. It can therefore not fall behind the base scenario (tested). A
+third reading, the base scenario with fire-fighting, is computed next to them
+(see "Fire-fighting as a third reading"); it never replaces them.
+
+**Changes of 3 December 2026 and their reasons.** Each was measured on its own
+on the ten tuning fires ([validation/hindcast/STEPS.md](validation/hindcast/STEPS.md)).
+
+- *Ditches and drains no longer barriers.* They are usually vegetated to the
+  edge and dry in the fire season, so they are no fuel-free gap of the kind
+  Wilson (1988) measured. Seen at Hohes Venn, where drainage ditches in the bog
+  held the base fire (0.15 times the reported area after 26.6 hours).
+- *Wetland as fuel model 3 (tall grass).* The layer that carries fire in the
+  degraded raised bogs and marshes of the region is purple moor grass (*Molinia
+  caerulea*), reed or sedge with the dead leaves of earlier years, as the
+  Deurnsche Peel investigation and the Hohes Venn reports describe; fuel model
+  5 (young green shrubs under 2 ft, Anderson 1982) does not describe it. The
+  vector tiles almost never give the wetland type, so every wetland counts as
+  tall grass except mapped wet meadows (grassland) and mud or tidal flats (not
+  burnable). Wooded swamps are usually also mapped as wood, which is drawn over
+  the wetland.
+- *Live fuel from satellite greenness* (next section).
+- *Spotting from torching trees* (below).
+- *Net load by size class.* The Rothermel equations weight the net fuel load
+  by size class (Rothermel 1972; Andrews 2018). The code weighted by area,
+  which is the same as long as every particle has a class of its own, as in the
+  13 standard models. Cured herbaceous fuel shares the finest class with the
+  1 h fuel, so the weighting now follows the size classes. The BehavePlus
+  reference case and the 13 standard models are unchanged.
+
+## Vegetation state on the day
+
+The fuel models describe a fixed state of the plants. The state on the day comes
+from the MODIS vegetation index (NDVI) of NASA's Terra satellite, which NASA
+GIBS serves as map tiles: open data, no key or account, `Access-Control-Allow-Origin: *`
+(checked 3 December 2026), colour map published with the layer
+(`MODIS_L3_NDVI.xml`) and read back exactly.
+
+- **Relative greenness** (Burgan & Hartford 1993, GTR INT-297): for every
+  pixel on a 250 m lattice within 3 km of the start, (NDVI now − lowest NDVI)
+  / (highest − lowest NDVI) over the monthly composites of the two years before
+  (layer `MODIS_Terra_L3_NDVI_Monthly`, MOD13A3, zoom 7). "Now" is the newest
+  16-day composite (`MODIS_Terra_L3_NDVI_16Day`, MOD13A1, zoom 8) whose period
+  has ended, in the hindcast the one that ended before the fire day. Pixels that
+  never reach NDVI 0.3 (water, bare ground, built-up land) or vary by less than
+  0.1 are left out; the area value is the median.
+- **Live fuel moisture and curing.** Burgan, Klaver & Klaver (1998, Fire
+  Potential Index) take relative greenness g as the share of the live load that
+  is still live. Scott & Burgan (2005, GTR-153) move live herbaceous load to
+  dead fuel in proportion (120 − M_herb) / 90, fully cured at 30 % moisture
+  and green from 120 %. Both agree for M_herb = 30 + 90 g and a cured share of
+  1 − g; the cured part burns as dead fuel with the herbaceous surface-to-volume
+  ratio and the 1 h moisture. Live woody moisture spans Scott & Burgan's "very
+  low" to "high" live moisture scenarios, M_woody = 60 + 90 g. The unfavourable
+  scenario takes g 0.2 lower (composite up to three weeks old, mixed pixels;
+  an assumption, not fitted).
+- **Only ever drier.** A pixel of 500 m to 1 km over forest sees mostly the
+  canopy. A low greenness shows drought or cured grass; a high one does not
+  prove a moist understory. The live moisture is therefore the lower of the
+  signal and the fixed values (90 / 100 % base, 60 / 80 % unfavourable). The
+  first version let a green signal make fuel moister; on the tuning fires that
+  lowered the unfavourable scenario's reach of satellite detections from 78 %
+  to 71 %, because green bogs and forests became wetter than the fixed
+  assumption.
+- **Where it matters.** Only fuels with live load react: fuel model 2 (pine
+  forest, herbaceous layer) and 5 (heath, woody). Grass (model 1) and tall
+  grass (model 3) are dead fuel throughout.
+- **In the browser** the tiles come straight from NASA GIBS; the collector is
+  not involved and no secret is needed. When GIBS does not answer, the fixed
+  values apply and the panel and the system status say so. Composites that
+  cannot exist yet are not requested (the newest 16-day period 12 days, a
+  month 40 days after its end; the month GIBS lacks, April 2025).
+- **Limits.** The value describes the surroundings of the start, not each
+  cell. NDVI saturates over dense canopy and is lowered by snow in winter
+  (which raises the greenness of the following months). Terra is an old
+  satellite; its successor products (VIIRS NDVI on GIBS) would need their own
+  record. Relative greenness is not a measured live fuel moisture.
 
 Conifer forest was fuel model 9 (needle litter under a closed canopy) in the
 first published version, with model 10 and crown fire in the unfavourable
@@ -111,18 +189,80 @@ conifer assumption. Land without mapped cover counts as grassland.
   path downwind crosses unburnable ground or a barrier, the first burnable cell
   beyond it within that distance ignites after the brands' flight time plus
   10 minutes to take hold (an assumption). Spotting into continuous fuel is not
-  added: there the surface fire already spreads. Spotting from crown fire
-  (Albini, Alexander & Cruz 2012), which reaches farther, is not implemented.
+  added: there the surface fire already spreads.
+- **Spotting from torching trees, unfavourable scenario.** Where a stand is in
+  crown fire (above the Van Wagner threshold), its cells throw firebrands up to
+  the larger of the surface distance and the torching-tree distance of Albini
+  (1979, GTR INT-56; BehavePlus `spot.cpp`,
+  `calculateSpottingDistanceFromTorchingTrees`): flame height and duration of a
+  group of torching trees, lofting height, then the same flat-terrain drift as
+  for surface fire. Albini's species do not include Scots pine; the
+  coefficients of lodgepole pine, the nearest two-needle pine of his list, are
+  used, with an assumed group of ten trees of 25 cm diameter and 20 m height
+  (a mature pine stand on poor sandy soil) and 15 m tree cover downwind. At
+  30 km/h open wind this gives about 0.8 km, against 0.2 to 0.6 km from a
+  surface fire with 1 to 3 m flames. Like surface spotting, the brands land
+  only beyond a gap or a held barrier: igniting at the maximum distance inside
+  continuous fuel made the fire leapfrog at that distance (on the tuning fires
+  the unfavourable scenario became typically 28 instead of 17 times the
+  reported area), and the distance is an upper limit, not where brands
+  usually land. Spotting from an active crown fire's plume (Albini, Alexander &
+  Cruz 2012), which can reach several kilometres, is not implemented.
 - **Drawn containment lines.** "Sperrlinie zeichnen" lets the user draw lines
   of 5, 10, 20 or 50 m on the map. They act exactly like mapped barriers: they
   hold where wider than the flame length of the front reaching them, and in
   the unfavourable scenario spotting can jump them. The base scenario is also
   run without the lines, and the panel states the difference. Whether a real
-  line holds depends on crews, water and time, which the model does not know.
+  line holds depends on crews, water and time; the third reading below adds
+  time and forces, not water.
 - **Land-cover date.** The panel names the date of the OpenFreeMap tile set
   (OpenStreetMap as of that day) and the share of the forest whose type came
   from CORINE 2018. Both maps describe today, not the vegetation on the day
-  of a past fire.
+  of a past fire. The satellite greenness (above) describes the vegetation on
+  the day, not its type.
+
+## Fire-fighting as a third reading
+
+"Brandbekämpfung als dritte Lesart" (on by default) computes when the forces
+entered could contain the base fire. It is shown as its own column and a
+dashed green outline next to the unsuppressed scenarios, never instead of them.
+
+- **Input.** First attack (engines and the minute they arrive), reinforcement
+  (engines, minute) and 20-person hand crews (number, minute). Defaults: two
+  engines after 15 minutes, six more after an hour, no hand crews.
+- **Production rates.** NWCG Fireline Handbook, PMS 410-1 (2004), Appendix A:
+  "Line production rates for initial action by engine crews", column for crews
+  of five or more (a German Löschgruppe has nine), and "Sustained line
+  production rates of 20-person crews", type II. In chains per hour (1 chain =
+  20.1168 m), by fuel model as the model uses them: engines 40 (grass, model 1),
+  25 (pine with grass, 2), 16 (tall grass, 3), 20 (heath, 5), 60 (broadleaf
+  litter, 8 and 9, the handbook's hardwood value); hand crews 18, 16, 3, 4 and
+  24. A group works at the rate of the fuel along the part of the edge it may
+  attack, weighted by length (`PRODUCTION` in `static/spread.js`).
+- **Where forces can attack.** Directly at the edge only where its flame
+  length is below 2.4 m for engines and 1.2 m for hand tools, the limits of the
+  fire characteristics chart (Andrews & Rothermel 1982) the operations view
+  already uses; never at crown fire.
+- **Containment.** After Fried & Fried (1996, Forest Science 42: containment
+  as a race between line building and perimeter growth): contained at the first
+  five-minute step at which the line built since the forces arrived is as long
+  as the active edge of the unsuppressed base fire and no more than 2 % of that
+  edge is too hot to attack. From then on the reading keeps the area reached.
+- **What makes it optimistic or pessimistic.** The active edge of the
+  unsuppressed fire is longer than that of a fire being fought, which delays
+  containment. Working the other way: the handbook's rates are higher than crews
+  achieved in a field study (Broyles 2011, SDTDC 1151 1805); water supply,
+  approach, terrain, line that does not hold, spot fires behind the line, and
+  aircraft are not modelled. **In the hindcast the reading was far too
+  optimistic:** with the default forces it contained every one of the ten
+  tuning fires within 30 to 90 minutes at 0.3 to 30 ha, while the real fires
+  grew to many times that (validation/hindcast/RESULTS.md). The fires in the
+  set are those that escaped the first attack, and several could not be
+  attacked directly because of ammunition; a fire that was caught early does
+  not appear in EFFIS. The panel states this.
+- **What it is not.** No tactic, no indirect attack, burn-out or water drops,
+  no statement about whether a real line holds. A planning aid for "how many
+  forces by when would be needed in this model", not an operations plan.
 
 ## Weather warnings
 
@@ -248,13 +388,13 @@ processor at 384 x 384 pixels (`paint`, `paintFront` in `static/spread.js`).
 
 ## Not modelled
 
-- Fire-fighting other than the lines the user draws: no water drops, no
-  burn-out, no time for crews to build a line.
-- Spotting in the base scenario; spotting from crown fire; spotting into
-  continuous fuel. Barrier widths are assumed, not mapped; firebreaks that are
-  not in OpenStreetMap are missing.
-- The actual condition of vegetation: greenness, curing, dead wood, stand age,
-  understory, drought stress, ammunition-contaminated areas.
+- Fire-fighting beyond drawn lines and the third reading's line building: no
+  water drops, no burn-out, no indirect attack, no water supply or approach.
+- Spotting in the base scenario; spotting from an active crown fire's plume;
+  spotting into continuous fuel. Barrier widths are assumed, not mapped;
+  firebreaks that are not in OpenStreetMap are missing.
+- The condition of vegetation beyond the area greenness: dead wood, stand age,
+  understory, drought stress of single stands, ammunition-contaminated areas.
 - Local winds, gust fronts, thunderstorm outflows, fire-induced wind (official
   gust warnings raise the unfavourable scenario's gusts, nothing more).
 - Peat and ground fires, smouldering, re-ignition after rain beyond the simple
@@ -316,6 +456,23 @@ when it reaches the dashboard. The modelled spread from such a point is a
   with custom weather, with a run that does not spread, and with a forecast
   altered in the test browser to turn and freshen the wind after two hours
   (real December weather offered no spread and no wind change to show).
+
+- Crown spotting, curing, vegetation and suppression (`tests/suppression.test.cjs`):
+  the torching-tree distance matches a hand calculation of Albini's equations;
+  curing raises the rate of fuel model 2 and leaves models without herbaceous
+  load unchanged; torching trees carry a fire across a 600 m gap that surface
+  spotting cannot cross; enough forces contain a fire, too few or none do not,
+  hot edges cannot be lined and hand crews build nothing above 1.2 m flames;
+  the suppressed reading never burns more than the unsuppressed run; the GIBS
+  colour map is read back exactly; the composite used always ended before the
+  start; greenness from synthetic composites comes out as constructed; a green
+  signal never makes fuel moister than the fixed values.
+- Browser run on 3 December 2026 (local GitHub Pages build, custom weather near
+  Beelitz, 6 hours): vegetation signal loaded from GIBS (composite 1-16
+  November 2026, greenness 0.69, shown in the panel and the system status),
+  crown fire with 148 torching-tree spot fires drawn in red, third reading
+  contained after 1:35 h at 129 ha with its outline on the map; no console
+  errors.
 
 Run the checks with `node --test tests/*.test.cjs`.
 
@@ -426,4 +583,19 @@ pocket calculators. RN INT-346. · Wilson, A. A. G. (1988). Width of firebreak
 that is necessary to stop grass fires: some field experiments. Canadian
 Journal of Forest Research 18: 682-687. · Simard, A. J. (1968). The moisture
 content of forest fuels. · Van Wagner, C. E. (1977). Conditions for the start
-and spread of crown fire. Canadian Journal of Forest Research 7.
+and spread of crown fire. Canadian Journal of Forest Research 7. · Albini,
+F. A. (1979). Spot fire distance from burning trees: a predictive model. GTR
+INT-56. · Burgan, R. E. & Hartford, R. A. (1993). Monitoring vegetation
+greenness with satellite data. GTR INT-297. · Burgan, R. E., Klaver, R. W. &
+Klaver, J. M. (1998). Fuel models and fire potential from satellite and surface
+observations. International Journal of Wildland Fire 8: 159-170. · Scott, J. H.
+& Burgan, R. E. (2005). Standard fire behavior fuel models: a comprehensive set
+for use with Rothermel's surface fire spread model. RMRS-GTR-153. · Fried,
+J. S. & Fried, B. D. (1996). Simulating wildfire containment with realistic
+tactics. Forest Science 42: 267-281. · National Wildfire Coordinating Group
+(2004). Fireline Handbook, PMS 410-1, Appendix A (production tables). ·
+Broyles, G. (2011). Fireline production rates. USDA Forest Service, San Dimas
+Technology and Development Center, 1151 1805-SDTDC. · Behave library (Missoula
+Fire Sciences Laboratory, public domain), `spot.cpp`:
+https://github.com/firelab/behave. · NASA GIBS, MODIS Terra vegetation index
+layers: https://gibs.earthdata.nasa.gov/.

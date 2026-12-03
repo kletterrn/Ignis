@@ -4,11 +4,15 @@ This folder reruns past German forest fires with the code the dashboard ships
 (`static/firemodel.js`, `static/spread.js`, `static/landcover.js`,
 `static/scenarios.js`) and compares the outcome with what was reported and
 mapped. Results: [RESULTS.md](RESULTS.md) (generated), `results.json` (the same
-as data), `SWEEP.txt` (the candidate definitions that were compared).
+as data), [STEPS.md](STEPS.md) (each change of 3 December 2026 on its own, on
+the tuning fires), `SWEEP.txt` (the candidate definitions compared on
+1 December). The rules of the comparison, the tuning/control split and the
+measures are fixed in [PROTOCOL.md](PROTOCOL.md), committed before any
+definition was changed in that round.
 
-It is a plausibility check on ten fires. It is **not a validation** of the
-model, and the section "What this cannot show" says why; SPREAD_MODEL.md lists
-what a validation would need.
+It is **not a validation** of the model, and the section "What this cannot
+show" says why; SPREAD_MODEL.md lists what a validation would need and
+RESULTS.md evaluates those criteria.
 
 ## Run it
 
@@ -17,14 +21,16 @@ Node 22 or newer, no packages to install.
 ```
 node validation/hindcast/run.cjs                # all fires; writes results.json and RESULTS.md
 node validation/hindcast/run.cjs --fire beelitz-2022
-node validation/hindcast/run.cjs --sweep        # candidate definitions on the tuning fires; writes SWEEP.txt
+node validation/hindcast/run.cjs --steps        # each change of 3 Dec on its own, tuning fires; writes STEPS.md
+node validation/hindcast/run.cjs --sweep        # candidate definitions of 1 Dec on the tuning fires; writes SWEEP.txt
 node --test tests/*.test.cjs                    # includes tests/hindcast.test.cjs, no network needed
 ```
 
 The first run downloads elevation and land-cover tiles into
 `data/hindcast-cache/` (ignored by git; set `IGNIS_HINDCAST_CACHE` to move it).
-Weather, scar outlines, dated satellite detections and station wind of the
-fire set are kept in `inputs/` so a rerun does not depend on the providers. Land cover is the one input that moves: the
+Weather, scar outlines, dated satellite detections, vegetation greenness and
+station wind of the fire set are kept in `inputs/` so a rerun does not depend
+on the providers (`IGNIS_HINDCAST_OFFLINE=1` refuses any download). Land cover is the one input that moves: the
 cache remembers which OpenFreeMap tile set it first used
 (`data/hindcast-cache/openfreemap/template.txt`); delete that file to take the
 current map, and expect slightly different figures.
@@ -41,10 +47,21 @@ to other definitions.
 | Elevation | Terrain Tiles (Terrarium PNG), decoded by a small reader in `lib.cjs` | Same tiles and sampling as the dashboard |
 | Land cover | OpenFreeMap vector tiles, read by `static/landcover.js` | Today's map, not the map of the fire year; forest counts as conifer / mixed, the dashboard default |
 | Scar | EFFIS burnt areas, yearly layers `modis.ba.poly.<year>` (2026: the layer without year) | Satellite mapping; usually smaller than the official area, because open land and lightly burned stands are missed |
-| Forest type | CORINE Land Cover 5 ha (2018), WMS of the BKG, read back from the legend colours | As in the dashboard; Germany only, so the fires abroad use the conifer default |
+| Forest type | CORINE Land Cover 5 ha (2018), WMS of the BKG, read back from the legend colours | As in the dashboard; Germany only, so the fires abroad use the conifer default. For fires from 2018 on, CORINE also restores forest where today's map shows the scar as heath, scrub or grass (PROTOCOL.md rule 3) |
+| Vegetation greenness | NASA GIBS, MODIS Terra NDVI: the 16-day composite that ended before the fire day against the monthly composites of the two years before, 3 km around the start | As in the dashboard (`static/vegetation.js`). Kept in `inputs/vegetation-<id>.json` |
+| Start time | The earlier of the documented outbreak and the first FIRMS detection on the scar in the 24 hours before it (PROTOCOL.md rule 1) | Report times keep their clock time; RESULTS.md lists both start times |
 | Dated detections | NASA FIRMS yearly country files (MODIS, VIIRS S-NPP; https://firms.modaps.eosdis.nasa.gov/country/), no key | NOAA-20 is not in these files; 2026 files are not yet published. Kept in `inputs/detections-<id>.json` |
 | Station wind (sensitivity) | DWD Climate Data Center, 10-minute wind and extreme wind, made hourly by `station_wind.py` | Only Falkenberg 2022 (Doberlug-Kirchhain, 27 km east); not used in the main comparison |
 | Reported areas and times | State parliament papers, ministry reports, district presentations, press chronicles (see below) | Rounded figures from an incident, not measurements |
+
+## Fire-fighting reading: the fixed standard response
+
+The third reading (base scenario with fire-fighting, `scenarios.FORCES`) runs
+for every fire with one response, written down before any control fire was
+run: two engines 15 minutes after the model start, six more after 60 minutes,
+no hand crews. It is not the documented response of any fire; it shows how the
+reading behaves against fires that were fought. It is not part of any
+criterion.
 
 ## The fires
 

@@ -36,7 +36,10 @@
           "basis": "official greatest extent, assumed reached by the evening; see spreadBasis"
         }
       ],
-      "suppression": "restricted: wartime ammunition, attack from a distance; stated as full fire ('Vollfeuer')"
+      "suppression": "restricted: wartime ammunition, attack from a distance; stated as full fire ('Vollfeuer')",
+      "fuelTypes": [
+        "pine"
+      ]
     },
     {
       "id": "luebtheen-2019",
@@ -77,7 +80,10 @@
           "basis": "432 ha at 23:00 local (Landrat Sternberg, FNR Waldbrandtagung 2023; Nordkurier: 'mehr als 430 Hektar' overnight)"
         }
       ],
-      "suppression": "no direct attack at first: absolute entry ban because of ammunition; only villages defended"
+      "suppression": "no direct attack at first: absolute entry ban because of ammunition; only villages defended",
+      "fuelTypes": [
+        "pine"
+      ]
     },
     {
       "id": "beelitz-2022",
@@ -118,7 +124,10 @@
           "basis": "official final area, spread stopped during the night"
         }
       ],
-      "suppression": "direct attack delayed and partial (detours, safety distances, suspected ammunition); gusts about 60 km/h reported"
+      "suppression": "direct attack delayed and partial (detours, safety distances, suspected ammunition); gusts about 60 km/h reported",
+      "fuelTypes": [
+        "pine"
+      ]
     },
     {
       "id": "luebtheen-2023",
@@ -155,7 +164,10 @@
         }
       ],
       "suppression": "restricted by ordnance; perimeter wetted overnight; firebreaks and wells built after 2019 were used",
-      "previousRole": "test"
+      "previousRole": "test",
+      "fuelTypes": [
+        "pine"
+      ]
     },
     {
       "id": "falkenberg-2022",
@@ -196,7 +208,10 @@
         "file": "station-falkenberg-2022.json",
         "station": "Doberlug-Kirchhain (DWD 01001), 27 km east"
       },
-      "previousRole": "test"
+      "previousRole": "test",
+      "fuelTypes": [
+        "pine"
+      ]
     },
     {
       "id": "deurnsche-peel-2020",
@@ -236,7 +251,10 @@
         }
       ],
       "suppression": "fought from the start; peat bog with purple moor grass, dead bracken and birch",
-      "previousRole": "test"
+      "previousRole": "test",
+      "fuelTypes": [
+        "bog"
+      ]
     },
     {
       "id": "meinweg-2020",
@@ -274,7 +292,11 @@
         }
       ],
       "suppression": "fought; heath, pine and birch on a national park",
-      "previousRole": "test"
+      "previousRole": "test",
+      "fuelTypes": [
+        "heath",
+        "pine"
+      ]
     },
     {
       "id": "wareham-2020",
@@ -312,7 +334,11 @@
         }
       ],
       "suppression": "fought, major incident; lowland heath and conifer plantation",
-      "previousRole": "test"
+      "previousRole": "test",
+      "fuelTypes": [
+        "heath",
+        "pine"
+      ]
     },
     {
       "id": "hohes-venn-2026",
@@ -362,7 +388,10 @@
         }
       ],
       "suppression": "fought, with aircraft; bog with purple moor grass, partly peat. FIRMS country files for 2026 are not yet published, so no dated detections",
-      "previousRole": "test"
+      "previousRole": "test",
+      "fuelTypes": [
+        "bog"
+      ]
     },
     {
       "id": "hrensko-2022",
@@ -405,7 +434,540 @@
         }
       ],
       "suppression": "fought from the first hours; spruce and pine with heavy deadwood on sandstone rock",
-      "previousRole": "test"
+      "previousRole": "test",
+      "fuelTypes": [
+        "spruce",
+        "pine"
+      ]
+    },
+    {
+      "id": "dunwich-2026",
+      "name": "Dunwich Heath (UK) 2026",
+      "role": "control",
+      "addedOn": "2026-12-03",
+      "country": "United_Kingdom",
+      "fuelTypes": [
+        "heath"
+      ],
+      "startUtc": "2026-07-29T15:49:00Z",
+      "startBasis": "Researched 3 December 2026 (notes hindcast-fires-round3.md); first call to Suffolk Fire Control 16:49 BST (Suffolk County Council, 'One week on' article).",
+      "weatherAt": [
+        1.6163,
+        52.258
+      ],
+      "ignition": {
+        "basis": "not documented as coordinates; first call reported a fire at RSPB Minsmere, spreading south-west towards St James' Church"
+      },
+      "effis": {
+        "year": 2026,
+        "layer": "modis.ba.poly",
+        "ids": [
+          "581092"
+        ],
+        "near": [
+          1.6163,
+          52.258
+        ]
+      },
+      "officialHa": 150,
+      "officialSource": "Suffolk County Council",
+      "spreadHours": 24.68,
+      "spreadBasis": "area held from 30 July 17:30 BST",
+      "observations": [
+        {
+          "hours": 20.18,
+          "ha": 100,
+          "basis": "about 100 ha, incident page 13:00 BST on 30 July (Suffolk Fire and Rescue, incident 027239)"
+        },
+        {
+          "hours": 24.68,
+          "ha": 150,
+          "basis": "about 150 ha, incident page 17:30 BST on 30 July"
+        }
+      ],
+      "suppression": "fought: up to 20 pumps, helicopter, machine-cut firebreaks",
+      "detections": false
+    },
+    {
+      "id": "mariapeel-2022",
+      "name": "Mariapeel (NL) 2022",
+      "role": "control",
+      "addedOn": "2026-12-03",
+      "country": "Netherlands",
+      "fuelTypes": [
+        "bog"
+      ],
+      "startUtc": "2022-08-31T04:30:00Z",
+      "startBasis": "Researched 3 December 2026 (notes hindcast-fires-round3.md); discovered about 06:30 CEST (NOS; Omroep Brabant 'om half zeven').",
+      "weatherAt": [
+        5.921,
+        51.4169
+      ],
+      "ignition": {
+        "basis": "not documented as coordinates; Mariapeel near Griendtsveen"
+      },
+      "effis": {
+        "year": 2022,
+        "ids": [
+          "210135"
+        ],
+        "near": [
+          5.921,
+          51.4169
+        ]
+      },
+      "officialHa": 40,
+      "officialSource": "Omroep Brabant",
+      "spreadHours": 7.5,
+      "spreadBasis": "last timed report",
+      "observations": [
+        {
+          "hours": 5,
+          "ha": 20,
+          "basis": "about 20 ha at 11:30 CEST (NOS)"
+        },
+        {
+          "hours": 7.5,
+          "ha": 34,
+          "basis": "34 ha at 14:00 CEST (NOS)"
+        }
+      ],
+      "suppression": "fought: four platoons, hand crew, backfires, helicopter"
+    },
+    {
+      "id": "weert-2026",
+      "name": "Weerter- en Budelerbergen (NL) 2026",
+      "role": "control",
+      "addedOn": "2026-12-03",
+      "country": "Netherlands",
+      "fuelTypes": [
+        "heath",
+        "pine"
+      ],
+      "startUtc": "2026-04-30T11:20:00Z",
+      "startBasis": "Researched 3 December 2026 (notes hindcast-fires-round3.md); broke out about 13:20 CEST (NOS liveblog).",
+      "weatherAt": [
+        5.6162,
+        51.2558
+      ],
+      "ignition": {
+        "basis": "not documented as coordinates; military training ground by the Geuzendijk between Weert and Budel"
+      },
+      "effis": {
+        "year": 2026,
+        "layer": "modis.ba.poly",
+        "ids": [
+          "484996"
+        ],
+        "near": [
+          5.6162,
+          51.2558
+        ]
+      },
+      "officialHa": 80,
+      "officialSource": "press (about 80 ha, summary only)",
+      "spreadHours": 7.22,
+      "spreadBasis": "under control about 20:33 CEST",
+      "observations": [
+        {
+          "hours": 2.52,
+          "ha": 50,
+          "basis": "about 50 ha at 15:51 CEST (NOS liveblog)"
+        },
+        {
+          "hours": 7.22,
+          "ha": 70,
+          "basis": "about 70 ha at 20:33 CEST, under control (NOS liveblog)"
+        }
+      ],
+      "suppression": "fought: about 100 firefighters, two Chinooks; crown fire in pine at 18:06",
+      "detections": false
+    },
+    {
+      "id": "tharde-2026",
+      "name": "'t Harde, Doornspijkse heide (NL) 2026",
+      "role": "control",
+      "addedOn": "2026-12-03",
+      "country": "Netherlands",
+      "fuelTypes": [
+        "heath"
+      ],
+      "startUtc": "2026-04-29T09:30:00Z",
+      "startBasis": "Researched 3 December 2026 (notes hindcast-fires-round3.md); broke out about 11:30 CEST on the military range (NOS liveblog); EFFIS FIREDATE 09:42 UTC agrees.",
+      "weatherAt": [
+        5.8691,
+        52.3775
+      ],
+      "ignition": {
+        "basis": "not documented as coordinates; Doornspijkse heide, artillery range, near a mine-blasting pit"
+      },
+      "effis": {
+        "year": 2026,
+        "layer": "modis.ba.poly",
+        "ids": [
+          "438857"
+        ],
+        "near": [
+          5.8691,
+          52.3775
+        ]
+      },
+      "officialHa": 427,
+      "officialSource": "Dutch parliament answer (about 427 ha)",
+      "spreadHours": 8.45,
+      "spreadBasis": "last timed report; may describe the range rather than a measured area",
+      "observations": [
+        {
+          "hours": 8.45,
+          "ha": 500,
+          "basis": "about 500 ha at 19:57 CEST (NOS liveblog); the final area was about 427 ha"
+        }
+      ],
+      "suppression": "restricted: unexploded ordnance, crews held paved paths; helicopters",
+      "detections": false
+    },
+    {
+      "id": "miedzyles-2026",
+      "name": "Międzyleś (PL) 2026",
+      "role": "control",
+      "addedOn": "2026-12-03",
+      "country": "Poland",
+      "fuelTypes": [
+        "pine"
+      ],
+      "startUtc": "2026-05-28T11:37:00Z",
+      "startBasis": "Researched 3 December 2026 (notes hindcast-fires-round3.md); reported 13:37 CEST (Interia).",
+      "weatherAt": [
+        21.5279,
+        52.3429
+      ],
+      "ignition": {
+        "basis": "not documented as coordinates; private forest at Międzyleś, Wołomin county"
+      },
+      "effis": {
+        "year": 2026,
+        "layer": "modis.ba.poly",
+        "ids": [
+          "497325"
+        ],
+        "near": [
+          21.5279,
+          52.3429
+        ]
+      },
+      "officialHa": 300,
+      "officialSource": "Polish State Fire Service HQ",
+      "spreadHours": 6.38,
+      "spreadBasis": "last timed report; about 100 ha before midnight without a clock time",
+      "observations": [
+        {
+          "hours": 6.38,
+          "ha": 10,
+          "basis": "more than 10 ha at 20:00 CEST (Interia)"
+        }
+      ],
+      "suppression": "fought: State and volunteer brigades, aircraft, army",
+      "detections": false
+    },
+    {
+      "id": "thursley-2020",
+      "name": "Thursley Common (UK) 2020",
+      "role": "control",
+      "addedOn": "2026-12-03",
+      "country": "United_Kingdom",
+      "fuelTypes": [
+        "heath"
+      ],
+      "startUtc": "2020-05-30T15:30:00Z",
+      "startBasis": "Researched 3 December 2026 (notes hindcast-fires-round3.md); started close to the A3 at around 16:30 BST (Alton Herald).",
+      "weatherAt": [
+        -0.7013,
+        51.1643
+      ],
+      "ignition": {
+        "basis": "not documented as coordinates; heath near the A3"
+      },
+      "effis": {
+        "year": 2020,
+        "ids": [
+          "26196"
+        ],
+        "near": [
+          -0.7013,
+          51.1643
+        ]
+      },
+      "officialHa": 150,
+      "officialSource": "Surrey County Council",
+      "spreadHours": 2,
+      "spreadBasis": "only report within 36 h",
+      "observations": [
+        {
+          "hours": 2,
+          "ha": 20,
+          "basis": "20 ha (50 acres) as of 18:30 BST (Alton Herald)"
+        }
+      ],
+      "suppression": "fought: 25 units, wildfire vehicles"
+    },
+    {
+      "id": "chobham-2020",
+      "name": "Chobham Common (UK) 2020",
+      "role": "control",
+      "addedOn": "2026-12-03",
+      "country": "United_Kingdom",
+      "fuelTypes": [
+        "heath"
+      ],
+      "startUtc": "2020-08-07T11:25:00Z",
+      "startBasis": "Researched 3 December 2026 (notes hindcast-fires-round3.md); call around 12:25 BST (Surrey Fire and Rescue via PA).",
+      "weatherAt": [
+        -0.6171,
+        51.3826
+      ],
+      "ignition": {
+        "basis": "not documented"
+      },
+      "effis": {
+        "year": 2020,
+        "ids": [
+          "41670"
+        ],
+        "near": [
+          -0.6171,
+          51.3826
+        ]
+      },
+      "officialHa": 57,
+      "officialSource": "Surrey County Council",
+      "spreadHours": 29.58,
+      "spreadBasis": "last timed report",
+      "observations": [
+        {
+          "hours": 9.9,
+          "ha": 41,
+          "basis": "about 41 ha in a PA report published 22:19 BST"
+        },
+        {
+          "hours": 29.58,
+          "ha": 57,
+          "basis": "about 57 ha (140 acres) at 18:00 BST on 8 August (Surrey County Council)"
+        }
+      ],
+      "suppression": "fought: major incident, over 40 vehicles"
+    },
+    {
+      "id": "marsden-2019",
+      "name": "Marsden Moor (UK) 2019",
+      "role": "control",
+      "addedOn": "2026-12-03",
+      "country": "United_Kingdom",
+      "fuelTypes": [
+        "heath",
+        "grass"
+      ],
+      "startUtc": "2019-04-21T17:23:00Z",
+      "startBasis": "Researched 3 December 2026 (notes hindcast-fires-round3.md); first call 18:23 BST (West Yorkshire Fire and Rescue report, 12 July 2019).",
+      "weatherAt": [
+        -1.9896,
+        53.6008
+      ],
+      "ignition": {
+        "basis": "not documented as coordinates; Eastergate picnic spot (disposable barbecue)"
+      },
+      "effis": {
+        "year": 2019,
+        "ids": [
+          "19184"
+        ],
+        "near": [
+          -1.9896,
+          53.6008
+        ]
+      },
+      "officialHa": 700,
+      "officialSource": "National Trust",
+      "spreadHours": 20.8,
+      "spreadBasis": "only report within 36 h; the article time may be earlier than its last update",
+      "observations": [
+        {
+          "hours": 20.8,
+          "ha": 280,
+          "basis": "over 280 ha (700 acres) in a PA report stamped 15:11 BST on 22 April, probably updated later"
+        }
+      ],
+      "suppression": "fought: 15 appliances, helicopters"
+    },
+    {
+      "id": "newforest-2026",
+      "name": "New Forest A31 (UK) 2026",
+      "role": "control",
+      "addedOn": "2026-12-03",
+      "country": "United_Kingdom",
+      "fuelTypes": [
+        "heath"
+      ],
+      "startUtc": "2026-08-09T16:24:00Z",
+      "startBasis": "Researched 3 December 2026 (notes hindcast-fires-round3.md); vehicle on fire on the eastbound A31 at about 17:24 BST (PA).",
+      "weatherAt": [
+        -1.6845,
+        50.8708
+      ],
+      "ignition": {
+        "basis": "not documented as coordinates; eastbound A31 near Picket Post"
+      },
+      "effis": {
+        "year": 2026,
+        "layer": "modis.ba.poly",
+        "ids": [
+          "612959"
+        ],
+        "near": [
+          -1.6845,
+          50.8708
+        ]
+      },
+      "officialHa": 100,
+      "officialSource": "Hampshire and Isle of Wight Fire and Rescue via PA",
+      "spreadHours": 21.07,
+      "spreadBasis": "last timed report",
+      "observations": [
+        {
+          "hours": 21.07,
+          "ha": 100,
+          "basis": "about 100 ha (one square kilometre) in a PA report of 14:28 BST on 10 August"
+        }
+      ],
+      "suppression": "fought: 26 engines, 120 firefighters",
+      "detections": false
+    },
+    {
+      "id": "biebrza-2025",
+      "name": "Biebrza, Polkowo (PL) 2025",
+      "role": "control",
+      "addedOn": "2026-12-03",
+      "country": "Poland",
+      "fuelTypes": [
+        "grass"
+      ],
+      "startUtc": "2025-04-20T12:31:00Z",
+      "startBasis": "Researched 3 December 2026 (notes hindcast-fires-round3.md); about 14:31 CEST (Polish State Fire Service HQ).",
+      "weatherAt": [
+        22.8826,
+        53.6212
+      ],
+      "ignition": {
+        "basis": "not documented as coordinates; wasteland north-east of Polkowo"
+      },
+      "effis": {
+        "year": 2025,
+        "ids": [
+          "268217"
+        ],
+        "near": [
+          22.8826,
+          53.6212
+        ]
+      },
+      "officialHa": 450,
+      "officialSource": "Polish State Fire Service HQ",
+      "spreadHours": 29.48,
+      "spreadBasis": "last timed report; EFFIS maps 186 ha against 450 ha reported",
+      "observations": [
+        {
+          "hours": 18.48,
+          "ha": 400,
+          "basis": "over 400 ha at 09:00 CEST on 21 April (State Fire Service)"
+        },
+        {
+          "hours": 29.48,
+          "ha": 450,
+          "basis": "about 450 ha at 20:00 CEST on 21 April (State Fire Service)"
+        }
+      ],
+      "suppression": "fought: helicopters, aircraft, tracked vehicles"
+    },
+    {
+      "id": "hohes-venn-2023",
+      "name": "Hohes Venn, Eupen (BE) 2023",
+      "role": "control",
+      "addedOn": "2026-12-03",
+      "country": "Belgium",
+      "fuelTypes": [
+        "bog"
+      ],
+      "startUtc": "2023-05-29T15:30:00Z",
+      "startBasis": "Researched 3 December 2026 (notes hindcast-fires-round3.md); burning since about 17:30 CEST (VRT).",
+      "weatherAt": [
+        6.187,
+        50.5882
+      ],
+      "ignition": {
+        "basis": "not documented as coordinates; Entenpfuhl and Nahtsief between Eupen and Monschau"
+      },
+      "effis": {
+        "year": 2023,
+        "ids": [
+          "216414"
+        ],
+        "near": [
+          6.187,
+          50.5882
+        ]
+      },
+      "officialHa": 170,
+      "officialSource": "VRT",
+      "spreadHours": 12.7,
+      "spreadBasis": "publication time of the report",
+      "observations": [
+        {
+          "hours": 12.7,
+          "ha": 180,
+          "basis": "180 ha in a report published 06:12 CEST on 30 May (top agrar)"
+        }
+      ],
+      "suppression": "fought: Eupen, Walloon and Aachen crews, helicopter from 30 May"
+    },
+    {
+      "id": "babben-2025",
+      "name": "Babben-Birkwalde 2025",
+      "role": "control",
+      "addedOn": "2026-12-03",
+      "country": "Germany",
+      "fuelTypes": [
+        "pine"
+      ],
+      "startUtc": "2025-07-01T10:28:00Z",
+      "startBasis": "Researched 3 December 2026 (notes hindcast-fires-round3.md); alarm 12:28 CEST (MIK Brandenburg, Waldbrandbericht 2025).",
+      "weatherAt": [
+        13.7392,
+        51.6989
+      ],
+      "ignition": {
+        "basis": "described as a young pine plantation north of the road between Birkwalde and Babben (Waldbrandbericht 2025); no coordinates"
+      },
+      "effis": {
+        "year": 2025,
+        "ids": [
+          "273216"
+        ],
+        "near": [
+          13.7392,
+          51.6989
+        ]
+      },
+      "officialHa": 14,
+      "officialSource": "MIK Brandenburg, Waldbrandbericht 2025 (13-15 ha)",
+      "spreadHours": 10.22,
+      "spreadBasis": "area unchanged in the evening; time is the last update of the report",
+      "observations": [
+        {
+          "hours": 10.22,
+          "ha": 13,
+          "basis": "13 ha, 'unchanged', Nordkurier report updated 22:41 CEST"
+        }
+      ],
+      "suppression": "fought: about 300 firefighters, controlled by the evening"
     }
   ]
 }
