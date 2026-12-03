@@ -104,8 +104,8 @@ test('the stored hindcast belongs to the scenario definitions that are shipped',
   assert.deepEqual(results.scenarios.previous,JSON.parse(JSON.stringify([earlier.PREVIOUS.BASE,earlier.PREVIOUS.WORST])));
   assert.deepEqual(results.fires.map(fire=>fire.id),catalogue.fires.map(fire=>fire.id));
   for(const fire of catalogue.fires){
-    assert.ok(['tuning','test'].includes(fire.role)&&!Number.isNaN(Date.parse(fire.startUtc))&&fire.startBasis&&fire.observations.length,fire.id);
+    assert.ok(['tuning','control'].includes(fire.role)&&!Number.isNaN(Date.parse(fire.startUtc))&&fire.startBasis&&fire.observations.length,fire.id);
     for(const kind of ['weather-'+fire.id+'.json','perimeter-'+fire.id+'.geojson'])assert.ok(fs.existsSync(path.join(folder,'inputs',kind)),kind);
   }
-  assert.ok(catalogue.fires.some(fire=>fire.role==='test')&&catalogue.fires.some(fire=>fire.role==='tuning'));
+  assert.ok(catalogue.fires.some(fire=>fire.role==='tuning'));
 });

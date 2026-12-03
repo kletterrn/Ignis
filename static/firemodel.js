@@ -33,13 +33,23 @@
     for (const key of ['d1', 'd10', 'd100', 'herb', 'woody']) {
       if (!Number.isFinite(moisture[key]) || moisture[key] < 0 || moisture[key] > 400) throw new Error('Invalid fuel moisture ' + key);
     }
+    // Curing (Scott & Burgan 2005, dynamic models): the cured share of the herbaceous load burns as dead
+    // fuel with the herbaceous surface-to-volume ratio and the 1 h moisture.
+    const cured = moisture.cured === undefined ? 0 : moisture.cured;
+    if (!(cured >= 0 && cured <= 1)) throw new Error('Invalid curing');
     const particle = (load, sav, m, live) => ({load: load * TONS_PER_ACRE, sav, m: m / 100, live});
-    const particles = [particle(model.d1, model.sav1, moisture.d1, false), particle(model.d10, SAV_10H, moisture.d10, false), particle(model.d100, SAV_100H, moisture.d100, false), particle(model.herb, model.savLive, moisture.herb, true), particle(model.woody, model.savLive, moisture.woody, true)].filter(p => p.load > 0);
+    const particles = [particle(model.d1, model.sav1, moisture.d1, false), particle(model.d10, SAV_10H, moisture.d10, false), particle(model.d100, SAV_100H, moisture.d100, false), particle(model.herb * cured, model.savLive, moisture.d1, false), particle(model.herb * (1 - cured), model.savLive, moisture.herb, true), particle(model.woody, model.savLive, moisture.woody, true)].filter(p => p.load > 0);
     const group = live => {
       const items = particles.filter(p => p.live === live), area = items.reduce((sum, p) => sum + p.sav * p.load / PARTICLE_DENSITY, 0);
       const weighted = fn => area ? items.reduce((sum, p) => sum + p.sav * p.load / PARTICLE_DENSITY / area * fn(p), 0) : 0;
-      // Each standard particle falls in its own size class, so class weights equal area weights.
-      return {items, area, sav: weighted(p => p.sav), moisture: weighted(p => p.m), netLoad: weighted(p => p.load * (1 - TOTAL_MINERAL)), sink: weighted(p => Math.exp(-138 / p.sav) * (250 + 1116 * p.m))};
+      // Net load uses size-class weights g (Rothermel 1972; Andrews 2018, eq. 59): the area share of all
+      // particles in the same size class (SAV ≥ 1200, 192, 96, 48, 16 1/ft). The standard particles each
+      // have a class of their own; cured herbaceous fuel shares the finest class with the 1 h fuel.
+      const sizeClass = sav => sav >= 1200 ? 0 : sav >= 192 ? 1 : sav >= 96 ? 2 : sav >= 48 ? 3 : sav >= 16 ? 4 : 5;
+      const classShare = [0, 0, 0, 0, 0, 0];
+      for (const p of items) classShare[sizeClass(p.sav)] += area ? p.sav * p.load / PARTICLE_DENSITY / area : 0;
+      const netLoad = items.reduce((sum, p) => sum + classShare[sizeClass(p.sav)] * p.load * (1 - TOTAL_MINERAL), 0);
+      return {items, area, sav: weighted(p => p.sav), moisture: weighted(p => p.m), netLoad, sink: weighted(p => Math.exp(-138 / p.sav) * (250 + 1116 * p.m))};
     };
     const dead = group(false), live = group(true), totalArea = dead.area + live.area;
     const load = particles.reduce((sum, p) => sum + p.load, 0), bulk = load / model.depth, beta = bulk / PARTICLE_DENSITY;
@@ -138,8 +148,26 @@
     const miles = .000718 * wind * Math.sqrt(cover) * (.362 + Math.sqrt(lofted / cover) / 2 * Math.log(lofted / cover)) + .000278 * wind * Math.pow(lofted, .643);
     return Math.max(0, miles) * 1609.344;
   }
+  // Maximum spotting distance (m) from torching trees on flat terrain: Albini (1979, GTR INT-56),
+  // transcribed from BehavePlus (public-domain behave library, spot.cpp, calculateSpottingDistanceFromTorchingTrees).
+  // tree = {flameA, flameB, durationA, durationB}: species coefficients (default lodgepole pine, the
+  // nearest of Albini's species to Scots pine), dbhCm, heightM, count (trees torching together).
+  // coverHeightM: tree cover downwind (closed canopy). An outer limit, not a prediction.
+  const TORCHING_PINE = {flameA: 12.9, flameB: .453, durationA: 12.6, durationB: -.256};
+  function torchingSpotDistance(wind20FtMin, coverHeightM, tree) {
+    const wind = wind20FtMin / FTMIN_PER_MPH, species = {...TORCHING_PINE, ...tree}, dbh = species.dbhCm / 2.54, height = species.heightM * FT_PER_M, count = species.count;
+    if (!(wind > 1e-7 && dbh > 1e-7 && count >= 1 && height > 0)) return 0;
+    const flame = species.flameA * Math.pow(dbh, species.flameB) * Math.pow(count, .4), ratio = height / flame;
+    const duration = species.durationA * Math.pow(dbh, species.durationB) * Math.pow(count, -.2);
+    const factors = ratio >= 1 ? [4.24, .332] : ratio >= .5 ? [3.64, .391] : duration < 3.5 ? [2.78, .418] : [4.70, 0];
+    const lofted = factors[0] * Math.pow(duration, factors[1]) * flame + height / 2;
+    const cover = Math.max(Math.max(0, coverHeightM) * FT_PER_M, 2.2 * Math.pow(lofted, .337) - 4);
+    if (!(cover > 1e-7)) return 0;
+    const miles = .000718 * wind * Math.sqrt(cover) * (.362 + Math.sqrt(lofted / cover) / 2 * Math.log(lofted / cover));
+    return Math.max(0, miles) * 1609.344;
+  }
   // Fire-suppression interpretation of flame length (Andrews & Rothermel 1982).
   function suppressionClass(flameM) { return flameM < 1.2 ? 1 : flameM < 2.4 ? 2 : flameM < 3.4 ? 3 : 4; }
-  const api = {FUEL_MODELS, FT_PER_M, FTMIN_PER_MPH, CHAINS_PER_HOUR, fuelBed, windFactor, slopeFactor, effectiveWind, intensity, spreadVector, combine, directional, wind20ft, windAdjustment, equilibriumMoisture, deadMoistureSeries, crownThreshold, crownRate, spotDistance, suppressionClass};
+  const api = {FUEL_MODELS, FT_PER_M, FTMIN_PER_MPH, CHAINS_PER_HOUR, fuelBed, windFactor, slopeFactor, effectiveWind, intensity, spreadVector, combine, directional, wind20ft, windAdjustment, equilibriumMoisture, deadMoistureSeries, crownThreshold, crownRate, spotDistance, TORCHING_PINE, torchingSpotDistance, suppressionClass};
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.IgnisFireModel = api;
 })(typeof window !== 'undefined' ? window : globalThis);

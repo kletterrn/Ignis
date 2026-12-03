@@ -10,7 +10,8 @@
   // vegetation-free width in metres (paved or ballasted width, open water; verges count as fuel).
   // Assumptions from typical German cross-sections, not mapped widths: OpenStreetMap rarely records them.
   const BARRIER_WIDTH = {motorway: 25, trunk: 15, primary: 10, secondary: 8, tertiary: 6, minor: 5, service: 4, track: 3, rail: 8, river: 15, canal: 15, stream: 3, drain: 2, ditch: 1.5};
-  // Cover classes: 0 cannot burn, 1 grassland, 2 arable land, 3 heath / scrub / bog, 5 forest.
+  // Cover classes: 0 cannot burn, 1 grassland, 2 arable land, 3 heath / scrub, 5 forest, 6 wetland (moor
+  // grass, reed, sedge; mapped wet meadows count as grassland, mud and tidal flats do not burn).
   // The second number is the paint order: later classes overwrite earlier ones.
   function classify(layer, properties) {
     if (layer === 'water') return [0, 5];
@@ -18,7 +19,7 @@
     if (layer !== 'landcover') return null;
     switch (properties.class) {
       case 'wood': return [5, 3];
-      case 'wetland': return [3, 2];
+      case 'wetland': return ['mud', 'tidalflat'].includes(properties.subclass) ? [0, 2] : properties.subclass === 'wet_meadow' ? [1, 1] : [6, 2];
       case 'sand': case 'rock': case 'ice': return [0, 4];
       case 'farmland': return ['orchard', 'vineyard', 'plant_nursery'].includes(properties.subclass) ? [1, 1] : [2, 1];
       case 'grass': return SHRUB.has(properties.subclass) ? [3, 2] : [1, 1];
