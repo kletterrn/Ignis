@@ -1,19 +1,28 @@
-name: Claude Palisades forecast (blind)
-# Asks Claude for the Palisades Fire's first 12 hours from the inputs alone, once with station weather
-# and once with HRRR weather, through Claude Code (anthropics/claude-code-action), paid from the
-# repository owner's Claude plan (secret CLAUDE_CODE_OAUTH_TOKEN, made with `claude setup-token`).
+name: Claude fire forecast (no tools)
+# Asks Claude for a fire's first 12 hours from the inputs alone, through Claude Code
+# (anthropics/claude-code-action), paid from the repository owner's Claude plan (secret
+# CLAUDE_CODE_OAUTH_TOKEN, made with `claude setup-token`).
 # Manual start only: this repository is public, and nobody without write access can start it.
 #
-# Blind: the job checks out only the input file and the prompt script, the inputs go into the prompt,
-# and Claude gets no tool (no web search or fetch, no file reading, no shell). Results are written to
-# validation/palisades/claude_<weather>.json on the chosen branch.
+# One job per "<case>:<weather>:<method>" (validation/palisades/forecast.py): method blind is the first
+# prompt of 3 December 2026, method grid the refined one. Each job checks out only the prompt script and
+# its one input file, the inputs go into the prompt, and Claude gets no tool (no web search or fetch, no
+# file reading, no shell). Results are written to validation/palisades/runs/<label>/ on the chosen branch;
+# the first blind Palisades answers (validation/palisades/claude_<weather>.json) are never overwritten.
 on:
   workflow_dispatch:
     inputs:
       branch:
         description: 'Branch that holds validation/palisades and receives the results'
         required: true
-        default: 'claude/palisades-claude-forecast'
+        default: 'claude/palisades-claude-refine-5eddf3'
+      jobs:
+        description: 'Jobs, separated by spaces: <case>:<weather>:<method>'
+        required: true
+        default: 'palisades:station:grid palisades:hrrr:grid'
+      label:
+        description: 'Run label: results go to validation/palisades/runs/<label>/'
+        required: true
       model:
         description: 'Claude model (the most capable one your plan offers)'
         type: choice
@@ -28,30 +37,50 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  forecast:
+  plan:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.branch }}
+          sparse-checkout: validation/palisades
+      - id: plan
+        env:
+          JOBS: ${{ inputs.jobs }}
+          LABEL: ${{ inputs.label }}
+        run: |
+          case "$LABEL" in *[!a-z0-9-]*|'') echo 'label: lower-case letters, digits and hyphens only'; exit 1;; esac
+          if [ -e "validation/palisades/runs/$LABEL" ]; then echo "runs/$LABEL exists already; pick a new label"; exit 1; fi
+          echo "matrix=$(python3 validation/palisades/forecast.py plan --jobs "$JOBS")" >> "$GITHUB_OUTPUT"
+
+  forecast:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
     strategy:
       fail-fast: false
-      matrix:
-        weather: [station, hrrr]
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.branch }}
           sparse-checkout: |
             validation/palisades/forecast.py
-            validation/palisades/claude_inputs_${{ matrix.weather }}.json
+            ${{ matrix.inputs }}
           sparse-checkout-cone-mode: false
       - id: prep
         env:
+          CASE: ${{ matrix.case }}
           WEATHER: ${{ matrix.weather }}
+          METHOD: ${{ matrix.method }}
         run: |
           {
             echo 'prompt<<IGNIS_PROMPT_END'
-            python3 validation/palisades/forecast.py prompt --weather "$WEATHER"
+            python3 validation/palisades/forecast.py prompt --case "$CASE" --weather "$WEATHER" --method "$METHOD"
             echo 'IGNIS_PROMPT_END'
-            echo "schema=$(python3 validation/palisades/forecast.py schema)"
+            echo "schema=$(python3 validation/palisades/forecast.py schema --method "$METHOD")"
           } >> "$GITHUB_OUTPUT"
       - id: claude
         uses: anthropics/claude-code-action@v1
@@ -69,25 +98,25 @@ jobs:
       - name: Keep the answer
         if: always()
         env:
-          WEATHER: ${{ matrix.weather }}
+          NAME: ${{ matrix.case }}__${{ matrix.weather }}__${{ matrix.method }}
           ANSWER: ${{ steps.claude.outputs.structured_output }}
           EXECUTION: ${{ steps.claude.outputs.execution_file }}
           CONCLUSION: ${{ steps.claude.outputs.conclusion }}
         run: |
           mkdir -p answers
-          printf '%s' "$ANSWER" > "answers/$WEATHER.json"
-          if [ -n "$EXECUTION" ] && [ -f "$EXECUTION" ]; then cp "$EXECUTION" "answers/$WEATHER.execution.json"; fi
-          echo "$WEATHER: ${CONCLUSION:-no result}, answer $(wc -c < "answers/$WEATHER.json") bytes" >> "$GITHUB_STEP_SUMMARY"
+          printf '%s' "$ANSWER" > "answers/$NAME.json"
+          if [ -n "$EXECUTION" ] && [ -f "$EXECUTION" ]; then cp "$EXECUTION" "answers/$NAME.execution.json"; fi
+          echo "$NAME: ${CONCLUSION:-no result}, answer $(wc -c < "answers/$NAME.json") bytes" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: palisades-${{ matrix.weather }}
+          name: forecast-${{ matrix.case }}-${{ matrix.weather }}-${{ matrix.method }}
           path: answers/
           retention-days: 7
 
   commit:
-    needs: forecast
-    if: always()
+    needs: [plan, forecast]
+    if: always() && needs.plan.result == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -95,28 +124,33 @@ jobs:
           ref: ${{ inputs.branch }}
       - uses: actions/download-artifact@v4
         with:
-          pattern: palisades-*
+          pattern: forecast-*
           path: answers
           merge-multiple: true
       - name: Check the answers and write the result files
         env:
           MODEL: ${{ inputs.model }}
+          JOBS: ${{ inputs.jobs }}
+          LABEL: ${{ inputs.label }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          for weather in station hrrr; do
-            python3 validation/palisades/forecast.py finish --weather "$weather" --answer "answers/$weather.json" \
-              --execution "answers/$weather.execution.json" --model "$MODEL" --run-url "$RUN_URL" | tee -a "$GITHUB_STEP_SUMMARY" || true
+          for job in $JOBS; do
+            IFS=: read -r case weather method <<< "$job"
+            name="${case}__${weather}__${method}"
+            python3 validation/palisades/forecast.py finish --case "$case" --weather "$weather" --method "$method" --label "$LABEL" \
+              --answer "answers/$name.json" --execution "answers/$name.execution.json" --model "$MODEL" --run-url "$RUN_URL" | tee -a "$GITHUB_STEP_SUMMARY" || true
           done
       - name: Commit
         env:
           BRANCH: ${{ inputs.branch }}
+          LABEL: ${{ inputs.label }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          for file in validation/palisades/claude_station.json validation/palisades/claude_hrrr.json; do [ -f "$file" ] && git add "$file"; done
+          if [ -d "validation/palisades/runs/$LABEL" ]; then git add "validation/palisades/runs/$LABEL"; fi
           if git diff --cached --quiet; then echo 'Nothing to commit (no answer came back).' >> "$GITHUB_STEP_SUMMARY"; exit 1; fi
-          git commit -m "Palisades: blind Claude forecast from the inputs alone" -m "Claude Code via GitHub Actions, $RUN_URL"
+          git commit -m "Claude forecast run $LABEL (no tools, inputs in the prompt)" -m "Claude Code via GitHub Actions, $RUN_URL"
           for attempt in 1 2 3; do
             git pull --rebase origin "$BRANCH" && git push origin "HEAD:$BRANCH" && exit 0
             sleep 5

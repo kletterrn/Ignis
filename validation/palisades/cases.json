@@ -1,0 +1,145 @@
+{
+ "rule": "See PROTOCOL.md. Test fires: every fire in the public FIRIS heat-perimeter service on 4 December 2026 that was discovered after 30 June 2026 (after the training cut-off of the model) and has at least three mapped perimeters within 12.5 hours of discovery.",
+ "cases": {
+  "palisades": {
+   "ignition": {
+    "lon": -118.54453,
+    "lat": 34.07022
+   },
+   "start_utc": "2025-01-07T18:30:00+00:00",
+   "utc_offset_hours": -8,
+   "zone_name": "PST",
+   "place": "Santa Monica Mountains above Pacific Palisades, Los Angeles County, California",
+   "landfire": {
+    "fuel": "Landfire_LF2024/LF2024_FBFM40_CONUS",
+    "elevation": "Landfire_Topo/LF2020_Elev_CONUS",
+    "label": "2024"
+   },
+   "weather": {
+    "station": {
+     "hourly_from": "claude_inputs_station.json"
+    },
+    "hrrr": {
+     "hourly_from": "claude_inputs_hrrr.json"
+    }
+   },
+   "fuel_moisture": {
+    "dead_1h_pct": 2,
+    "dead_10h_pct": 3,
+    "dead_100h_pct": 5,
+    "live_herbaceous_pct": 30,
+    "live_woody_pct": 60
+   },
+   "also_cover": {
+    "x0": -14000,
+    "x1": 8000,
+    "y0": -8000,
+    "y1": 8000
+   },
+   "predict_hours": [
+    1,
+    3.68,
+    4.78,
+    7.78,
+    12
+   ]
+  },
+  "summit-2026": {
+   "ignition": {
+    "lon": -117.68601,
+    "lat": 34.45499
+   },
+   "start_utc": "2026-07-10T19:48:05+00:00",
+   "utc_offset_hours": -7,
+   "zone_name": "PDT",
+   "place": "Desert foothills on the north side of the San Gabriel Mountains near Llano and Piñon Hills, Los Angeles County, California",
+   "setting": "High-desert slope rising from about 1,000 m in the north to mountains above 2,000 m in the south; grass and low shrub on the slope, chaparral and timber higher up; scattered rural housing and a broad bare wash to the east.",
+   "landfire": {
+    "fuel": "Landfire_LF2025/LF2025_FBFM40_CONUS",
+    "elevation": "Landfire_Topo/LF2020_Elev_CONUS",
+    "label": "2025"
+   },
+   "weather": {
+    "hrrr": {
+     "source": "Archived HRRR 3 km model analysis (NOAA) via Open-Meteo, grid point nearest the ignition"
+    }
+   },
+   "perimeters": {
+    "incident_name": "SUMMIT",
+    "within_hours": 12.5
+   },
+   "predict_hours": [
+    1,
+    1.57,
+    2.15,
+    8.22,
+    9.07,
+    12
+   ]
+  },
+  "bug-2026": {
+   "ignition": {
+    "lon": -120.035167,
+    "lat": 39.726833
+   },
+   "start_utc": "2026-08-08T22:30:49+00:00",
+   "utc_offset_hours": -7,
+   "zone_name": "PDT",
+   "place": "Long Valley on the California-Nevada state line north of Reno (Lassen County, California, and Washoe County, Nevada)",
+   "setting": "Sagebrush and grass valley floor at about 1,500 m between mountain ranges that rise to 2,000 m and more in the east; a town 3 to 8 km to the south-east and a shallow lake beyond it; timber on the higher slopes.",
+   "landfire": {
+    "fuel": "Landfire_LF2025/LF2025_FBFM40_CONUS",
+    "elevation": "Landfire_Topo/LF2020_Elev_CONUS",
+    "label": "2025"
+   },
+   "weather": {
+    "hrrr": {
+     "source": "Archived HRRR 3 km model analysis (NOAA) via Open-Meteo, grid point nearest the ignition"
+    }
+   },
+   "perimeters": {
+    "incident_name": "BUG",
+    "within_hours": 12.5
+   },
+   "predict_hours": [
+    1,
+    2.97,
+    3.57,
+    7.92,
+    12
+   ]
+  },
+  "bouquet-2026": {
+   "ignition": {
+    "lon": -118.40183,
+    "lat": 34.561835
+   },
+   "start_utc": "2026-10-03T21:16:00+00:00",
+   "utc_offset_hours": -7,
+   "zone_name": "PDT",
+   "place": "Bouquet Canyon in the Sierra Pelona, Angeles National Forest, Los Angeles County, California",
+   "setting": "Chaparral-covered mountains between about 400 m and 1,400 m, cut by canyons; a reservoir 2 to 3 km north of the ignition; grass-shrub hills and the edge of a town about 10 km to the south-west.",
+   "landfire": {
+    "fuel": "Landfire_LF2025/LF2025_FBFM40_CONUS",
+    "elevation": "Landfire_Topo/LF2020_Elev_CONUS",
+    "label": "2025"
+   },
+   "weather": {
+    "hrrr": {
+     "source": "Archived HRRR 3 km model analysis (NOAA) via Open-Meteo, grid point nearest the ignition"
+    }
+   },
+   "perimeters": {
+    "incident_name": "BOUQUET",
+    "within_hours": 12.5
+   },
+   "predict_hours": [
+    1,
+    2.55,
+    3.18,
+    6.9,
+    12
+   ]
+  }
+ }
+}

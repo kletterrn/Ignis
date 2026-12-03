@@ -1,0 +1,212 @@
+{
+ "ignition": {
+  "lon": -118.40183,
+  "lat": 34.561835,
+  "time_local": "2026-10-03 14:16 PDT",
+  "place": "Bouquet Canyon in the Sierra Pelona, Angeles National Forest, Los Angeles County, California"
+ },
+ "weather_source": "Archived HRRR 3 km model analysis (NOAA) via Open-Meteo, grid point nearest the ignition",
+ "hourly_weather": [
+  {
+   "time_local": "2026-10-03 14:00 PDT",
+   "wind_10m_kmh": 24.3,
+   "gust_10m_kmh": 29.9,
+   "wind_from_deg": 65,
+   "temp_c": 34.2,
+   "rh_pct": 20
+  },
+  {
+   "time_local": "2026-10-03 15:00 PDT",
+   "wind_10m_kmh": 26.6,
+   "gust_10m_kmh": 29.9,
+   "wind_from_deg": 68,
+   "temp_c": 34.8,
+   "rh_pct": 17
+  },
+  {
+   "time_local": "2026-10-03 16:00 PDT",
+   "wind_10m_kmh": 23.3,
+   "gust_10m_kmh": 30.6,
+   "wind_from_deg": 64,
+   "temp_c": 34.9,
+   "rh_pct": 16
+  },
+  {
+   "time_local": "2026-10-03 17:00 PDT",
+   "wind_10m_kmh": 20.3,
+   "gust_10m_kmh": 27.4,
+   "wind_from_deg": 70,
+   "temp_c": 34.3,
+   "rh_pct": 19
+  },
+  {
+   "time_local": "2026-10-03 18:00 PDT",
+   "wind_10m_kmh": 15.2,
+   "gust_10m_kmh": 30.2,
+   "wind_from_deg": 70,
+   "temp_c": 33.2,
+   "rh_pct": 18
+  },
+  {
+   "time_local": "2026-10-03 19:00 PDT",
+   "wind_10m_kmh": 4.8,
+   "gust_10m_kmh": 6.8,
+   "wind_from_deg": 284,
+   "temp_c": 27.6,
+   "rh_pct": 36
+  },
+  {
+   "time_local": "2026-10-03 20:00 PDT",
+   "wind_10m_kmh": 4.9,
+   "gust_10m_kmh": 9.4,
+   "wind_from_deg": 293,
+   "temp_c": 26.8,
+   "rh_pct": 31
+  },
+  {
+   "time_local": "2026-10-03 21:00 PDT",
+   "wind_10m_kmh": 5.8,
+   "gust_10m_kmh": 5.4,
+   "wind_from_deg": 77,
+   "temp_c": 24.9,
+   "rh_pct": 36
+  },
+  {
+   "time_local": "2026-10-03 22:00 PDT",
+   "wind_10m_kmh": 7.0,
+   "gust_10m_kmh": 7.2,
+   "wind_from_deg": 89,
+   "temp_c": 24.3,
+   "rh_pct": 41
+  },
+  {
+   "time_local": "2026-10-03 23:00 PDT",
+   "wind_10m_kmh": 8.7,
+   "gust_10m_kmh": 10.1,
+   "wind_from_deg": 72,
+   "temp_c": 24.4,
+   "rh_pct": 35
+  },
+  {
+   "time_local": "2026-10-04 00:00 PDT",
+   "wind_10m_kmh": 7.6,
+   "gust_10m_kmh": 7.9,
+   "wind_from_deg": 58,
+   "temp_c": 24.8,
+   "rh_pct": 30
+  },
+  {
+   "time_local": "2026-10-04 01:00 PDT",
+   "wind_10m_kmh": 5.9,
+   "gust_10m_kmh": 6.1,
+   "wind_from_deg": 34,
+   "temp_c": 24.4,
+   "rh_pct": 35
+  },
+  {
+   "time_local": "2026-10-04 02:00 PDT",
+   "wind_10m_kmh": 4.0,
+   "gust_10m_kmh": 4.0,
+   "wind_from_deg": 14,
+   "temp_c": 24.2,
+   "rh_pct": 35
+  }
+ ],
+ "fuel_moisture_assumed": {
+  "dead_1h_pct": 4,
+  "dead_10h_pct": 5,
+  "dead_100h_pct": 7,
+  "live_herbaceous_pct": 30,
+  "live_woody_pct": 70,
+  "note": "Not measured. Dead fuel: equilibrium moisture at the driest forecast hour plus one point. Live fuel: fixed dry-season values."
+ },
+ "fuels_landfire_2025": {
+  "at_ignition": "TL3 moderate load conifer litter",
+  "within_2km": [
+   {
+    "fuel_model": "SH5 high load dry climate shrub (chaparral)",
+    "share": 0.71
+   },
+   {
+    "fuel_model": "GS2 moderate load dry climate grass-shrub",
+    "share": 0.069
+   },
+   {
+    "fuel_model": "SH2 moderate load dry climate shrub",
+    "share": 0.062
+   },
+   {
+    "fuel_model": "TU2 moderate load humid climate timber-shrub",
+    "share": 0.052
+   },
+   {
+    "fuel_model": "NB1 urban or developed",
+    "share": 0.036
+   },
+   {
+    "fuel_model": "TU5 very high load dry climate timber-shrub",
+    "share": 0.034
+   },
+   {
+    "fuel_model": "GS1 low load dry climate grass-shrub",
+    "share": 0.011
+   },
+   {
+    "fuel_model": "NB8 open water",
+    "share": 0.01
+   }
+  ],
+  "within_8km": [
+   {
+    "fuel_model": "SH5 high load dry climate shrub (chaparral)",
+    "share": 0.601
+   },
+   {
+    "fuel_model": "GS2 moderate load dry climate grass-shrub",
+    "share": 0.285
+   },
+   {
+    "fuel_model": "NB1 urban or developed",
+    "share": 0.037
+   },
+   {
+    "fuel_model": "TU5 very high load dry climate timber-shrub",
+    "share": 0.016
+   },
+   {
+    "fuel_model": "NB8 open water",
+    "share": 0.012
+   },
+   {
+    "fuel_model": "SH2 moderate load dry climate shrub",
+    "share": 0.012
+   },
+   {
+    "fuel_model": "TU2 moderate load humid climate timber-shrub",
+    "share": 0.01
+   },
+   {
+    "fuel_model": "GR2 low load dry climate grass",
+    "share": 0.008
+   }
+  ]
+ },
+ "terrain_landfire": {
+  "elevation_at_ignition_m": 775,
+  "slope_at_ignition_deg": 6,
+  "aspect_at_ignition": "NW",
+  "elevation_range_8km_m": [
+   490,
+   1477
+  ],
+  "setting": "Chaparral-covered mountains between about 400 m and 1,400 m, cut by canyons; a reservoir 2 to 3 km north of the ignition; grass-shrub hills and the edge of a town about 10 km to the south-west."
+ },
+ "no_suppression": "Predict the unsuppressed spread; ignore fire-fighting.",
+ "predict_hours": [
+  1,
+  2.55,
+  3.18,
+  6.9,
+  12
+ ]
+}

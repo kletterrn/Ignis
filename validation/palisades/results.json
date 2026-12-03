@@ -1,0 +1,130 @@
+{
+ "cases": {
+  "palisades": {
+   "observed": {
+    "221": {
+     "acres": 770,
+     "ha_on_grid": 312,
+     "urban_share": 0.19
+    },
+    "287": {
+     "acres": 1308,
+     "ha_on_grid": 510,
+     "urban_share": 0.17
+    },
+    "467": {
+     "acres": 2920,
+     "ha_on_grid": 1182,
+     "urban_share": 0.21
+    },
+    "1607": {
+     "acres": 15832,
+     "ha_on_grid": 6486,
+     "urban_share": 0.21
+    }
+   },
+   "ceiling_300m": {
+    "221": {
+     "model_ha": 288,
+     "ratio": 0.92,
+     "covered_share": 0.75,
+     "dice": 0.78
+    },
+    "287": {
+     "model_ha": 495,
+     "ratio": 0.97,
+     "covered_share": 0.84,
+     "dice": 0.85
+    },
+    "467": {
+     "model_ha": 1152,
+     "ratio": 0.97,
+     "covered_share": 0.87,
+     "dice": 0.88
+    }
+   }
+  }
+ },
+ "runs": [
+  {
+   "case": "palisades",
+   "weather": "station",
+   "method": "blind",
+   "label": "first blind run",
+   "file": "validation/palisades/claude_station.json",
+   "model": "claude-fable-5-2",
+   "checks": [
+    "ok"
+   ],
+   "score": {
+    "221": {
+     "hours_used": 3.68,
+     "model_ha": 965,
+     "ratio": 3.09,
+     "covered_share": 0.78,
+     "dice": 0.38,
+     "sea_ha_removed": 66,
+     "stated_ha": 1027
+    },
+    "287": {
+     "hours_used": 4.78,
+     "model_ha": 1372,
+     "ratio": 2.69,
+     "covered_share": 0.76,
+     "dice": 0.41,
+     "sea_ha_removed": 77,
+     "stated_ha": 1444
+    },
+    "467": {
+     "hours_used": 7.78,
+     "model_ha": 2473,
+     "ratio": 2.09,
+     "covered_share": 0.84,
+     "dice": 0.54,
+     "sea_ha_removed": 99,
+     "stated_ha": 2563
+    }
+   }
+  },
+  {
+   "case": "palisades",
+   "weather": "hrrr",
+   "method": "blind",
+   "label": "first blind run",
+   "file": "validation/palisades/claude_hrrr.json",
+   "model": "claude-fable-5-2",
+   "checks": [
+    "ok"
+   ],
+   "score": {
+    "221": {
+     "hours_used": 3.68,
+     "model_ha": 900,
+     "ratio": 2.89,
+     "covered_share": 0.81,
+     "dice": 0.42,
+     "sea_ha_removed": 26,
+     "stated_ha": 924
+    },
+    "287": {
+     "hours_used": 4.78,
+     "model_ha": 1355,
+     "ratio": 2.66,
+     "covered_share": 0.82,
+     "dice": 0.45,
+     "sea_ha_removed": 46,
+     "stated_ha": 1399
+    },
+    "467": {
+     "hours_used": 7.78,
+     "model_ha": 2590,
+     "ratio": 2.19,
+     "covered_share": 0.89,
+     "dice": 0.56,
+     "sea_ha_removed": 62,
+     "stated_ha": 2648
+    }
+   }
+  }
+ ]
+}

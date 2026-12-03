@@ -1,0 +1,212 @@
+{
+ "ignition": {
+  "lon": -120.035167,
+  "lat": 39.726833,
+  "time_local": "2026-08-08 15:30 PDT",
+  "place": "Long Valley on the California-Nevada state line north of Reno (Lassen County, California, and Washoe County, Nevada)"
+ },
+ "weather_source": "Archived HRRR 3 km model analysis (NOAA) via Open-Meteo, grid point nearest the ignition",
+ "hourly_weather": [
+  {
+   "time_local": "2026-08-08 15:00 PDT",
+   "wind_10m_kmh": 22.7,
+   "gust_10m_kmh": 26.3,
+   "wind_from_deg": 260,
+   "temp_c": 35.9,
+   "rh_pct": 15
+  },
+  {
+   "time_local": "2026-08-08 16:00 PDT",
+   "wind_10m_kmh": 24.8,
+   "gust_10m_kmh": 27.0,
+   "wind_from_deg": 280,
+   "temp_c": 36.3,
+   "rh_pct": 13
+  },
+  {
+   "time_local": "2026-08-08 17:00 PDT",
+   "wind_10m_kmh": 21.2,
+   "gust_10m_kmh": 23.4,
+   "wind_from_deg": 277,
+   "temp_c": 35.7,
+   "rh_pct": 14
+  },
+  {
+   "time_local": "2026-08-08 18:00 PDT",
+   "wind_10m_kmh": 25.6,
+   "gust_10m_kmh": 29.5,
+   "wind_from_deg": 284,
+   "temp_c": 35.0,
+   "rh_pct": 14
+  },
+  {
+   "time_local": "2026-08-08 19:00 PDT",
+   "wind_10m_kmh": 23.7,
+   "gust_10m_kmh": 29.2,
+   "wind_from_deg": 282,
+   "temp_c": 33.4,
+   "rh_pct": 15
+  },
+  {
+   "time_local": "2026-08-08 20:00 PDT",
+   "wind_10m_kmh": 16.4,
+   "gust_10m_kmh": 31.0,
+   "wind_from_deg": 285,
+   "temp_c": 31.4,
+   "rh_pct": 19
+  },
+  {
+   "time_local": "2026-08-08 21:00 PDT",
+   "wind_10m_kmh": 8.7,
+   "gust_10m_kmh": 28.4,
+   "wind_from_deg": 339,
+   "temp_c": 29.5,
+   "rh_pct": 20
+  },
+  {
+   "time_local": "2026-08-08 22:00 PDT",
+   "wind_10m_kmh": 8.2,
+   "gust_10m_kmh": 22.3,
+   "wind_from_deg": 24,
+   "temp_c": 27.7,
+   "rh_pct": 21
+  },
+  {
+   "time_local": "2026-08-08 23:00 PDT",
+   "wind_10m_kmh": 4.0,
+   "gust_10m_kmh": 19.4,
+   "wind_from_deg": 356,
+   "temp_c": 27.3,
+   "rh_pct": 19
+  },
+  {
+   "time_local": "2026-08-09 00:00 PDT",
+   "wind_10m_kmh": 5.8,
+   "gust_10m_kmh": 5.4,
+   "wind_from_deg": 76,
+   "temp_c": 25.3,
+   "rh_pct": 19
+  },
+  {
+   "time_local": "2026-08-09 01:00 PDT",
+   "wind_10m_kmh": 9.8,
+   "gust_10m_kmh": 10.1,
+   "wind_from_deg": 52,
+   "temp_c": 24.0,
+   "rh_pct": 21
+  },
+  {
+   "time_local": "2026-08-09 02:00 PDT",
+   "wind_10m_kmh": 12.4,
+   "gust_10m_kmh": 12.6,
+   "wind_from_deg": 46,
+   "temp_c": 22.5,
+   "rh_pct": 23
+  },
+  {
+   "time_local": "2026-08-09 03:00 PDT",
+   "wind_10m_kmh": 9.8,
+   "gust_10m_kmh": 9.7,
+   "wind_from_deg": 52,
+   "temp_c": 21.3,
+   "rh_pct": 21
+  }
+ ],
+ "fuel_moisture_assumed": {
+  "dead_1h_pct": 4,
+  "dead_10h_pct": 5,
+  "dead_100h_pct": 7,
+  "live_herbaceous_pct": 30,
+  "live_woody_pct": 70,
+  "note": "Not measured. Dead fuel: equilibrium moisture at the driest forecast hour plus one point. Live fuel: fixed dry-season values."
+ },
+ "fuels_landfire_2025": {
+  "at_ignition": "GR2 low load dry climate grass",
+  "within_2km": [
+   {
+    "fuel_model": "SH4 low load humid climate timber-shrub",
+    "share": 0.268
+   },
+   {
+    "fuel_model": "GS2 moderate load dry climate grass-shrub",
+    "share": 0.255
+   },
+   {
+    "fuel_model": "GS1 low load dry climate grass-shrub",
+    "share": 0.229
+   },
+   {
+    "fuel_model": "GR2 low load dry climate grass",
+    "share": 0.182
+   },
+   {
+    "fuel_model": "NB1 urban or developed",
+    "share": 0.038
+   },
+   {
+    "fuel_model": "SH2 moderate load dry climate shrub",
+    "share": 0.012
+   },
+   {
+    "fuel_model": "TU1 low load dry climate timber-grass-shrub",
+    "share": 0.011
+   },
+   {
+    "fuel_model": "GR1 short, sparse dry climate grass",
+    "share": 0.002
+   }
+  ],
+  "within_8km": [
+   {
+    "fuel_model": "GS2 moderate load dry climate grass-shrub",
+    "share": 0.382
+   },
+   {
+    "fuel_model": "GS1 low load dry climate grass-shrub",
+    "share": 0.204
+   },
+   {
+    "fuel_model": "GR2 low load dry climate grass",
+    "share": 0.168
+   },
+   {
+    "fuel_model": "SH4 low load humid climate timber-shrub",
+    "share": 0.124
+   },
+   {
+    "fuel_model": "NB1 urban or developed",
+    "share": 0.053
+   },
+   {
+    "fuel_model": "NB9 bare ground",
+    "share": 0.021
+   },
+   {
+    "fuel_model": "SH1 low load dry climate shrub",
+    "share": 0.018
+   },
+   {
+    "fuel_model": "GR1 short, sparse dry climate grass",
+    "share": 0.011
+   }
+  ]
+ },
+ "terrain_landfire": {
+  "elevation_at_ignition_m": 1528,
+  "slope_at_ignition_deg": 3,
+  "aspect_at_ignition": "NW",
+  "elevation_range_8km_m": [
+   1458,
+   2374
+  ],
+  "setting": "Sagebrush and grass valley floor at about 1,500 m between mountain ranges that rise to 2,000 m and more in the east; a town 3 to 8 km to the south-east and a shallow lake beyond it; timber on the higher slopes."
+ },
+ "no_suppression": "Predict the unsuppressed spread; ignore fire-fighting.",
+ "predict_hours": [
+  1,
+  2.97,
+  3.57,
+  7.92,
+  12
+ ]
+}
