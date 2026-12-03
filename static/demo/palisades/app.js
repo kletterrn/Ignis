@@ -6,13 +6,14 @@
     {key: 'farsite', name: 'FARSITE', sub: 'Modell des US Forest Service', colour: '#4cc3ff'},
     {key: 'ignis_base', name: 'Ignis, Basisszenario', sub: 'Ignis-Modell', colour: '#ffe65c'},
     {key: 'ignis_worst', name: 'Ignis, ungünstiges Szenario', sub: 'Ignis-Modell', colour: '#f0a030'},
-    {key: 'claude', name: 'Claude', sub: 'KI-Vorhersage, kennt den Brand evtl. aus dem Training', colour: '#c79bff'}];
+    {key: 'claude', name: 'Claude, erster Blindlauf', sub: 'KI-Vorhersage vom 3.12.2026, ohne Karte; kennt den Brand evtl. aus dem Training', colour: '#c79bff'},
+    {key: 'claude2', name: 'Claude, verfeinert', sub: 'nach Kenntnis des Ausgangs überarbeitet (4.12.2026) – kein Blindlauf', colour: '#ff7ab8'}];
   const COVER = {5: '#24412f', 4: '#2b4a34', 3: '#4a4630', 1: '#33463a', 2: '#474832', 6: '#2a4544'};
   const ROAD = {motorway: ['#d6dbd0', 2.6], trunk: ['#d6dbd0', 2.2], primary: ['#c9cfc4', 1.8], secondary: ['#aeb5aa', 1.4], tertiary: ['#9aa298', 1.1], minor: ['#6f786f', .6], river: ['#3d7fa6', 1.6], stream: ['#3d7fa6', .7]};
   const CHRON = [[0, 'Erster Notruf, Rauch oberhalb Skull Rock'], [16, 'Erste Lagemeldung: 10 Acres, Wind 40 mph Richtung Meer'], [20, 'Etwa 30 Acres'], [53, 'Etwa 200 Acres'], [90, 'Feuer springt über den Palisades Drive'], [221, 'Infrarot-Umriss: 770 Acres (312 ha)'], [287, 'Infrarot-Umriss: 1.308 Acres (529 ha)'], [467, 'Infrarot-Umriss: 2.920 Acres (1.182 ha)'], [525, 'Alle Luftfahrzeuge am Boden, Sturmböen'], [570, 'Schätzung: über 3.000 Acres']];
-  const state = {t: 467, wx: 'station', on: {real: true, farsite: true, ignis_base: true, ignis_worst: true, claude: true}, playing: false};
+  const state = {t: 467, wx: 'station', on: {real: true, farsite: true, ignis_base: true, ignis_worst: true, claude: true, claude2: true}, playing: false};
   const view = {cx: -2500, cy: -500, mpp: 14};
-  let data, base, hill, claude = {}, W = 0, H = 0, dpr = 1, kx, ky;
+  let data, base, hill, claude = {}, refined = {}, W = 0, H = 0, dpr = 1, kx, ky;
   const canvas = $('map'), ctx = canvas.getContext('2d');
   const sx = x => W / 2 + (x - view.cx) / view.mpp, sy = y => H / 2 - (y - view.cy) / view.mpp;
   const clock = m => { const t = 10 * 60 + 30 + Math.round(m); return `${Math.floor(t / 60) % 24}:${String(t % 60).padStart(2, '0')}`; };
@@ -54,13 +55,38 @@
       const p = cl.perimeters.filter(q => q.hours * 60 <= state.t + .5).pop();
       if (p) { ctx.strokeStyle = '#c79bff'; ctx.lineWidth = 3; ctx.setLineDash([10, 6]); path([p.polygon.flatMap(([lo, la]) => [(lo - g.lon) * kx, (la - g.lat) * ky])]); ctx.closePath(); ctx.stroke(); ctx.setLineDash([]); }
     }
-    // real perimeter: the latest infrared map not after t
+    // Claude, refined after the outcome was known: every 300 m cell whose arrival time is not after t
+    const re = refined[state.wx];
+    if (state.on.claude2 && re) {
+      const q = re.grid, n = q.cols, burnt = new Uint8Array(q.rows * n), size = q.cell / view.mpp;
+      for (const [r, c, h] of re.cells) if (h * 60 <= state.t + .5) burnt[r * n + c] = 1;
+      const X = c => sx(q.x0 + c * q.cell), Y = r => sy(q.y1 - r * q.cell);
+      ctx.fillStyle = 'rgba(255,122,184,.22)'; ctx.beginPath();
+      for (let r = 0; r < q.rows; r++) for (let c = 0; c < n; c++) if (burnt[r * n + c]) ctx.rect(X(c), Y(r), size, size);
+      ctx.fill();
+      ctx.strokeStyle = '#ff7ab8'; ctx.lineWidth = 3; ctx.beginPath();
+      for (let r = 0; r < q.rows; r++) for (let c = 0; c < n; c++) {
+        if (!burnt[r * n + c]) continue;
+        if (!r || !burnt[(r - 1) * n + c]) { ctx.moveTo(X(c), Y(r)); ctx.lineTo(X(c + 1), Y(r)); }
+        if (r === q.rows - 1 || !burnt[(r + 1) * n + c]) { ctx.moveTo(X(c), Y(r + 1)); ctx.lineTo(X(c + 1), Y(r + 1)); }
+        if (!c || !burnt[r * n + c - 1]) { ctx.moveTo(X(c), Y(r)); ctx.lineTo(X(c), Y(r + 1)); }
+        if (c === n - 1 || !burnt[r * n + c + 1]) { ctx.moveTo(X(c + 1), Y(r)); ctx.lineTo(X(c + 1), Y(r + 1)); }
+      }
+      ctx.stroke();
+    }
+    // real perimeter: the latest infrared map not after t; dashed once it is more than half an hour old
     const obs = data.observed.filter(o => o.minutes <= state.t).pop();
+    const stale = obs && state.t - obs.minutes > 30;
     if (state.on.real && obs) {
-      for (const poly of obs.rings) { path(poly); ctx.strokeStyle = 'rgba(10,15,15,.85)'; ctx.lineWidth = 6; ctx.stroke(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.stroke(); }
+      for (const poly of obs.rings) { path(poly); ctx.strokeStyle = 'rgba(10,15,15,.85)'; ctx.lineWidth = 6; ctx.stroke(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.setLineDash(stale ? [3, 7] : []); ctx.stroke(); ctx.setLineDash([]); }
     }
     $('obsnote').hidden = !(state.on.real && obs);
-    if (obs) $('obsnote').textContent = `Weiße Linie: realer Brand laut Infrarot um ${clock(obs.minutes)} Uhr, ${fmt.format(obs.acres)} Acres (${fmt.format(obs.acres * .404686)} ha)`;
+    $('obsnote').classList.toggle('stale', Boolean(stale));
+    if (obs) {
+      const last = obs === data.observed[data.observed.length - 1];
+      $('obsnote').textContent = `Weiße Linie: realer Brand laut Infrarot um ${clock(obs.minutes)} Uhr, ${fmt.format(obs.acres)} Acres (${fmt.format(obs.acres * .404686)} ha)`
+        + (stale ? (last ? '. Danach bis zum nächsten Mittag nicht kartiert: Der reale Brand war um ' + clock(state.t) + ' Uhr größer als diese Linie.' : '. Stand von ' + clock(obs.minutes) + ' Uhr, der Brand ist seither gewachsen.') : '');
+    }
     // places
     ctx.font = '600 15px "DM Sans", system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     for (const [name, kind, x, y] of base.places) {
@@ -84,17 +110,21 @@
   }
   function score() {
     const c = data.compare, cols = [['farsite', 'FARSITE'], ['ignis_base', 'Ignis Basis'], ['ignis_worst', 'Ignis ungünstig']];
-    if (claude[state.wx]?.score) cols.push(['claude', 'Claude']);
+    if (claude[state.wx]?.score) cols.push(['claude', 'Claude blind']);
+    if (refined[state.wx]?.score) cols.push(['claude2', 'Claude verfeinert*']);
     const head = `<tr><th>Uhrzeit</th><th>Real</th>${cols.map(([, n]) => `<th>${n}</th>`).join('')}</tr>`;
     const rows = Object.keys(c.observed).sort((a, b) => a - b).map(m => {
-      const cell = key => { const r = key === 'claude' ? claude[state.wx].score[m] : c.models[key === 'farsite' ? `farsite_${state.wx}` : `${key}_${state.wx}`][m]; return r ? `<td>${fmt.format(r.model_ha)}<small>${Math.round(r.covered_share * 100)} %</small></td>` : '<td>–</td>'; };
+      const cell = key => { const r = key === 'claude' ? claude[state.wx].score[m] : key === 'claude2' ? refined[state.wx].score[m] : c.models[key === 'farsite' ? `farsite_${state.wx}` : `${key}_${state.wx}`][m]; return r ? `<td>${fmt.format(r.model_ha)}<small>${Math.round(r.covered_share * 100)} %</small></td>` : '<td>–</td>'; };
       return `<tr><td>${clock(Number(m))}</td><td>${fmt.format(c.observed[m].ha)}</td>${cols.map(([k]) => cell(k)).join('')}</tr>`;
     }).join('');
     $('score').innerHTML = head + rows;
+    const re = refined[state.wx];
+    $('refnote').hidden = !re;
+    if (re) $('refnote').textContent = '* Nach Kenntnis des Ausgangs überarbeitet, kein Blindlauf.' + (re.repeat ? ' Derselbe Lauf wiederholt: ' + Object.keys(re.repeat).sort((a, b) => a - b).map(m => `${clock(Number(m))} Uhr ${fmt.format(re.repeat[m].model_ha)} ha`).join(', ') + '.' : '');
   }
   function layers() {
     $('layers').innerHTML = LAYERS.map(l => {
-      const missing = l.key === 'claude' && !claude[state.wx];
+      const missing = (l.key === 'claude' && !claude[state.wx]) || (l.key === 'claude2' && !refined[state.wx]);
       return `<button class="layer" data-k="${l.key}" aria-pressed="${state.on[l.key] && !missing}" ${missing ? 'disabled' : ''}><span class="sw" style="background:${l.key === 'real' ? 'transparent;border:3px solid #1d2a23' : l.colour}"></span><span><b>${escape(l.name)}</b><span>${escape(missing ? 'noch nicht gerechnet' : l.sub)}</span></span></button>`;
     }).join('');
   }
@@ -117,9 +147,10 @@
   const resize = new ResizeObserver(() => { const r = $('mapwrap').getBoundingClientRect(); dpr = window.devicePixelRatio || 1; W = r.width; H = r.height; canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); draw(); });
   const image = src => new Promise((ok, fail) => { const i = new Image(); i.onload = () => ok(i); i.onerror = fail; i.src = src; });
   Promise.all([fetch('data.json').then(r => r.json()), fetch('basemap.json').then(r => r.json()), image('hillshade.png'),
-    ...['station', 'hrrr'].map(w => fetch(`claude_${w}.json`).then(r => r.ok ? r.json() : null).catch(() => null))])
-    .then(([d, b, h, cs, ch]) => {
-      data = d; base = b; hill = h; if (cs) claude.station = cs; if (ch) claude.hrrr = ch;
+    ...['station', 'hrrr'].map(w => fetch(`claude_${w}.json`).then(r => r.ok ? r.json() : null).catch(() => null)),
+    ...['station', 'hrrr'].map(w => fetch(`claude_refined_${w}.json`).then(r => r.ok ? r.json() : null).catch(() => null))])
+    .then(([d, b, h, cs, ch, rs, rh]) => {
+      data = d; base = b; hill = h; if (cs) claude.station = cs; if (ch) claude.hrrr = ch; if (rs) refined.station = rs; if (rh) refined.hrrr = rh;
       kx = 6371008.8 * Math.cos(d.grid.lat * RAD) * RAD; ky = 6371008.8 * RAD;
       view.mpp = Math.max(8, Math.min(24, 15000 / Math.max(400, $('mapwrap').clientWidth)));
       $('loading').remove(); layers(); score(); resize.observe($('mapwrap')); update();

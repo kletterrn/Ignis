@@ -30,6 +30,7 @@ header{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:12px 20
 .clockbox .big{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
 .clockbox .small{font-size:15px;color:#c4cec7}
 .obsnote{position:absolute;left:16px;top:96px;background:rgba(255,255,255,.95);color:var(--ink);padding:8px 12px;border-radius:10px;font-size:15px;font-weight:600;max-width:340px}
+.obsnote.stale{background:rgba(255,240,219,.97);color:#6b3a0c}
 .attr{position:absolute;right:10px;bottom:8px;color:#a9b6ae;font-size:13px;text-align:right;max-width:70%;pointer-events:none}
 .zoom{position:absolute;right:16px;bottom:52px;display:grid;gap:6px}
 .zoom button{width:44px;height:44px;border-radius:10px;border:0;background:rgba(20,36,31,.9);color:var(--fog);font-size:22px;cursor:pointer}
@@ -94,6 +95,7 @@ details{font-size:14px;color:var(--ash)}details summary{cursor:pointer;font-weig
 <h2>Abgleich mit dem realen Brand</h2>
 <table id="score"></table>
 <p class="note" style="margin-top:6px">Fläche in Hektar. Darunter: Anteil der real verbrannten Fläche, den das Modell abdeckt.</p>
+<p class="note" id="refnote" style="margin-top:6px" hidden></p>
 </section>
 <section>
 <h2>Chronik des realen Brandes</h2>

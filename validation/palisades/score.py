@@ -1,6 +1,7 @@
 """Score Claude's forecasts against the mapped infrared perimeters, on a 30 m grid, land only.
 
-    python score.py            score the first blind run and everything in runs/; write results.json and print the tables
+    python score.py                                score the first blind run and everything in runs/; write results.json, print the tables
+    python score.py demo <label> [<repeat label>]  write the refined Palisades run of runs/<label>/ for the demo page
 
 Measures per mapped perimeter (the same three the demo has shown since the first run):
   model_ha        forecast area on land; water cells (LANDFIRE open water and the sea outside the data) are removed
@@ -100,7 +101,7 @@ class Field:
 
     def observed(self):
         data = json.loads((cases.case_dir(self.name) / 'observed.json').read_text(encoding='utf-8'))
-        return {m['minutes']: {'acres': m['acres'], 'mask': self.lonlat_mask(m['polygons'])} for m in data['maps']}
+        return {m['minutes']: {'acres': m['acres'], 'polygons': len(m['polygons']), 'mask': self.lonlat_mask(m['polygons'])} for m in data['maps']}
 
     def answer_mask(self, answer, minutes):
         """(mask on land, hours used, hectares on water that were removed)"""
@@ -167,7 +168,27 @@ def main():
                 print(f"  {run['weather']:8s}{run['method']:6s}{run['label']:16s}", '  '.join(f"{m}: {s['model_ha']} ha x{s['ratio']} cov {s['covered_share']} dice {s['dice']}" for m, s in run['score'].items()), '' if run['checks'] == ['ok'] else run['checks'])
 
 
+def demo(label, repeat_label=None):
+    """Write the refined Palisades run for the demo page: static/demo/palisades/claude_refined_<weather>.json."""
+    field = Field('palisades'); obs = field.observed()
+    for weather in ('station', 'hrrr'):
+        answer = json.loads((HERE / 'runs' / label / f'palisades__{weather}__grid.json').read_text(encoding='utf-8'))
+        out = {key: answer[key] for key in ('cells', 'areas', 'head_direction_deg', 'key_assumptions', 'uncertainty', 'model', 'route', 'inputs', 'generated', 'run', 'checks', 'label')}
+        out['status'] = 'Refined after the outcome was known (DIAGNOSIS.md); not a blind forecast.'
+        out['grid'] = {'x0': field.window['x0'], 'y1': field.window['y1'], 'cell': cases.COARSE, 'rows': field.n, 'cols': field.n}
+        out['score'] = score_answer(field, obs, answer)
+        if repeat_label:
+            again = json.loads((HERE / 'runs' / repeat_label / f'palisades__{weather}__grid.json').read_text(encoding='utf-8'))
+            out['repeat'] = score_answer(field, obs, again); out['repeat_run'] = again['run']
+        (ROOT / f'static/demo/palisades/claude_refined_{weather}.json').write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')) + '
+', encoding='utf-8')
+        print('demo file', weather, {m: (s['model_ha'], s['dice']) for m, s in out['score'].items()})
+
+
 if __name__ == '__main__':
     if sys.platform == 'win32':
         sys.stdout.reconfigure(encoding='utf-8')  # type: ignore[union-attr]
-    main()
+    if len(sys.argv) > 1 and sys.argv[1] == 'demo':
+        demo(*sys.argv[2:4])
+    else:
+        main()
