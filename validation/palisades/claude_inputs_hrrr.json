@@ -1,0 +1,211 @@
+{
+ "ignition": {
+  "lon": -118.54453,
+  "lat": 34.07022,
+  "time_local": "2025-01-07 10:30 PST",
+  "place": "Santa Monica Mountains above Pacific Palisades, Los Angeles County, California"
+ },
+ "weather_source": "Archived HRRR 3 km model analysis (NOAA) via Open-Meteo, grid point nearest the ignition",
+ "hourly_weather": [
+  {
+   "time_local": "2025-01-07 10:00 PST",
+   "wind_10m_kmh": 28.6,
+   "gust_10m_kmh": 69.5,
+   "wind_from_deg": 21,
+   "temp_c": 16.1,
+   "rh_pct": 38
+  },
+  {
+   "time_local": "2025-01-07 11:00 PST",
+   "wind_10m_kmh": 41.3,
+   "gust_10m_kmh": 63.7,
+   "wind_from_deg": 20,
+   "temp_c": 16.9,
+   "rh_pct": 34
+  },
+  {
+   "time_local": "2025-01-07 12:00 PST",
+   "wind_10m_kmh": 27.5,
+   "gust_10m_kmh": 46.8,
+   "wind_from_deg": 19,
+   "temp_c": 18.4,
+   "rh_pct": 27
+  },
+  {
+   "time_local": "2025-01-07 13:00 PST",
+   "wind_10m_kmh": 33.9,
+   "gust_10m_kmh": 49.0,
+   "wind_from_deg": 28,
+   "temp_c": 18.8,
+   "rh_pct": 23
+  },
+  {
+   "time_local": "2025-01-07 14:00 PST",
+   "wind_10m_kmh": 39.3,
+   "gust_10m_kmh": 67.3,
+   "wind_from_deg": 21,
+   "temp_c": 18.9,
+   "rh_pct": 23
+  },
+  {
+   "time_local": "2025-01-07 15:00 PST",
+   "wind_10m_kmh": 37.3,
+   "gust_10m_kmh": 57.2,
+   "wind_from_deg": 24,
+   "temp_c": 18.9,
+   "rh_pct": 14
+  },
+  {
+   "time_local": "2025-01-07 16:00 PST",
+   "wind_10m_kmh": 41.4,
+   "gust_10m_kmh": 62.3,
+   "wind_from_deg": 13,
+   "temp_c": 17.8,
+   "rh_pct": 17
+  },
+  {
+   "time_local": "2025-01-07 17:00 PST",
+   "wind_10m_kmh": 30.5,
+   "gust_10m_kmh": 74.5,
+   "wind_from_deg": 22,
+   "temp_c": 18.0,
+   "rh_pct": 10
+  },
+  {
+   "time_local": "2025-01-07 18:00 PST",
+   "wind_10m_kmh": 41.7,
+   "gust_10m_kmh": 70.6,
+   "wind_from_deg": 26,
+   "temp_c": 16.5,
+   "rh_pct": 17
+  },
+  {
+   "time_local": "2025-01-07 19:00 PST",
+   "wind_10m_kmh": 31.4,
+   "gust_10m_kmh": 72.7,
+   "wind_from_deg": 8,
+   "temp_c": 15.8,
+   "rh_pct": 21
+  },
+  {
+   "time_local": "2025-01-07 20:00 PST",
+   "wind_10m_kmh": 55.4,
+   "gust_10m_kmh": 95.0,
+   "wind_from_deg": 14,
+   "temp_c": 15.9,
+   "rh_pct": 19
+  },
+  {
+   "time_local": "2025-01-07 21:00 PST",
+   "wind_10m_kmh": 37.5,
+   "gust_10m_kmh": 79.9,
+   "wind_from_deg": 29,
+   "temp_c": 14.9,
+   "rh_pct": 21
+  },
+  {
+   "time_local": "2025-01-07 22:00 PST",
+   "wind_10m_kmh": 54.0,
+   "gust_10m_kmh": 91.8,
+   "wind_from_deg": 19,
+   "temp_c": 14.5,
+   "rh_pct": 21
+  }
+ ],
+ "fuel_moisture_assumed": {
+  "dead_1h_pct": 2,
+  "dead_10h_pct": 3,
+  "dead_100h_pct": 5,
+  "live_herbaceous_pct": 30,
+  "live_woody_pct": 60
+ },
+ "fuels_landfire_2024": {
+  "at_ignition": "SH5 high load dry chaparral",
+  "within_2km": [
+   {
+    "fuel_model": "SH5 high load dry chaparral",
+    "share": 0.535
+   },
+   {
+    "fuel_model": "NB1 urban/developed",
+    "share": 0.196
+   },
+   {
+    "fuel_model": "GS2 moderate grass-shrub",
+    "share": 0.074
+   },
+   {
+    "fuel_model": "GS3",
+    "share": 0.066
+   },
+   {
+    "fuel_model": "TU5 very high load timber-shrub",
+    "share": 0.04
+   },
+   {
+    "fuel_model": "GS1 low load grass-shrub",
+    "share": 0.03
+   },
+   {
+    "fuel_model": "TL6 moderate broadleaf litter",
+    "share": 0.026
+   },
+   {
+    "fuel_model": "TL3 moderate conifer litter",
+    "share": 0.016
+   }
+  ],
+  "within_8km": [
+   {
+    "fuel_model": "SH5 high load dry chaparral",
+    "share": 0.281
+   },
+   {
+    "fuel_model": "NB1 urban/developed",
+    "share": 0.278
+   },
+   {
+    "fuel_model": "NB8 open water",
+    "share": 0.188
+   },
+   {
+    "fuel_model": "GS2 moderate grass-shrub",
+    "share": 0.07
+   },
+   {
+    "fuel_model": "GS3",
+    "share": 0.038
+   },
+   {
+    "fuel_model": "TU5 very high load timber-shrub",
+    "share": 0.031
+   },
+   {
+    "fuel_model": "TL3 moderate conifer litter",
+    "share": 0.02
+   },
+   {
+    "fuel_model": "GS1 low load grass-shrub",
+    "share": 0.019
+   }
+  ]
+ },
+ "terrain_landfire": {
+  "elevation_at_ignition_m": 409,
+  "slope_at_ignition_deg": 3,
+  "aspect_at_ignition": "S",
+  "elevation_range_8km_m": [
+   0,
+   783
+  ],
+  "setting": "Coastal mountains running east-west; the Pacific Ocean lies about 4 km south; dense housing in the canyons and on the coastal plain below."
+ },
+ "no_suppression": "Predict the unsuppressed spread; ignore fire-fighting.",
+ "predict_hours": [
+  1,
+  3.68,
+  4.78,
+  7.78,
+  12
+ ]
+}
