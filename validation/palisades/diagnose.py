@@ -126,7 +126,31 @@ def main():
     print('\n9. First hour: Claude 1 h', {w: round(next(p['area_ha'] for p in answers[w]['perimeters'] if p['hours'] == 1)) for w in answers}, 'ha; radio estimate of the crews at 53 min: about 200 acres (81 ha)')
 
 
+def reach(field, mask):
+    """Farthest burnt cell from the ignition (99.5th percentile, km) and the bearing of the burnt area's centre."""
+    X, Y = np.meshgrid(field.xs, field.ys)
+    if not mask.any():
+        return 0.0, float('nan')
+    return float(np.percentile(np.hypot(X[mask], Y[mask]), 99.5)) / 1000, math.degrees(math.atan2(X[mask].mean(), Y[mask].mean())) % 360
+
+
+def test_fires():
+    """Direction and distance of the test-fire forecasts against the mapped fires (all runs in runs/)."""
+    print()
+    print('10. Test fires: reach from the ignition in km and bearing of the burnt area, at the last map of the first 12 hours')
+    for name in [n for n in score.cases.CASES['cases'] if n != 'palisades']:
+        field = score.Field(name); obs = field.observed(); last = max(m for m in obs if m <= 720)
+        d, b = reach(field, obs[last]['mask'])
+        wind = score.cases.mean_wind_from(score.cases.hourly_weather(field.case, name, 'hrrr')[1:])
+        print(f'   {name}, {last} min: mapped reach {d:.1f} km towards {b:.0f} deg; mean forecast wind blows towards {(wind + 180) % 360:.0f} deg')
+        for path in sorted((score.HERE / 'runs').glob(f'*/{name}__*.json')):
+            answer = json.loads(path.read_text(encoding='utf-8'))
+            d, b = reach(field, field.answer_mask(answer, last)[0])
+            print(f'      {answer["method"]:6s}{path.parent.name:9s} reach {d:.1f} km towards {b:.0f} deg; head stated towards {answer["head_direction_deg"]:.0f} deg')
+
+
 if __name__ == '__main__':
     if sys.platform == 'win32':
         sys.stdout.reconfigure(encoding='utf-8')  # type: ignore[union-attr]
     main()
+    test_fires()
