@@ -11,10 +11,12 @@ browser, on request, for one of three starting assumptions:
   acquisition time when that is less than 24 hours old, otherwise now).
 
 It is an aid for situation assessment, planning and exercises. It has been
-compared with ten past fires, three German pine-forest fires used to choose the
-definitions and seven kept as a test, and with 81 dated satellite detections of
-nine of them (see "Comparison with past fires" below). That is a
-plausibility check on a small set of cases, **not a validation**, and the model
+compared with 22 past fires, ten used to choose the definitions and twelve
+control fires run once afterwards, and with dated satellite detections of
+sixteen of them (see "Comparison with past fires" below). On the control fires
+the base scenario is typically a factor of 4.9 off and only 4 of 17 reports lie
+within a factor of two. That is a plausibility check on a small set of cases,
+**not a validation**, and the model
 must not replace reconnaissance or the incident commander's judgement. The
 section "When the label 'nicht validiert' could change" lists what would be
 needed.
@@ -254,9 +256,10 @@ dashed green outline next to the unsuppressed scenarios, never instead of them.
   achieved in a field study (Broyles 2011, SDTDC 1151 1805); water supply,
   approach, terrain, line that does not hold, spot fires behind the line, and
   aircraft are not modelled. **In the hindcast the reading was far too
-  optimistic:** with the default forces it contained every one of the ten
-  tuning fires within 30 to 90 minutes at 0.3 to 30 ha, while the real fires
-  grew to many times that (validation/hindcast/RESULTS.md). The fires in the
+  optimistic:** with the default forces it contained 20 of the 22 fires within
+  25 to 90 minutes (the other two, Biebrza 2025 and Hohes Venn 2023, after
+  about 2.5 hours), while the real fires grew to many times that
+  (validation/hindcast/RESULTS.md). The fires in the
   set are those that escaped the first attack, and several could not be
   attacked directly because of ammunition; a fire that was caught early does
   not appear in EFFIS. The panel states this.
@@ -479,64 +482,80 @@ Run the checks with `node --test tests/*.test.cjs`.
 ## Comparison with past fires
 
 `validation/hindcast` reruns past fires with the dashboard's code, reanalysis
-weather of the day, today's land cover and a start that is documented
-(Deurnsche Peel) or inferred from the mapped scar, and compares the modelled
-area with areas reported during the incident and the modelled timing with
-dated satellite detections. Figures per fire are in
-[validation/hindcast/RESULTS.md](validation/hindcast/RESULTS.md); how the
-fires were selected, what was left out and what the comparison cannot show is
-in [validation/hindcast/README.md](validation/hindcast/README.md).
+weather of the day, today's land cover (in Germany with the forest of the fire
+year from CORINE 2018), the vegetation greenness of the composite before the
+fire and a start that is documented (Deurnsche Peel) or inferred from the
+mapped scar, and compares the modelled area with areas reported during the
+incident and the modelled timing with dated satellite detections. The rules
+were fixed in [validation/hindcast/PROTOCOL.md](validation/hindcast/PROTOCOL.md)
+before any definition was changed; figures per fire are in
+[RESULTS.md](validation/hindcast/RESULTS.md), each change on its own in
+[STEPS.md](validation/hindcast/STEPS.md), selection and limits in
+[README.md](validation/hindcast/README.md).
 
-**Fires.** Three tuning fires, used to choose the definitions of 1 December
-2026: Treuenbrietzen 2018, Lübtheen 2019 and Beelitz 2022 (German pine
-forest). Seven test fires with ten timed reports, none used to choose
-anything: Lübtheen 2023 and Falkenberg 2022 (run after the definitions of
-1 December were chosen) and five added on 3 December 2026: Deurnsche Peel
-and Meinweg (NL, 2020; heath, purple moor grass, birch, pine), Wareham Forest
-(UK, 2020; lowland heath and conifers), Hohes Venn (BE, 2026; bog with moor
-grass) and the first day of Bohemian Switzerland (CZ, 2022; spruce and pine).
-The
-Lübtheen 2019 reports were checked against an independent source: 35 ha at
-15:00 and 432 ha at 23:00 hold; "about 180 ha at 17:00" had no clock time and
-was dropped.
+**Split.** Ten *tuning* fires (the three German pine fires of 1 December and
+the seven former test fires, which were looked at fire by fire when the error
+was diagnosed). Twelve *control* fires, admitted and committed after the
+definitions were frozen (commit bd4c24f) and run once: Dunwich Heath 2026,
+Thursley Common 2020, Chobham Common 2020, Marsden Moor 2019 and the New Forest
+2026 (UK heath and moor), Mariapeel 2022, Weerter- en Budelerbergen 2026 and
+'t Harde 2026 (NL bog and heath), Hohes Venn near Eupen 2023 (BE, moor grass),
+Międzyleś 2026 and Biebrza 2025 (PL, pine and grass/reed), Babben-Birkwalde
+2025 (DE, pine). No German fire beyond Babben and no broadleaf fire met the
+admission rules; most German fires with an EFFIS outline lie on
+ammunition-contaminated land and have no public clock time.
 
-| Base scenario, typical factor off (bias factor) | Tuning fires, 5 reports | Test fires, 10 reports |
+| Base scenario | Tuning, 10 fires, 15 reports | Control, 12 fires, 17 reports |
 | --- | --- | --- |
-| First published version | 13.3 (0.08) | 6.0 (0.34) |
-| 1 December 2026 (fuel model 2) | 2.0 (1.54) | 3.9 (1.67) |
-| Now (barriers, forest type from CORINE) | 1.8 (1.15) | 3.7 (1.12) |
+| Definitions of 3 Dec (same inputs): typical factor, bias, within ×2 | 3.0, 1.10, 6 of 15 | 5.15, 0.81, 5 of 17 |
+| Definitions now | 2.94, 1.55, 7 of 15 | 4.87, 2.04, 4 of 17 |
 
 "Typically a factor of x off" is the exponential of the mean absolute
 logarithmic error over the timed reports, every fire weighted equally; the
-bias factor is above 1 when the model burns more than reported. On the test
-fires the barriers lowered the error and the bias, but fewer reports fall
-within a factor of three (6 → 4 of 10): Deurnsche Peel improved from 2.8
-times to 0.75 times the report (a canal holds the model fire), Hohes Venn got
-worse (0.54 → 0.15 times after 26.6 hours), because drainage ditches in the
-bog hold the base fire; in August many of them are dry. Ignoring ditches would
-give 476 ha instead of 233 ha there against 1,600 ha reported; the definition
-was not changed after seeing this, so the test fires stay untouched by tuning.
-Only 2 of 10 test reports lie within a factor of two.
+bias factor is above 1 when the model burns more than reported.
 
-The unfavourable scenario was above every one of the 15 reported areas, by a
-factor of 1.7 to 110 (typically 12).
+**On the control fires the changes did not improve the base scenario.** The
+typical error fell slightly (5.15 → 4.87), but the fires the 3 December
+definitions burned too small now burn too large: fewer reports lie within a
+factor of two (5 → 4 of 17) and the bias moved from 0.81 to 2.04. Wetland as
+tall grass turned Biebrza 2025 (0.06 → 2.9 times the report) and Hohes Venn
+2023 (0.50 → 2.8) from far too small into too large; curing made Thursley
+(0.65 → 2.6) and Dunwich (0.28 → 5.1) too large; Marsden improved
+(0.38 → 0.72). The worst control errors are Międzyleś (104 times "more than
+10 ha" after 6.4 hours, a pine fire that reached 300 ha), Babben (9.5 times),
+Chobham (4.9 times after 30 hours) and the New Forest (0.03 times). On the
+tuning fires, where the changes were chosen, the error fell a little (3.0 →
+2.94, 6 → 7 of 15 within a factor of two) and Hohes Venn 2026 went from 0.15
+to 1.66 times the report after 26.6 hours, while Meinweg (12 → 19.5 times)
+and Lübtheen 2023 (3.7 → 5.3) got worse. As a matter of record and not as a
+choice: the first published definitions (needle litter for pine) came closest
+on the control fires (typical factor 2.5, 7 of 17 within a factor of two);
+switching back now would be tuning on the control fires.
 
-**Timing against satellites.** 81 dated MODIS and VIIRS detections lie on the
-scars of nine fires within the run (NASA FIRMS yearly country files; none yet
-for 2026). By the time of each overpass the base scenario had reached 47 % of
-them and the unfavourable scenario 79 %; in the first three hours only 35 %
-and 72 %. Early in a fire the unfavourable isochrone is therefore not a safe
-outer bound: real fires were seen where the model had not yet arrived. Part of
-this is the start: three fires were detected before the outbreak time used
-(Lübtheen 2019 at 12:32 local, twelve minutes before the emergency call;
-Treuenbrietzen 2018 and Deurnsche Peel 2020 likewise), and inferred start
-points lie at one end of the scar. Later in the runs the unsuppressed model is
-ahead of the fought fires, as expected.
+**Outer bound.** The unfavourable scenario exceeded every reported area (15 of
+15 tuning, 17 of 17 control), now typically by a factor of 17 and 30. It
+reached 85 % of 69 dated detections on the seven control fires that FIRMS
+files cover (64 % with the 3 December definitions), 72 % of the 7 in the first
+three hours; on the tuning fires 82 % (78 %), in the first three hours 75 %
+(71 %). Below the 90 % the criterion asks.
+
+**Fire-fighting reading.** With the fixed standard response (two engines after
+15 minutes, six after an hour) the third reading was far too small: typical
+factor 18 (tuning) and 25 (control), bias 0.06 and 0.05. Only 3 of 17 control
+reports lie within a factor of two (Biebrza 2025 twice, Hohes Venn 2023). The
+fires in the set escaped the first attack; the reading is an optimistic
+planning figure, as the panel says.
+
+**Timing and start.** Satellites saw several fires before the outbreak time
+used; the start now follows them (PROTOCOL.md rule 1). Lübtheen 2019 starts 12
+minutes earlier, Bohemian Switzerland 5 hours earlier (VIIRS at night),
+Treuenbrietzen 3 minutes. Start points remain inferred from the scar for 21 of
+22 fires.
 
 **Sensitivity: station wind.** With the wind of the DWD station
-Doberlug-Kirchhain instead of the reanalysis, Falkenberg 2022 burns 282 ha
-instead of 200 ha after 7 hours against 850 ha reported. Missing gusts explain
-part of the gap, not all of it.
+Doberlug-Kirchhain instead of the reanalysis, Falkenberg 2022 burns 456 ha
+instead of 275 ha after 7 hours against 850 ha reported; missing gusts explain
+part of that gap, not all of it.
 
 ## Verification that has not been done
 
@@ -544,24 +563,29 @@ No hourly record of a real fire front was available, so rates of spread,
 flame lengths, the attack classes of the operations view and arrival times at
 places are tested only through the coarse satellite timing above. Fuel loads
 and canopy structure of German stands were not measured; fuel model 2 for
-conifer forest is a fit, and it overestimates dense or bare-floored stands.
+conifer forest and fuel model 3 for wetland are choices, not measurements.
 Barrier widths are assumptions. The start points are inferred from the scars
-for nine of ten fires. Broadleaf forest and arable land were not examined
-because no suitable fire was found. Treat every line on the map as the output
-of a calculation with stated assumptions.
+for 21 of 22 fires. Broadleaf forest and arable land were not examined because
+no suitable fire was found. The production rates of the fire-fighting reading
+are US handbook values, not German ones, and the reading was tested only
+against fires that escaped the first attack. The vegetation signal was not
+compared with any field measurement of live fuel moisture. Treat every line on
+the map as the output of a calculation with stated assumptions.
 
 ## When the label "nicht validiert" could change
 
 The label stays until all of the following hold; none of them does today.
+Results of 3 December 2026 on the twelve control fires (RESULTS.md, "Published
+criteria, evaluated").
 
-| Criterion | Needed | Now (3 December 2026) |
-| --- | --- | --- |
-| Independent test fires | at least 20 fires not used for any choice of definitions, covering pine, broadleaf, heath and grass, each with a documented start time and place | 7 test fires, 1 with a documented start place, no broadleaf forest |
-| Area of the base scenario | at least two thirds of the timed reports on test fires within a factor of 2, bias factor between 0.5 and 2 | 2 of 10 within a factor of 2; bias 1.12 |
-| Outer bound | the unfavourable isochrone contains at least 90 % of dated satellite detections at their overpass time and is above at least 90 % of reported areas, on test fires | above 10 of 10 reported areas; contains 79 % of detections overall, 72 % in the first three hours |
-| Progression | at least five fires with mapped perimeters over time (airborne infrared or drone) to test rate of spread and arrival times | none |
-| Inputs | fuel assignments for German stands reviewed with forestry and fire-service experts; barrier widths checked against mapped widths | not done |
-| Use | a fixed evaluation protocol published before the test, and a decision by a responsible authority on who may use the output for which decision | not done |
+| Criterion | Needed | Now (3 December 2026, control fires) | Can open data get there? |
+| --- | --- | --- | --- |
+| Independent test fires | at least 20 fires not used for any choice of definitions, covering pine, broadleaf, heath and grass, each with a documented start time and place | 12 control fires with documented start time, none with a documented start place (all inferred); pine, heath, bog and grass, no broadleaf | Not with the sources found: most German fires with an EFFIS outline have no public clock time or place, and no broadleaf fire qualified. Needs incident records of fire services (alarm time and coordinates) |
+| Area of the base scenario | at least two thirds of the timed reports on test fires within a factor of 2, bias factor between 0.5 and 2 | 4 of 17 within a factor of 2 (24 %); bias 2.04 | Not met; the reports are of fought fires, the base scenario is unsuppressed |
+| Outer bound | the unfavourable isochrone contains at least 90 % of dated satellite detections at their overpass time and is above at least 90 % of reported areas, on test fires | above 17 of 17 reported areas; 85 % of 69 detections (72 % of 7 in the first three hours) | Partly: the area half is met, the detection half is not |
+| Progression | at least five fires with mapped perimeters over time (airborne infrared or drone) to test rate of spread and arrival times | none | No: needs perimeter records from fire services, police helicopters or airborne infrared |
+| Inputs | fuel assignments for German stands reviewed with forestry and fire-service experts; barrier widths checked against mapped widths | not done | No: needs the experts |
+| Use | a fixed evaluation protocol published before the test, and a decision by a responsible authority on who may use the output for which decision | protocol published before the control run (PROTOCOL.md, commit bd93f36); no authority decision | Half: the protocol exists; the decision is an authority's |
 
 ## References
 
