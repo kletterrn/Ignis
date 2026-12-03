@@ -32,7 +32,7 @@ import unicodedata
 import urllib.request
 from zoneinfo import ZoneInfo
 
-import anthropic
+# The SDK is imported in main(), so that batch.py (GitHub Actions route) can reuse the checks without it.
 
 HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE / 'research'
@@ -47,7 +47,7 @@ REPORT = {
     'properties': {
         'value': {'type': 'number', 'description': 'Burned area as stated in the source.'},
         'unit': {'type': 'string', 'enum': ['ha', 'acres', 'km2']},
-        'local_time': {'type': 'string', 'description': "Local clock time the figure applied, 'YYYY-MM-DD HH:MM'."},
+        'local_time': {'type': 'string', 'description': 'Local clock time the figure applied, as YYYY-MM-DD HH:MM.'},
         'time_basis': {'type': 'string', 'enum': ['stated in source', 'publication or update time of the page']},
         'quote': {'type': 'string', 'description': 'Verbatim text from the page that contains the figure (one sentence or table row).'},
         'time_quote': {'type': 'string', 'description': 'Verbatim text from the same page that gives the time and date (may be the timestamp line).'},
@@ -64,8 +64,8 @@ SUBMIT = {
             'same_event': {'type': 'object', 'additionalProperties': False, 'required': ['confident', 'reason'],
                            'properties': {'confident': {'type': 'boolean', 'description': 'True only if the sources clearly describe the fire given (place, date, size).'},
                                           'reason': {'type': 'string'}}},
-            'timezone': {'type': 'string', 'description': "IANA time zone of the local times, e.g. 'America/Denver'."},
-            'outbreak': SOURCED({'found': {'type': 'boolean'}, 'local_time': {'type': 'string', 'description': "'YYYY-MM-DD HH:MM' local"},
+            'timezone': {'type': 'string', 'description': 'IANA time zone of the local times, for example America/Denver.'},
+            'outbreak': SOURCED({'found': {'type': 'boolean'}, 'local_time': {'type': 'string', 'description': 'local time as YYYY-MM-DD HH:MM'},
                                  'kind': {'type': 'string', 'enum': ['alarm or first call', 'first report or discovery', 'reported start', 'other', 'none']},
                                  'time_quote': {'type': 'string'}}, ['found', 'local_time', 'kind', 'time_quote']),
             'place': SOURCED({'description': {'type': 'string'}, 'lat': {'type': ['number', 'null']}, 'lon': {'type': ['number', 'null']}},
@@ -226,8 +226,8 @@ def cost_of(usage):
 
 
 async def research(client, candidate, effort):
-    tools = [{'type': 'web_search_20260209', 'name': 'web_search', 'max_uses': 6},
-             {'type': 'web_fetch_20260209', 'name': 'web_fetch', 'max_uses': 8, 'max_content_tokens': 25000}, SUBMIT]
+    tools = [{'type': 'web_search_20260209', 'name': 'web_search', 'max_uses': 5},
+             {'type': 'web_fetch_20260209', 'name': 'web_fetch', 'max_uses': 6, 'max_content_tokens': 15000}, SUBMIT]
     messages = [{'role': 'user', 'content': task_text(candidate)}]
     record = {'id': candidate['id'], 'model': MODEL, 'effort': effort, 'started': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
               'costUsd': 0.0, 'searches': 0, 'tokens': {'input': 0, 'output': 0, 'cacheRead': 0, 'cacheWrite': 0}, 'turns': 0}
@@ -279,6 +279,7 @@ def spent():
 
 
 async def main():
+    import anthropic
     parser = argparse.ArgumentParser()
     parser.add_argument('--limit', type=int, default=20, help='new candidates to research in this run')
     parser.add_argument('--budget-usd', type=float, required=True, help='stop starting candidates when all records together cost this much')
