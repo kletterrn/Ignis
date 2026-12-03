@@ -11,6 +11,7 @@
     terrain: {label: 'Höhenmodell (Terrain Tiles)', use: 'Ausbreitungsmodell, 3D-Gelände'},
     cover: {label: 'Landbedeckung (OpenStreetMap über OpenFreeMap)', use: 'Ausbreitungsmodell: Brennstoff, Orte, Barrieren'},
     forest: {label: 'Waldart (CORINE 2018, BKG)', use: 'Ausbreitungsmodell: Laub- oder Nadelwald'},
+    vegetation: {label: 'Bewuchs (NASA GIBS, MODIS-Vegetationsindex)', use: 'Ausbreitungsmodell: Feuchte lebender Pflanzen, abgereiftes Gras'},
     orbits: {label: 'Satellitenbahnen (CelesTrak)', use: 'Überflugzeiten'}
   };
   const FEED_STATE = {connected: 'verbunden', stale: 'veraltet', unavailable: 'nicht erreichbar', configuration_missing: 'nicht eingerichtet'};

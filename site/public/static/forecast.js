@@ -3,9 +3,9 @@
 (function() {
   'use strict';
   const fire = window.IgnisFireModel, spread = window.IgnisSpread, landcover = window.IgnisLandCover, RAD = Math.PI / 180;
-  const COVER = {1: 'Grünland', 2: 'Acker', 3: 'Heide / Gebüsch / Moor', 4: 'Wald (als Laubwald gerechnet)', 5: 'Wald (als Nadel-/Mischwald gerechnet)'};
+  const COVER = {1: 'Grünland', 2: 'Acker', 3: 'Heide / Gebüsch', 4: 'Wald (als Laubwald gerechnet)', 5: 'Wald (als Nadel-/Mischwald gerechnet)', 6: 'Moor / Feuchtgebiet (als hohes Gras gerechnet)'};
   // Scenario definitions and the run procedure live in static/scenarios.js, shared with the hindcast harness.
-  const scenarios = window.IgnisScenarios, {BASE, WORST} = scenarios;
+  const scenarios = window.IgnisScenarios, {BASE, WORST} = scenarios, vegetation = window.IgnisVegetation;
   const COMPASS = ['N', 'NNO', 'NO', 'ONO', 'O', 'OSO', 'SO', 'SSO', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
   const PLACE_RADIUS = {city: 1500, town: 800, suburb: 500, village: 400, hamlet: 200};
   const SUPPRESSION = {1: 'unter 1,2 m · direkter Angriff an Front und Flanken in der Regel möglich', 2: '1,2–2,4 m · für Handwerkzeug an der Front zu intensiv, Löschfahrzeuge und Wasser nötig', 3: '2,4–3,4 m · Front schwer zu halten, Kronen- und Flugfeuer möglich', 4: 'über 3,4 m · Bekämpfung an der Front kaum wirksam'};
@@ -94,8 +94,8 @@
     const first = Math.floor(startMs / 3600000) * 3600000 - 48 * 3600000;
     return Array.from({length: 64}, (_, k) => ({...entry, time: first + k * 3600000}));
   }
-  function scenarioHours(series, startMs, horizon, scenario) {
-    try { return scenarios.scenarioHours(series, startMs, horizon, scenario); }
+  function scenarioHours(series, startMs, horizon, scenario, green) {
+    try { return scenarios.scenarioHours(series, startMs, horizon, scenario, green); }
     catch (error) { throw error.code === 'weather_coverage' ? problem('Die Wetterprognose deckt den gewählten Zeitraum nicht ab') : error; }
   }
   const tileXY = (lon, lat, zoom) => { const k = 2 ** zoom, r = lat * RAD; return [(lon + 180) / 360 * k, (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * k]; };
@@ -152,6 +152,24 @@
     const canvas = document.createElement('canvas'); canvas.width = canvas.height = size;
     const context = canvas.getContext('2d', {willReadFrequently: true}); context.drawImage(bitmap, 0, 0, size, size);
     return landcover.forestTypeGrid(grid, context.getImageData(0, 0, size, size).data, size);
+  }
+  // Vegetation greenness around the start from NASA GIBS MODIS NDVI tiles (open, CORS allowed, no key):
+  // the latest 16-day composite and the monthly composites of the two years before. Null when unavailable;
+  // the scenarios then keep their fixed live fuel moisture. Cached per place and composite.
+  const greenCache = new Map();
+  async function loadVegetation(lon, lat, startMs) {
+    const key = `${lon.toFixed(2)}|${lat.toFixed(2)}|${vegetation.currentPeriod(startMs)}`;
+    if (!greenCache.has(key)) greenCache.set(key, vegetation.greenness(lon, lat, startMs, async url => {
+      const response = await fetch(url, {signal: AbortSignal.timeout(20000)});
+      if (response.status === 404 || response.status === 204) return null;
+      if (!response.ok) throw problem('Vegetationsdaten nicht erreichbar');
+      const bitmap = await createImageBitmap(await response.blob(), {colorSpaceConversion: 'none', premultiplyAlpha: 'none'});
+      const canvas = document.createElement('canvas'); canvas.width = bitmap.width; canvas.height = bitmap.height;
+      const context = canvas.getContext('2d', {willReadFrequently: true}); context.drawImage(bitmap, 0, 0);
+      return {width: bitmap.width, height: bitmap.height, data: context.getImageData(0, 0, bitmap.width, bitmap.height).data};
+    }).then(green => { window.IgnisHealth?.report('vegetation', true, `Komposit ${new Date(green.composite + 'T12:00:00Z').toLocaleDateString('de-DE')}–${new Date(green.compositeEnd + 'T12:00:00Z').toLocaleDateString('de-DE')}`); return green; })
+      .catch(() => { greenCache.delete(key); window.IgnisHealth?.report('vegetation', false); return null; }));
+    return greenCache.get(key);
   }
   // Mapped land cover, named places, main traffic routes and barriers for the grid, from cached OpenStreetMap vector tiles.
   async function loadCover(grid) {
@@ -219,10 +237,13 @@
   async function compute(origin, settings, id) {
     const notes = {}, startMs = origin.startMs, horizonMin = settings.horizon * 60;
     status(settings.weather === 'custom' ? 'Eigenes Wetterszenario wird vorbereitet …' : 'Wetterprognose wird geladen …');
+    const greenRequest = loadVegetation(origin.lon, origin.lat, startMs);
     const [series, warnings] = settings.weather === 'custom' ? [customWeather(startMs), []] : await Promise.all([fetchWeather(origin.lat, origin.lon), fetchWarnings(origin.lat, origin.lon)]);
+    const green = await greenRequest;
+    if (!green) notes.vegetation = 'Vegetationsdaten (NASA GIBS) nicht erreichbar · feste Annahmen für die Feuchte lebender Pflanzen, keine Abreife berücksichtigt.';
     // Warned gusts enter the unfavourable scenario only; the base scenario keeps the forecast mean wind.
     const end = startMs + settings.horizon * 3600000, relevant = (warnings || []).filter(item => item.onsetMs <= end && !(item.expiresMs < startMs));
-    const hours = {base: scenarioHours(series, startMs, settings.horizon, BASE), worst: scenarioHours(scenarios.warnedSeries(series, relevant), startMs, settings.horizon, WORST)};
+    const hours = {base: scenarioHours(series, startMs, settings.horizon, BASE, green), worst: scenarioHours(scenarios.warnedSeries(series, relevant), startMs, settings.horizon, WORST, green)};
     if (settings.weather !== 'custom') notes.warnings = warnings === null ? 'DWD-Warnungen für den Startpunkt nicht abrufbar · Gewitter- und Sturmböen können im stündlichen Modellwetter fehlen.' : null;
     if (id !== runId) return null;
     status('Landbedeckung und Gelände werden geladen, Ausbreitung wird berechnet …');
@@ -262,10 +283,17 @@
     // Length of the active edge per attack class and the head speed, sampled over the run.
     const sampleTimes = Array.from({length: SAMPLES + 1}, (_, k) => k * horizonMin / SAMPLES);
     for (const run of Object.values(runs)) run.profile = spread.frontProfile(run.grid, run.arrival, run.front, sampleTimes);
-    const outcome = {origin, settings, startMs, horizonMin, thresholds, runs, notes, places, hours, startAreaHa: startArea(runs.base), startWorstHa: startArea(runs.worst),
+    // Third reading: the base run with the forces entered (spread.contain); the unsuppressed runs stay as they are.
+    let suppressed = null;
+    if (settings.forces) {
+      const outcome = scenarios.suppressionRun(runs.base, settings.forces, horizonMin);
+      suppressed = {...outcome, areas: levels.map(value => spread.summary(runs.base.grid, outcome.arrival, value * 60, origin.lon, origin.lat).areaHa),
+        polygons: outcome.containedMin !== null ? spread.isochrone(runs.base.grid, runs.base.arrival, outcome.containedMin) : [], areaHa: outcome.containedMin !== null ? spread.summary(runs.base.grid, outcome.arrival, horizonMin, origin.lon, origin.lat).areaHa : null};
+    }
+    const outcome = {origin, settings, startMs, horizonMin, thresholds, runs, notes, places, hours, green, suppressed, startAreaHa: startArea(runs.base), startWorstHa: startArea(runs.worst),
       coverDate, coverZoom, computedAt: Date.now(), lines: settings.lines, warnings: settings.weather === 'custom' ? [] : relevant,
       withoutLinesHa: unchecked ? spread.summary(unchecked.grid, unchecked.arrival, horizonMin, origin.lon, origin.lat).areaHa : null,
-      spots: runs.worst.spotCells.filter(item => item.minutes <= horizonMin).map(item => { const i = item.to % runs.worst.grid.nx, j = (item.to - i) / runs.worst.grid.nx, [lon, lat] = runs.worst.grid.lonLat(i, j); return {lon, lat, minutes: item.minutes}; }),
+      spots: runs.worst.spotCells.filter(item => item.minutes <= horizonMin).map(item => { const i = item.to % runs.worst.grid.nx, j = (item.to - i) / runs.worst.grid.nx, [lon, lat] = runs.worst.grid.lonLat(i, j); return {lon, lat, minutes: item.minutes, crown: Boolean(item.crown)}; }),
       routes: routeHits(runs, horizonMin),
       now: elapsed > 15 && elapsed < horizonMin ? {minutes: elapsed, polygons: spread.isochrone(runs.base.grid, runs.base.arrival, elapsed)} : null,
       shares: Object.entries(shares).map(([kind, count]) => [COVER[kind], count / reached]).filter(item => item[1] >= .005).sort((a, b) => b[1] - a[1])};
@@ -280,7 +308,7 @@
   const multi = (polygons, properties) => ({type: 'Feature', geometry: {type: 'MultiPolygon', coordinates: polygons}, properties});
   function mapData() {
     const empty = collection([]);
-    if (!result || !$('show-spread').checked) return {base: empty, worst: empty, now: empty, marks: empty, spots: empty, lines: lineFeatures(), origin: source ? originFeature() : empty};
+    if (!result || !$('show-spread').checked) return {base: empty, worst: empty, now: empty, contained: empty, marks: empty, spots: empty, lines: lineFeatures(), origin: source ? originFeature() : empty};
     const time = hours => hhmm(result.startMs + hours * 3600000);
     // Rings are rounded for drawing; the table, the areas and the GeoJSON export use the unsmoothed rings.
     const multi = (polygons, properties) => ({type: 'Feature', geometry: {type: 'MultiPolygon', coordinates: polygons.map(rings => rings.map(ring => spread.smoothRing(ring)))}, properties});
@@ -289,7 +317,8 @@
       base: collection(result.thresholds.filter(t => t.base.polygons.length).map(t => multi(t.base.polygons, {label: `${time(t.hours)} Uhr · +${t.hours} Std.`}))),
       worst: collection(result.thresholds.filter(t => t.worst.polygons.length).map(t => multi(t.worst.polygons, {label: `${time(t.hours)} Uhr · +${t.hours} Std. ungünstig`}))),
       now: collection(result.now?.polygons.length ? [multi(result.now.polygons, {label: 'jetzt · Modell'})] : []),
-      spots: collection(result.spots.map(item => ({type: 'Feature', geometry: {type: 'Point', coordinates: [item.lon, item.lat]}, properties: {minutes: item.minutes}}))),
+      contained: collection(result.suppressed?.polygons.length ? [multi(result.suppressed.polygons, {label: `eingedämmt ${time(result.suppressed.containedMin / 60)} Uhr · mit Brandbekämpfung (Modell)`})] : []),
+      spots: collection(result.spots.map(item => ({type: 'Feature', geometry: {type: 'Point', coordinates: [item.lon, item.lat]}, properties: {minutes: item.minutes, crown: item.crown ? 1 : 0}}))),
       lines: lineFeatures(),
       origin: originFeature()
     };
@@ -371,7 +400,7 @@
     // Existing sources take new data at any time; adding sources fails while a style is still
     // loading (for example right after a basemap switch), so that case is retried.
     try {
-      for (const [id, value] of [['spread-base', data.base], ['spread-worst', data.worst], ['spread-now', data.now], ['spread-origin', data.origin], ['spread-marks', data.marks], ['spread-spots', data.spots], ['spread-lines', data.lines]]) {
+      for (const [id, value] of [['spread-base', data.base], ['spread-worst', data.worst], ['spread-now', data.now], ['spread-contained', data.contained], ['spread-origin', data.origin], ['spread-marks', data.marks], ['spread-spots', data.spots], ['spread-lines', data.lines]]) {
         if (map.getSource(id)) map.getSource(id).setData(value); else map.addSource(id, {type: 'geojson', data: value});
       }
       marked = marksKey(data.marks);
@@ -389,10 +418,13 @@
       {id: 'spread-casing', type: 'line', source: 'spread-base', paint: {'line-color': '#1b1b1b', 'line-width': 3, 'line-opacity': .45}},
       {id: 'spread-line', type: 'line', source: 'spread-base', paint: {'line-color': '#ffffff', 'line-width': 1.4}},
       {id: 'spread-now-line', type: 'line', source: 'spread-now', paint: {'line-color': '#4d9dff', 'line-width': 2.4}},
+      {id: 'spread-contained-casing', type: 'line', source: 'spread-contained', paint: {'line-color': '#ffffff', 'line-width': 4.2, 'line-opacity': .8}},
+      {id: 'spread-contained-line', type: 'line', source: 'spread-contained', paint: {'line-color': '#1f8a4c', 'line-width': 2.2, 'line-dasharray': [2, 1.5]}},
+      {id: 'spread-contained-label', type: 'symbol', source: 'spread-contained', layout: {'symbol-placement': 'line', 'text-field': ['get', 'label'], 'text-font': font, 'text-size': 11, 'symbol-spacing': 480}, paint: {'text-color': '#d9ffe6', ...halo}},
       {id: 'spread-label', type: 'symbol', source: 'spread-base', layout: {'symbol-placement': 'line', 'text-field': ['get', 'label'], 'text-font': font, 'text-size': 11, 'symbol-spacing': 520}, paint: {'text-color': '#ffffff', ...halo}},
       {id: 'spread-worst-label', type: 'symbol', source: 'spread-worst', layout: {'symbol-placement': 'line', 'text-field': ['get', 'label'], 'text-font': font, 'text-size': 10, 'symbol-spacing': 640}, paint: {'text-color': '#ffe2a6', ...halo}},
       {id: 'spread-now-label', type: 'symbol', source: 'spread-now', layout: {'symbol-placement': 'line', 'text-field': ['get', 'label'], 'text-font': font, 'text-size': 11, 'symbol-spacing': 420}, paint: {'text-color': '#cfe4ff', ...halo}},
-      {id: 'spread-spots', type: 'circle', source: 'spread-spots', filter: ['<=', ['get', 'minutes'], ['literal', 1e9]], paint: {'circle-radius': 2.5, 'circle-color': '#ffb347', 'circle-opacity': .8, 'circle-stroke-color': '#5a2d00', 'circle-stroke-width': .8}},
+      {id: 'spread-spots', type: 'circle', source: 'spread-spots', filter: ['<=', ['get', 'minutes'], ['literal', 1e9]], paint: {'circle-radius': ['case', ['==', ['get', 'crown'], 1], 3.5, 2.5], 'circle-color': ['case', ['==', ['get', 'crown'], 1], '#ff5a36', '#ffb347'], 'circle-opacity': .85, 'circle-stroke-color': '#5a2d00', 'circle-stroke-width': .8}},
       {id: 'spread-lines-casing', type: 'line', source: 'spread-lines', layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {'line-color': '#ffffff', 'line-width': 6, 'line-opacity': .85}},
       {id: 'spread-lines', type: 'line', source: 'spread-lines', layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {'line-color': '#1756c9', 'line-width': 3}},
       {id: 'spread-lines-label', type: 'symbol', source: 'spread-lines', layout: {'symbol-placement': 'line', 'text-field': ['get', 'label'], 'text-font': font, 'text-size': 11}, paint: {'text-color': '#0d3c8f', 'text-halo-color': '#ffffff', 'text-halo-width': 1.4}},
@@ -422,6 +454,7 @@
       keys.append(element('strong', '', 'Modell, keine Beobachtung · Flammenlänge am Saum'));
       for (const level of [1, 2, 3, 4]) key('spread-key-class', ATTACK_KEY[level], ATTACK_COLOUR[level]);
       key('spread-key-worst', 'ungünstig'); key('spread-key-ring', 'Zeitlinien');
+      if (result?.suppressed?.polygons.length) key('spread-key-contained', 'eingedämmt mit Brandbekämpfung (Modell)');
       // Live readout: model time, wind of the hour, head speed and the next key moment.
       const readout = element('div', 'spread-live'), wind = element('span', 'spread-live-wind');
       live.clock = element('strong', ''); live.arrow = element('span', 'spread-wind-arrow', '↑'); live.arrow.setAttribute('aria-hidden', 'true'); live.wind = element('span', '');
@@ -432,6 +465,7 @@
     } else {
       keys.append(element('strong', '', 'Ausbreitungsmodell'));
       key('spread-key-fire', 'Feuersaum → abgebrannt (Basis)'); key('spread-key-worst', 'ungünstiges Szenario'); key('spread-key-ring', 'Zeitlinien');
+      if (result?.suppressed?.polygons.length) key('spread-key-contained', 'eingedämmt mit Brandbekämpfung (Modell)');
       box.append(keys, element('span', 'spread-key', [view() === 'effects' ? 'Flammen und Rauch illustrativ' : null, relief ? `Gelände ${RELIEF}-fach überhöht` : null, 'keine Beobachtung'].filter(Boolean).join(' · ')));
     }
     renderLive();
@@ -459,8 +493,26 @@
     if (outcome.coverZoom < 13) parts.push('bei diesem großen Rechengebiet nur größere Straßen, keine Wald- und Feldwege');
     if (lines.length) parts.push(`${lines.length} eingezeichnete Sperrlinie${lines.length === 1 ? '' : 'n'}`);
     parts.push('halten, wo sie breiter als die Flammenlänge des anlaufenden Saums sind');
-    if (runs.worst.spots) parts.push(`ungünstig: ${runs.worst.spots} Flugfeuer über Lücken`);
+    if (runs.worst.spots) parts.push(`ungünstig: ${runs.worst.spots} Flugfeuer${runs.worst.crownSpots ? `, davon ${runs.worst.crownSpots} aus brennenden Kronen` : ' über Lücken'}`);
     return parts.join(' · ');
+  }
+  // Satellite greenness and the live fuel moisture it gives, or the fixed values when it did not load.
+  function vegetationText(outcome) {
+    const base = outcome.hours.base[0].moisture, worst = outcome.hours.worst[0].moisture, green = outcome.green;
+    const live = `Kraut ${base.herb} % / Holz ${base.woody} % Basis · ${worst.herb} % / ${worst.woody} % ungünstig`;
+    if (!green) return `nicht verfügbar · feste Lebendfeuchte ${live}`;
+    const from = new Date(green.composite + 'T12:00:00Z').toLocaleDateString('de-DE'), to = new Date(green.compositeEnd + 'T12:00:00Z').toLocaleDateString('de-DE');
+    return `Grünanteil ${number.format(green.greenness * 100)} % des Zweijahresbereichs (NDVI ${number.format(green.ndvi)}, MODIS-Komposit ${from}–${to}, NASA GIBS, Umkreis 3 km) · Lebendfeuchte ${live} · abgereiftes Gras ${Math.round(base.cured * 100)} % Basis, ${Math.round(worst.cured * 100)} % ungünstig · Satellitenpixel 0,5–1 km, überwiegend Kronendach; macht die Annahmen nur trockener, nie feuchter`;
+  }
+  // The third reading in words: when the forces entered would contain the base fire, or why not.
+  function suppressionText(outcome) {
+    const fought = outcome.suppressed, groups = fought.plan.groups.filter(group => group.count > 0);
+    const forces = groups.map(group => `${group.count} ${group.kind === 'engine' ? (group.count === 1 ? 'Löschfahrzeug' : 'Löschfahrzeuge') : (group.count === 1 ? 'Handtrupp à 20' : 'Handtrupps à 20')} ab Minute ${group.atMin}`).join(', ');
+    const last = fought.steps.at(-1), km = value => number.format(value / 1000);
+    const how = 'Linienbau direkt am Feuersaum mit Leistungswerten aus dem US-Feuerwehrhandbuch (NWCG PMS 410-1), nur wo die Flammen niedrig genug sind (Handtrupps unter 1,2 m, Fahrzeuge unter 2,4 m); Gelände, Wasserversorgung, Anfahrt und Luftfahrzeuge sind nicht gerechnet. In der Nachrechnung von zehn vergangenen Bränden war diese Lesart mit der voreingestellten Annahme durchweg viel zu optimistisch: Sie dämmte jeden Brand nach 30 bis 90 Minuten ein, die realen Brände wuchsen auf ein Vielfaches. Dritte Lesart neben den Szenarien ohne Brandbekämpfung, kein Einsatzplan.';
+    if (!groups.length) return 'Keine Kräfte eingegeben, daher keine Rechnung mit Brandbekämpfung.';
+    if (fought.containedMin !== null) return `Mit Brandbekämpfung (Modell): ${forces}. Eingedämmt nach ${span(fought.containedMin)} Std. (${clock(outcome.startMs + fought.containedMin * 60000)}) bei ${number.format(fought.areaHa)} ha · gebaute Linie ${km(fought.builtM)} km. ${how}`;
+    return `Mit Brandbekämpfung (Modell): ${forces}. Innerhalb von ${outcome.settings.horizon} Std. nicht eingedämmt · gebaute Linie ${km(fought.builtM)} km gegen ${km(last?.edgeM || 0)} km aktiven Saum${last?.hotM ? `, davon ${km(last.hotM)} km zu heiß für direkten Angriff` : ''}. ${how}`;
   }
   function renderResult() {
     const panel = $('spread-result'); panel.replaceChildren();
@@ -481,12 +533,14 @@
     panel.append(headline);
     if (result.lines.length && grew && result.withoutLinesHa !== null) panel.append(element('p', 'spread-note', `Mit ${result.lines.length === 1 ? 'der eingezeichneten Sperrlinie' : `den ${result.lines.length} eingezeichneten Sperrlinien`} gerechnet. ${Math.abs(result.withoutLinesHa - last.base.areaHa) < .05 * Math.max(last.base.areaHa, 1) ? `Die Fläche des Basisszenarios ändert sich dadurch nicht wesentlich (ohne Linien ${number.format(result.withoutLinesHa)} ha).` : `Ohne sie erfasst das Basisszenario nach ${last.hours} Std. ${number.format(result.withoutLinesHa)} ha statt ${number.format(last.base.areaHa)} ha.`} Ob eine Linie in der Wirklichkeit hält, hängt von Kräften, Wasser und Zeit ab, die das Modell nicht kennt.`));
     const table = element('table', 'spread-table'), head = document.createElement('thead'), body = document.createElement('tbody');
-    head.append(row(['Zeit nach Start', 'Basis · Prognosewind', 'Ungünstig'], 'th'));
-    if (wide) body.append(row([`Start · ${clock(result.startMs)}`, `${number.format(result.startAreaHa)} ha · ${result.origin.geometry ? 'geprüfte Fläche' : 'Sensorumfeld als Startannahme, kein gemessener Brand'}`, 'wie Basis']));
-    for (const threshold of thresholds) body.append(row([`+${threshold.hours} Std. · ${clock(result.startMs + threshold.hours * 3600000)}`, reachText(threshold.base), reachText(threshold.worst)]));
+    const fought = result.suppressed;
+    head.append(row(['Zeit nach Start', 'Basis · Prognosewind', 'Ungünstig', ...(fought ? ['Basis mit Brandbekämpfung'] : [])], 'th'));
+    if (wide) body.append(row([`Start · ${clock(result.startMs)}`, `${number.format(result.startAreaHa)} ha · ${result.origin.geometry ? 'geprüfte Fläche' : 'Sensorumfeld als Startannahme, kein gemessener Brand'}`, 'wie Basis', ...(fought ? ['wie Basis'] : [])]));
+    thresholds.forEach((threshold, k) => body.append(row([`+${threshold.hours} Std. · ${clock(result.startMs + threshold.hours * 3600000)}`, reachText(threshold.base), reachText(threshold.worst), ...(fought ? [`${number.format(fought.areas[k])} ha${fought.containedMin !== null && fought.containedMin <= threshold.hours * 60 ? ' · eingedämmt' : ''}`] : [])])));
     table.hidden = !runs.worst.burnableIgnition; // no areas to list when the start cannot burn
     table.append(head, body); panel.append(table);
-    if (runs.worst.crownFire) panel.append(element('p', 'spread-warning', 'Im ungünstigen Szenario überschreitet das Feuer im Nadelwald die Schwelle für Kronenfeuer. Die Front ist dort nicht direkt angreifbar. Flugfeuer aus Kronenfeuer reicht weiter als das berechnete Flugfeuer aus dem Bodenfeuer; diese größere Reichweite ist im Modell nicht enthalten.'));
+    if (runs.worst.crownFire) panel.append(element('p', 'spread-warning', `Im ungünstigen Szenario überschreitet das Feuer im Nadelwald die Schwelle für Kronenfeuer. Die Front ist dort nicht direkt angreifbar. Brennende Kronen werfen Funken weiter als das Bodenfeuer (Albini 1979, angenommen: Gruppen von zehn Kiefern, 20 m hoch); ${runs.worst.crownSpots ? `${runs.worst.crownSpots} solche Flugfeuer sind gerechnet (rote Punkte), über Lücken und gehaltene Linien hinweg` : 'in dieser Rechnung entsteht daraus kein zusätzliches Flugfeuer'}. Die Weite ist eine Obergrenze, keine Vorhersage, wo Funken zünden.`));
+    if (fought && runs.worst.burnableIgnition && grew) panel.append(element('p', 'spread-note', suppressionText(result)));
     if (result.now) panel.append(element('p', 'spread-note', `Seit dem Start sind ${number.format(result.now.minutes / 60)} Std. vergangen. Die blaue Linie zeigt den Modellstand des Basisszenarios für jetzt – keine Beobachtung.`));
     const facts = element('dl', 'spread-facts'), fact = (label, value) => { facts.append(element('dt', '', label), element('dd', '', value)); };
     if (runs.base.start) {
@@ -498,13 +552,14 @@
     }
     fact(settings.weather === 'custom' ? 'Eigenes Wetterszenario' : 'Wetter zu Beginn (DWD ICON)', `Wind ${number.format(sample.wind)} km/h aus ${compass(sample.windFrom)}${Number.isFinite(sample.gust) ? `, Böen ${number.format(sample.gust)} km/h` : ''} · ${number.format(sample.temp)} °C · ${number.format(sample.humidity)} % Luftfeuchte`);
     fact('Feinbrennstoff-Feuchte (berechnet)', `${number.format(first.moisture.d1)} % Basis · ${number.format(worstFirst.moisture.d1)} % ungünstig · ungünstiger Wind ${number.format(worstFirst.wind)} km/h, Richtung ±20°`);
+    fact('Bewuchs am Rechentag (Satellit)', vegetationText(result));
     if (result.shares.length) fact('Landbedeckung im ungünstigen Gebiet', result.shares.map(([name, share]) => `${name} ${Math.round(share * 100)} %`).join(' · '));
     fact('Landbedeckung', coverText(result));
     if (settings.fuel === 'auto' && !notes.cover) fact('Barrieren', barrierText(result));
     fact('Rechengitter', `Basis ${runs.base.grid.cell.toFixed(0)} m Zellen auf ${number.format(runs.base.grid.nx * runs.base.grid.cell / 1000)} km · ungünstig ${runs.worst.grid.cell.toFixed(0)} m auf ${number.format(runs.worst.grid.nx * runs.worst.grid.cell / 1000)} km${notes.terrain ? ' · ' + notes.terrain : ''}`);
     panel.append(facts);
     for (const item of result.warnings) panel.append(element('p', 'spread-warning', `Amtliche DWD-Warnung für den Startpunkt: ${item.headline} · ${clock(item.onsetMs)} bis ${Number.isFinite(item.expiresMs) ? clock(item.expiresMs) : 'auf Weiteres'}${item.gustKmh ? ` · Böen ab ${item.gustKmh} km/h im ungünstigen Szenario für diese Stunden angesetzt` : ''}. Gewitterböen und Winddrehungen in Schauern enthält das stündliche Modellwetter nur geglättet.`));
-    for (const text of [notes.warnings, notes.cover, notes.crops, runs.worst.reachedEdge ? 'Das Feuer erreicht im ungünstigen Szenario den Rand des Rechengebiets (höchstens 20 km Kantenlänge). Die äußeren Linien sind dort abgeschnitten.' : null].filter(Boolean)) panel.append(element('p', 'spread-warning', text));
+    for (const text of [notes.warnings, notes.vegetation, notes.cover, notes.crops, runs.worst.reachedEdge ? 'Das Feuer erreicht im ungünstigen Szenario den Rand des Rechengebiets (höchstens 20 km Kantenlänge). Die äußeren Linien sind dort abgeschnitten.' : null].filter(Boolean)) panel.append(element('p', 'spread-warning', text));
     if (!result.targets.length && settings.fuel === 'auto' && !notes.cover && grew) panel.append(element('p', 'spread-note', 'Kein kartierter Ort und keine Hauptverkehrslinie im modellierten Ausbreitungsgebiet.'));
   }
   // ---- operations readout: the situation at the chosen moment ---------------------------------
@@ -761,10 +816,16 @@
     if (map.getTerrain().exaggeration !== RELIEF) map.setTerrain({source: 'terrain-dem', exaggeration: RELIEF});
     $('terrain-note').textContent = `Brandansicht: Geländehöhen ${RELIEF}-fach überhöht (nur Darstellung). Flächen- und Entfernungsangaben bleiben unverändert.`;
   }
+  // Forces for the third reading, from the form; null when switched off. Invalid entries count as none.
+  function readForces() {
+    if (!$('spread-suppress')?.checked) return null;
+    const value = (id, low, high) => { const number = Number($(id).value); return Number.isFinite(number) ? clamp(Math.round(number), low, high) : 0; };
+    return {groups: [{kind: 'engine', count: value('spread-engines1', 0, 50), atMin: value('spread-engines1-at', 0, 720)}, {kind: 'engine', count: value('spread-engines2', 0, 100), atMin: value('spread-engines2-at', 0, 720)}, {kind: 'crew', count: value('spread-crews', 0, 50), atMin: value('spread-crews-at', 0, 720)}]};
+  }
   async function run(options = {}) {
     if (!source) return;
     if (source.live) { source.startMs = Date.now(); describeSource(); }
-    const id = ++runId, settings = {horizon: Number($('spread-horizon').value), fuel: $('spread-fuel').value, weather: $('spread-weather').value, crops: $('spread-crops').value, forest: $('spread-forest').value, lines: drawing.lines.map(line => ({...line, points: line.points.map(point => [...point])}))};
+    const id = ++runId, settings = {horizon: Number($('spread-horizon').value), fuel: $('spread-fuel').value, weather: $('spread-weather').value, crops: $('spread-crops').value, forest: $('spread-forest').value, lines: drawing.lines.map(line => ({...line, points: line.points.map(point => [...point])})), forces: readForces()};
     $('spread-run').disabled = true; busy = true; result = null; renderResult(); drawMap();
     try {
       const outcome = await compute({...source}, settings, id);
@@ -880,7 +941,8 @@
     const shared = {model: 'Ignis Ausbreitungsmodell (Rothermel-Bodenfeuer, Minimum-Travel-Time)', validated: false, observation: false, unsuppressed: !result.lines.length, containment_lines: result.lines.length, start: new Date(result.startMs).toISOString(), origin: result.origin.label, weather: result.settings.weather === 'custom' ? 'custom scenario' : 'DWD ICON via Open-Meteo', land_cover: `OpenStreetMap via OpenFreeMap${result.coverDate ? ' ' + result.coverDate : ''}`, computed_at: new Date(result.computedAt).toISOString()};
     const features = result.thresholds.flatMap(threshold => ['base', 'worst'].filter(key => threshold[key].polygons.length).map(key => multi(threshold[key].polygons, {...shared, scenario: key === 'base' ? 'Basis (Prognosewind)' : 'ungünstig', hours_after_start: threshold.hours, area_ha: Math.round(threshold[key].areaHa * 10) / 10, reach_m: Math.round(threshold[key].reachM)})));
     for (const line of result.lines) features.push({type: 'Feature', geometry: {type: 'LineString', coordinates: line.points}, properties: {kind: 'Sperrlinie (Annahme des Nutzers)', width_m: line.widthM}});
-    for (const item of result.spots) features.push({type: 'Feature', geometry: {type: 'Point', coordinates: [Math.round(item.lon * 1e6) / 1e6, Math.round(item.lat * 1e6) / 1e6]}, properties: {...shared, kind: 'Flugfeuer (Modell, ungünstiges Szenario)', minutes_after_start: Math.round(item.minutes)}});
+    if (result.suppressed?.polygons.length) features.push(multi(result.suppressed.polygons, {...shared, scenario: 'Basis mit Brandbekämpfung (Modell, Linienbau nach NWCG PMS 410-1)', contained_minutes_after_start: result.suppressed.containedMin, area_ha: Math.round(result.suppressed.areaHa * 10) / 10, forces: result.suppressed.plan.groups.filter(group => group.count > 0)}));
+    for (const item of result.spots) features.push({type: 'Feature', geometry: {type: 'Point', coordinates: [Math.round(item.lon * 1e6) / 1e6, Math.round(item.lat * 1e6) / 1e6]}, properties: {...shared, kind: item.crown ? 'Flugfeuer aus Kronenfeuer (Modell, ungünstiges Szenario)' : 'Flugfeuer (Modell, ungünstiges Szenario)', minutes_after_start: Math.round(item.minutes)}});
     save(JSON.stringify(collection(features), null, 2), 'application/geo+json', 'ignis-ausbreitungsmodell.geojson');
   };
   function save(text, type, name) {
@@ -913,12 +975,12 @@
 <dl><dt>Berechnet</dt><dd>${escapeHtml(clock(outcome.computedAt))}</dd><dt>Start</dt><dd>${escapeHtml(`${outcome.origin.label} · ${outcome.origin.lat.toFixed(5)}, ${outcome.origin.lon.toFixed(5)} · ab ${clock(outcome.startMs)}`)}</dd><dt>Zeitraum</dt><dd>${settings.horizon} Std. · Stand im Bericht: +${escapeHtml(span(minutes))} Std.</dd><dt>Satellitendaten</dt><dd>${escapeHtml(feed)}</dd></dl>
 ${picture ? `<h2>Karte zum Zeitpunkt des Berichts</h2><img alt="Kartenausschnitt mit Modellrechnung" src="${picture}">` : '<p>Kein Kartenbild verfügbar.</p>'}
 <h2>Ergebnis</h2><p>${escapeHtml($('spread-result').querySelector('.spread-headline')?.textContent)}</p>
-<table><thead><tr><th>Zeit nach Start</th><th>Basis · Prognosewind</th><th>Ungünstig</th></tr></thead><tbody>${rows(thresholds.map(threshold => [`+${threshold.hours} Std. · ${clock(outcome.startMs + threshold.hours * 3600000)}`, `${number.format(threshold.base.areaHa)} ha`, `${number.format(threshold.worst.areaHa)} ha`]))}</tbody></table>
+<table><thead><tr><th>Zeit nach Start</th><th>Basis · Prognosewind</th><th>Ungünstig</th>${outcome.suppressed ? '<th>Basis mit Brandbekämpfung (Modell)</th>' : ''}</tr></thead><tbody>${rows(thresholds.map((threshold, k) => [`+${threshold.hours} Std. · ${clock(outcome.startMs + threshold.hours * 3600000)}`, `${number.format(threshold.base.areaHa)} ha`, `${number.format(threshold.worst.areaHa)} ha`, ...(outcome.suppressed ? [`${number.format(outcome.suppressed.areas[k])} ha`] : [])]))}</tbody></table>
 ${outcome.events.length ? `<h2>Schlüsselmomente (Modell)</h2><table><tbody>${rows(outcome.events.map(event => [time(event.minutes), event.text]))}</tbody></table>` : ''}
 ${outcome.targets.length ? `<h2>Früheste Modellankunft an Orten und Verkehrslinien</h2><table><thead><tr><th>Ort / Linie</th><th>Basis</th><th>Ungünstig</th></tr></thead><tbody>${rows(outcome.targets.map(item => [item.name, cells(item.base), cells(item.worst)]))}</tbody></table>` : ''}
 <h2>Annahmen und Daten</h2><dl>${facts.map(([label, value]) => `<dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd>`).join('')}</dl>
 ${notes.map(text => `<p class="warn">${escapeHtml(text)}</p>`).join('')}
-<h2>Grenzen</h2><p>Rothermel-Bodenfeuer mit Standard-Brennstoffmodellen, stündliches Wetter, heutige Landbedeckung. Die Nachrechnung vergangener Brände (validation/hindcast im Repository) ist keine Validierung. Flugfeuer nur im ungünstigen Szenario über Lücken; Brandbekämpfung nur als eingezeichnete Sperrlinien; Gewitterböen, lokale Winde, Totholz, Munitionsbelastung und Bodenfeuer fehlen. Quelle und Methode: https://github.com/kletterrn/Ignis</p>
+<h2>Grenzen</h2><p>Rothermel-Bodenfeuer mit Standard-Brennstoffmodellen, stündliches Wetter, heutige Landbedeckung. Die Nachrechnung vergangener Brände (validation/hindcast im Repository) ist keine Validierung. Flugfeuer nur im ungünstigen Szenario (über Lücken, aus brennenden Kronen auch vor die Front); Brandbekämpfung als eingezeichnete Sperrlinien und als getrennte dritte Lesart mit Linienbau nach US-Leistungswerten; Bewuchs aus Satelliten-Grünwerten der Umgebung, nicht vor Ort erhoben; Gewitterböen, lokale Winde, Totholz, Munitionsbelastung und Bodenfeuer fehlen. Quelle und Methode: https://github.com/kletterrn/Ignis</p>
 </body></html>`;
   }
   $('spread-report').onclick = async () => {
