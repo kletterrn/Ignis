@@ -1,0 +1,398 @@
+{
+ "perimeters": [
+  {
+   "hours": 1,
+   "area_ha": 16.5,
+   "polygon": [
+    [
+     -118.408101,
+     34.559745
+    ],
+    [
+     -118.408067,
+     34.560314
+    ],
+    [
+     -118.407498,
+     34.560975
+    ],
+    [
+     -118.406484,
+     34.561629
+    ],
+    [
+     -118.405175,
+     34.562176
+    ],
+    [
+     -118.403772,
+     34.562533
+    ],
+    [
+     -118.402492,
+     34.562643
+    ],
+    [
+     -118.401525,
+     34.562494
+    ],
+    [
+     -118.401021,
+     34.562105
+    ],
+    [
+     -118.401055,
+     34.561536
+    ],
+    [
+     -118.401624,
+     34.560875
+    ],
+    [
+     -118.402638,
+     34.560221
+    ],
+    [
+     -118.403947,
+     34.559674
+    ],
+    [
+     -118.40535,
+     34.559317
+    ],
+    [
+     -118.40663,
+     34.559207
+    ],
+    [
+     -118.407597,
+     34.559356
+    ],
+    [
+     -118.408101,
+     34.559745
+    ]
+   ]
+  },
+  {
+   "hours": 2.55,
+   "area_ha": 155,
+   "polygon": [
+    [
+     -118.422056,
+     34.555091
+    ],
+    [
+     -118.421916,
+     34.55681
+    ],
+    [
+     -118.420099,
+     34.558831
+    ],
+    [
+     -118.416893,
+     34.560846
+    ],
+    [
+     -118.412773,
+     34.562552
+    ],
+    [
+     -118.408373,
+     34.563688
+    ],
+    [
+     -118.404369,
+     34.564075
+    ],
+    [
+     -118.401358,
+     34.563664
+    ],
+    [
+     -118.399808,
+     34.562509
+    ],
+    [
+     -118.399948,
+     34.56079
+    ],
+    [
+     -118.401765,
+     34.558769
+    ],
+    [
+     -118.404971,
+     34.556754
+    ],
+    [
+     -118.409091,
+     34.555048
+    ],
+    [
+     -118.413491,
+     34.553912
+    ],
+    [
+     -118.417495,
+     34.553525
+    ],
+    [
+     -118.420506,
+     34.553936
+    ],
+    [
+     -118.422056,
+     34.555091
+    ]
+   ]
+  },
+  {
+   "hours": 3.18,
+   "area_ha": 248,
+   "polygon": [
+    [
+     -118.427112,
+     34.553404
+    ],
+    [
+     -118.426956,
+     34.555592
+    ],
+    [
+     -118.424701,
+     34.558152
+    ],
+    [
+     -118.420706,
+     34.560695
+    ],
+    [
+     -118.415559,
+     34.562835
+    ],
+    [
+     -118.410054,
+     34.564247
+    ],
+    [
+     -118.405039,
+     34.564708
+    ],
+    [
+     -118.40126,
+     34.564162
+    ],
+    [
+     -118.399302,
+     34.562678
+    ],
+    [
+     -118.399458,
+     34.56049
+    ],
+    [
+     -118.401713,
+     34.55793
+    ],
+    [
+     -118.405708,
+     34.555387
+    ],
+    [
+     -118.410855,
+     34.553247
+    ],
+    [
+     -118.41636,
+     34.551835
+    ],
+    [
+     -118.421375,
+     34.551374
+    ],
+    [
+     -118.425154,
+     34.55192
+    ],
+    [
+     -118.427112,
+     34.553404
+    ]
+   ]
+  },
+  {
+   "hours": 6.9,
+   "area_ha": 565,
+   "polygon": [
+    [
+     -118.438237,
+     34.549696
+    ],
+    [
+     -118.43811,
+     34.553083
+    ],
+    [
+     -118.434914,
+     34.556977
+    ],
+    [
+     -118.42916,
+     34.56079
+    ],
+    [
+     -118.421693,
+     34.563943
+    ],
+    [
+     -118.413666,
+     34.565956
+    ],
+    [
+     -118.406314,
+     34.566513
+    ],
+    [
+     -118.400732,
+     34.565545
+    ],
+    [
+     -118.397785,
+     34.563184
+    ],
+    [
+     -118.397912,
+     34.559797
+    ],
+    [
+     -118.401108,
+     34.555903
+    ],
+    [
+     -118.406862,
+     34.55209
+    ],
+    [
+     -118.414329,
+     34.548937
+    ],
+    [
+     -118.422356,
+     34.546924
+    ],
+    [
+     -118.429708,
+     34.546367
+    ],
+    [
+     -118.43529,
+     34.547335
+    ],
+    [
+     -118.438237,
+     34.549696
+    ]
+   ]
+  },
+  {
+   "hours": 12,
+   "area_ha": 831,
+   "polygon": [
+    [
+     -118.442788,
+     34.548178
+    ],
+    [
+     -118.442822,
+     34.552439
+    ],
+    [
+     -118.439299,
+     34.55723
+    ],
+    [
+     -118.432784,
+     34.561822
+    ],
+    [
+     -118.424233,
+     34.565522
+    ],
+    [
+     -118.414966,
+     34.567764
+    ],
+    [
+     -118.406409,
+     34.568196
+    ],
+    [
+     -118.399838,
+     34.566773
+    ],
+    [
+     -118.396268,
+     34.56369
+    ],
+    [
+     -118.396234,
+     34.559429
+    ],
+    [
+     -118.399757,
+     34.554638
+    ],
+    [
+     -118.406272,
+     34.550046
+    ],
+    [
+     -118.414823,
+     34.546346
+    ],
+    [
+     -118.42409,
+     34.544104
+    ],
+    [
+     -118.432647,
+     34.543672
+    ],
+    [
+     -118.439218,
+     34.545095
+    ],
+    [
+     -118.442788,
+     34.548178
+    ]
+   ]
+  }
+ ],
+ "head_direction_deg": 248,
+ "key_assumptions": [
+  "Wind from ENE (64-70 deg) at 20-27 km/h through about 18:30 drives the head toward WSW (about 248 deg); terrain channelling in the canyons is not resolved.",
+  "Slow start in TL3 conifer litter at the ignition point, then transition into SH5 chaparral within the first 20-30 minutes.",
+  "Effective head rate of spread about 0.6 km/h in the first hour and about 0.8-0.9 km/h in chaparral during the afternoon wind period, which is below the raw Rothermel SH5 rate to allow for broken terrain and fuel discontinuity.",
+  "Short-range spotting helps the fire cross roads and drainages but adds no long-range jumps at these wind speeds.",
+  "After about 19:00 the wind falls to 5-9 km/h and RH rises to 30-40%, so the head slows to roughly 0.1 km/h and growth is mostly flank and backing spread.",
+  "Fire shape is a simple ellipse with length-to-breadth ratio falling from about 2.4 in the afternoon to about 2.0 overnight as flanks widen under light, variable wind.",
+  "Assumed fuel moistures are used as given (dead 1-h 4%, live woody 70%); no suppression and no barrier effect from the reservoir, which lies north of the spread axis."
+ ],
+ "uncertainty": "I do not recognise this as a specific historical fire; the prediction comes from the inputs only. The polygons are hand-estimated ellipses, not a run of a spread model. Head spread rate is the largest uncertainty: areas could plausibly be a factor of 2-3 smaller or larger, since Rothermel SH5 rates under these winds would exceed what I assumed, while terrain and patchy fuels could cut it. The 3 km HRRR wind may not match canyon winds, so the head direction could be off by 20-30 degrees, and slope runs could push the fire up side ridges north or south of the axis. Overnight growth depends on whether the light wind and RH recovery in the forecast actually hold on the ridges.",
+ "case": "bouquet-2026",
+ "weather": "hrrr",
+ "method": "blind",
+ "label": "final-b",
+ "model": "claude-fable-5-2",
+ "model_requested": "claude-fable-5-2",
+ "route": "GitHub Actions, anthropics/claude-code-action (Claude plan), no tools, inputs in the prompt",
+ "inputs": "validation/palisades/cases/bouquet-2026/inputs_blind_hrrr.json",
+ "generated": "2026-12-03T23:52:59Z",
+ "run": "https://github.com/kletterrn/Ignis/actions/runs/47230843886",
+ "checks": [
+  "ok"
+ ]
+}

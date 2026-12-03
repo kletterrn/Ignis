@@ -1,0 +1,504 @@
+{
+ "cells": [
+  [
+   23,
+   16,
+   9.0
+  ],
+  [
+   23,
+   17,
+   8.5
+  ],
+  [
+   23,
+   18,
+   9.5
+  ],
+  [
+   23,
+   19,
+   10.5
+  ],
+  [
+   23,
+   20,
+   11.5
+  ],
+  [
+   24,
+   15,
+   9.5
+  ],
+  [
+   24,
+   16,
+   0.0
+  ],
+  [
+   24,
+   17,
+   2.9
+  ],
+  [
+   24,
+   18,
+   5.4
+  ],
+  [
+   24,
+   19,
+   8.1
+  ],
+  [
+   24,
+   20,
+   9.4
+  ],
+  [
+   24,
+   21,
+   10.6
+  ],
+  [
+   24,
+   22,
+   11.9
+  ],
+  [
+   25,
+   14,
+   9.0
+  ],
+  [
+   25,
+   15,
+   5.0
+  ],
+  [
+   25,
+   16,
+   3.2
+  ],
+  [
+   25,
+   17,
+   1.2
+  ],
+  [
+   25,
+   18,
+   3.5
+  ],
+  [
+   25,
+   19,
+   6.2
+  ],
+  [
+   25,
+   20,
+   8.3
+  ],
+  [
+   25,
+   21,
+   9.5
+  ],
+  [
+   25,
+   22,
+   10.8
+  ],
+  [
+   26,
+   13,
+   11.6
+  ],
+  [
+   26,
+   14,
+   9.7
+  ],
+  [
+   26,
+   15,
+   7.8
+  ],
+  [
+   26,
+   16,
+   5.9
+  ],
+  [
+   26,
+   17,
+   4.0
+  ],
+  [
+   26,
+   18,
+   2.1
+  ],
+  [
+   26,
+   19,
+   4.3
+  ],
+  [
+   26,
+   20,
+   7.0
+  ],
+  [
+   26,
+   21,
+   8.3
+  ],
+  [
+   26,
+   22,
+   9.5
+  ],
+  [
+   26,
+   23,
+   10.8
+  ],
+  [
+   27,
+   15,
+   10.6
+  ],
+  [
+   27,
+   16,
+   8.7
+  ],
+  [
+   27,
+   17,
+   6.8
+  ],
+  [
+   27,
+   18,
+   4.9
+  ],
+  [
+   27,
+   19,
+   2.9
+  ],
+  [
+   27,
+   20,
+   5.1
+  ],
+  [
+   27,
+   21,
+   7.5
+  ],
+  [
+   27,
+   22,
+   8.8
+  ],
+  [
+   27,
+   23,
+   10.0
+  ],
+  [
+   27,
+   24,
+   11.3
+  ],
+  [
+   28,
+   16,
+   11.6
+  ],
+  [
+   28,
+   17,
+   9.6
+  ],
+  [
+   28,
+   18,
+   7.7
+  ],
+  [
+   28,
+   19,
+   5.5
+  ],
+  [
+   28,
+   20,
+   3.9
+  ],
+  [
+   28,
+   21,
+   4.6
+  ],
+  [
+   28,
+   22,
+   6.6
+  ],
+  [
+   28,
+   23,
+   8.3
+  ],
+  [
+   28,
+   24,
+   9.5
+  ],
+  [
+   28,
+   25,
+   10.8
+  ],
+  [
+   29,
+   17,
+   11.7
+  ],
+  [
+   29,
+   18,
+   9.8
+  ],
+  [
+   29,
+   19,
+   8.2
+  ],
+  [
+   29,
+   20,
+   7.4
+  ],
+  [
+   29,
+   21,
+   6.1
+  ],
+  [
+   29,
+   22,
+   4.7
+  ],
+  [
+   29,
+   23,
+   5.6
+  ],
+  [
+   29,
+   24,
+   7.8
+  ],
+  [
+   29,
+   25,
+   9.8
+  ],
+  [
+   29,
+   26,
+   10.4
+  ],
+  [
+   29,
+   28,
+   11.8
+  ],
+  [
+   30,
+   19,
+   11.8
+  ],
+  [
+   30,
+   20,
+   10.5
+  ],
+  [
+   30,
+   21,
+   9.2
+  ],
+  [
+   30,
+   22,
+   8.1
+  ],
+  [
+   30,
+   23,
+   6.9
+  ],
+  [
+   30,
+   24,
+   5.8
+  ],
+  [
+   30,
+   25,
+   7.5
+  ],
+  [
+   30,
+   26,
+   7.6
+  ],
+  [
+   30,
+   27,
+   9.0
+  ],
+  [
+   30,
+   28,
+   9.8
+  ],
+  [
+   30,
+   29,
+   10.8
+  ],
+  [
+   30,
+   30,
+   11.8
+  ],
+  [
+   31,
+   22,
+   11.2
+  ],
+  [
+   31,
+   23,
+   9.9
+  ],
+  [
+   31,
+   24,
+   8.5
+  ],
+  [
+   31,
+   25,
+   7.0
+  ],
+  [
+   31,
+   26,
+   7.8
+  ],
+  [
+   31,
+   27,
+   10.0
+  ],
+  [
+   31,
+   28,
+   11.5
+  ],
+  [
+   32,
+   24,
+   11.8
+  ],
+  [
+   32,
+   25,
+   10.3
+  ],
+  [
+   32,
+   26,
+   10.2
+  ]
+ ],
+ "areas": [
+  {
+   "hours": 1,
+   "area_ha": 9
+  },
+  {
+   "hours": 1.57,
+   "area_ha": 18
+  },
+  {
+   "hours": 2.15,
+   "area_ha": 27
+  },
+  {
+   "hours": 8.22,
+   "area_ha": 342
+  },
+  {
+   "hours": 9.07,
+   "area_ha": 432
+  },
+  {
+   "hours": 12,
+   "area_ha": 774
+  }
+ ],
+ "head_direction_deg": 115,
+ "key_assumptions": [
+  "Mid-flame wind for GS2 (factor 0.39 x 20-ft wind): 5.7 km/h in hour 1, 6.9 km/h in hours 2-3, 8.5-9.0 km/h in hours 4-5, 7.1 km/h in hours 6-7, 5.8-6.9 km/h overnight. GS1/GR2/SH1 (factors 0.35-0.36) run about 10 % lower. Gusts and the 10 m wind were not used.",
+  "Head rate of spread in GS2 (dead 1-h moisture 3 %, cured herbaceous), Rothermel estimate reduced about 30 % for patchy desert fuel with 0-3 tenths non-fuel: 400 m/h in hour 1, 500 m/h in hours 2-3, 600-700 m/h in hours 4-5, 500 m/h in hours 6-7, 300-400 m/h in hours 8-12 (lower wind, RH up to 14-17 %). Cumulative head run is about 1.4 km at 3 h, 2.7 km at 5 h, 3.7 km at 7 h and 5.4 km at 12 h in free fuel.",
+  "SH1 (F) was taken at about 150 m/h and GS1 (B) at about 70 % of GS2. GR2 (C) was treated like GS2. No crown fire: there is no canopy fuel on the route.",
+  "Length-to-breadth ratio 2.3-3.5 at 6-9 km/h mid-flame wind, so the flank rate is about 90 m/h (0.3 cells/h) on each side. Backing rate is about 30 m/h, so the cells west and north of the ignition are reached only after 9 h or more.",
+  "Route: the head travels towards 134 deg for hours 0-3, 118-122 deg for hours 3-5, 113-124 deg for hours 5-7, 103 deg in hour 8, 85-89 deg in hours 9-10 and 72-77 deg in hours 11-12. Head position (row, col) is about (27,19) at 3 h, (29,23) at 5 h, (31,26) at 7 h and (30,30) at 12 h.",
+  "Widening for the wind shift: from hour 7 the wind backs from NW to W/WSW, so the long north-east flank (rows 24-29) becomes a front moving east. I gave it about 240 m/h (0.8 cells/h, 1.25 h per cell) in GS2. This is the only widening beyond the length-to-breadth ratio.",
+  "Slope: the ground rises about 7 % to the south-south-east along the route (119 m x10 at ignition to about 130 at row 31). This is a minor aid to the head and the south flank and no rate change was applied. The steep ground south of row 33 is not reached.",
+  "Built-up cells (NB1, columns 25-29, rows 25-33) are low-density, with 3-6 tenths non-fuel. Ember-driven patchy spread there was taken at about 150 m/h, roughly 1 h extra delay per cell. Embers were allowed to carry the fire across at most one built-up cell (300 m). Built-up cells are listed only when wildland fire is adjacent on the upwind side with time to spare.",
+  "No filling in: a cell is listed when the modelled front has passed its centre (more than half burnt). Flank cells are timed individually by perpendicular distance from the head path. Cells east of column 30 and south of row 32 are not reached.",
+  "Area check (cells x 9 ha): 1 h = 1 cell; 1.57 h = 2 cells; 2.15 h = 3 cells (27 ha against a 1.0 km x 0.33 km ellipse of about 26 ha); 8.22 h = 38 cells (342 ha against a free ellipse of about 495 ha, less because of the urban slow-down and the majority rule); 9.07 h = 48 cells; 12 h = 86 cells (774 ha)."
+ ],
+ "uncertainty": "I do not recognise this as a specific historical fire; the forecast is from the inputs only. Fuel moisture is assumed, not measured, and the fuel is sparse desert grass-shrub: head rates could be wrong by a factor of 2 either way, so the 12 h area could plausibly lie anywhere between about 250 and 2000 ha. If the fuel is too discontinuous to carry fire except in gusts, the fire could stay under 100 ha. The largest structural uncertainty is the wind shift from NW to W/WSW after hour 7: if the real wind turns earlier or more strongly, the north-east flank runs east much sooner and the fire is far wider towards columns 24-32; if the wind stays NW, the fire is a narrower strip reaching further south-east and upslope towards rows 32-35. The behaviour in the low-density built-up strip (columns 25-29) is poorly constrained: it could stop the head for hours or be crossed in well under an hour by spotting with gusts of 25-30 km/h. The early check hours (1-2.15 h) are sensitive to the majority-burnt rule; the real area could be 5-40 ha against my 9-27 ha.",
+ "cells_as_answered": 86,
+ "grid": {
+  "cell_m": 300,
+  "rows": 60,
+  "cols": 60,
+  "row_0": "northern edge",
+  "col_0": "western edge",
+  "cell_centre": "east of ignition [m] = (col - 16) * 300; north of ignition [m] = (24 - row) * 300",
+  "west_edge_lon": -117.74,
+  "east_edge_lon": -117.54368,
+  "south_edge_lat": 34.35921,
+  "north_edge_lat": 34.52109
+ },
+ "ignition_cell": [
+  24,
+  16
+ ],
+ "case": "summit-2026",
+ "weather": "hrrr",
+ "method": "grid",
+ "label": "final-b",
+ "model": "claude-fable-5-2",
+ "model_requested": "claude-fable-5-2",
+ "route": "GitHub Actions, anthropics/claude-code-action (Claude plan), no tools, inputs in the prompt",
+ "inputs": "validation/palisades/cases/summit-2026/inputs_grid_hrrr.json",
+ "generated": "2026-12-03T23:52:59Z",
+ "run": "https://github.com/kletterrn/Ignis/actions/runs/47230843886",
+ "checks": [
+  "ok"
+ ]
+}

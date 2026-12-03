@@ -1,0 +1,474 @@
+{
+ "cells": [
+  [
+   19,
+   19,
+   2.4
+  ],
+  [
+   19,
+   20,
+   2.8
+  ],
+  [
+   19,
+   21,
+   3.2
+  ],
+  [
+   19,
+   22,
+   3.5
+  ],
+  [
+   19,
+   23,
+   3.9
+  ],
+  [
+   19,
+   24,
+   4.3
+  ],
+  [
+   19,
+   25,
+   4.8
+  ],
+  [
+   19,
+   26,
+   5.3
+  ],
+  [
+   20,
+   18,
+   0.0
+  ],
+  [
+   20,
+   19,
+   0.7
+  ],
+  [
+   20,
+   20,
+   1.2
+  ],
+  [
+   20,
+   21,
+   1.6
+  ],
+  [
+   20,
+   22,
+   1.9
+  ],
+  [
+   20,
+   23,
+   2.2
+  ],
+  [
+   20,
+   24,
+   2.5
+  ],
+  [
+   20,
+   25,
+   2.8
+  ],
+  [
+   20,
+   26,
+   3.1
+  ],
+  [
+   20,
+   27,
+   3.6
+  ],
+  [
+   20,
+   28,
+   4.2
+  ],
+  [
+   20,
+   29,
+   4.8
+  ],
+  [
+   20,
+   30,
+   5.5
+  ],
+  [
+   21,
+   18,
+   4.0
+  ],
+  [
+   21,
+   19,
+   2.0
+  ],
+  [
+   21,
+   20,
+   2.4
+  ],
+  [
+   21,
+   21,
+   2.7
+  ],
+  [
+   21,
+   22,
+   3.1
+  ],
+  [
+   21,
+   23,
+   3.2
+  ],
+  [
+   21,
+   24,
+   2.8
+  ],
+  [
+   21,
+   25,
+   3.0
+  ],
+  [
+   21,
+   26,
+   3.2
+  ],
+  [
+   21,
+   27,
+   3.4
+  ],
+  [
+   21,
+   28,
+   3.7
+  ],
+  [
+   21,
+   29,
+   4.0
+  ],
+  [
+   21,
+   30,
+   4.3
+  ],
+  [
+   21,
+   31,
+   4.7
+  ],
+  [
+   21,
+   32,
+   5.2
+  ],
+  [
+   21,
+   33,
+   6.2
+  ],
+  [
+   22,
+   18,
+   7.5
+  ],
+  [
+   22,
+   19,
+   7.0
+  ],
+  [
+   22,
+   20,
+   6.6
+  ],
+  [
+   22,
+   21,
+   6.3
+  ],
+  [
+   22,
+   22,
+   6.0
+  ],
+  [
+   22,
+   23,
+   5.5
+  ],
+  [
+   22,
+   24,
+   5.0
+  ],
+  [
+   22,
+   25,
+   4.8
+  ],
+  [
+   22,
+   26,
+   4.6
+  ],
+  [
+   22,
+   27,
+   4.6
+  ],
+  [
+   22,
+   28,
+   4.8
+  ],
+  [
+   22,
+   29,
+   5.0
+  ],
+  [
+   22,
+   30,
+   5.2
+  ],
+  [
+   22,
+   31,
+   5.4
+  ],
+  [
+   22,
+   32,
+   5.6
+  ],
+  [
+   22,
+   33,
+   6.8
+  ],
+  [
+   23,
+   18,
+   10.5
+  ],
+  [
+   23,
+   19,
+   10.0
+  ],
+  [
+   23,
+   20,
+   9.5
+  ],
+  [
+   23,
+   21,
+   9.2
+  ],
+  [
+   23,
+   22,
+   8.8
+  ],
+  [
+   23,
+   23,
+   8.4
+  ],
+  [
+   23,
+   24,
+   8.0
+  ],
+  [
+   23,
+   25,
+   7.7
+  ],
+  [
+   23,
+   26,
+   7.5
+  ],
+  [
+   23,
+   27,
+   7.3
+  ],
+  [
+   23,
+   28,
+   7.3
+  ],
+  [
+   23,
+   29,
+   7.4
+  ],
+  [
+   23,
+   30,
+   7.5
+  ],
+  [
+   23,
+   31,
+   7.6
+  ],
+  [
+   23,
+   32,
+   7.8
+  ],
+  [
+   23,
+   33,
+   8.6
+  ],
+  [
+   24,
+   21,
+   11.6
+  ],
+  [
+   24,
+   22,
+   11.4
+  ],
+  [
+   24,
+   23,
+   11.2
+  ],
+  [
+   24,
+   24,
+   11.0
+  ],
+  [
+   24,
+   25,
+   10.8
+  ],
+  [
+   24,
+   26,
+   10.6
+  ],
+  [
+   24,
+   27,
+   10.5
+  ],
+  [
+   24,
+   28,
+   10.5
+  ],
+  [
+   24,
+   29,
+   10.6
+  ],
+  [
+   24,
+   30,
+   10.8
+  ],
+  [
+   24,
+   31,
+   11.0
+  ],
+  [
+   24,
+   32,
+   11.4
+  ]
+ ],
+ "areas": [
+  {
+   "hours": 1,
+   "area_ha": 18
+  },
+  {
+   "hours": 2.97,
+   "area_ha": 126
+  },
+  {
+   "hours": 3.57,
+   "area_ha": 198
+  },
+  {
+   "hours": 7.92,
+   "area_ha": 549
+  },
+  {
+   "hours": 12,
+   "area_ha": 729
+  }
+ ],
+ "head_direction_deg": 98,
+ "key_assumptions": [
+  "Mid-flame wind, hours 0-4.5 (15:30-20:00): 20-ft wind 18-22 km/h from 260-285 deg. GS2 (x0.39) about 8 km/h, SH4 (x0.46) about 9.5 km/h, GR2 (x0.36) about 7.5 km/h. Gusts and 10 m wind not applied to the flames.",
+  "Mid-flame wind after 20:00: 20-ft wind falls to 14 km/h, then 3.5-8 km/h blowing towards S (hours 5.5-8.5), then 5-11 km/h towards SW (hours 8.5-12); mid-flame 1.5-4.5 km/h.",
+  "Head rates of spread (Rothermel, dead 1-h 4 %, live herb 30 %): GS2 about 12 m/min (0.7 km/h) on the flat; SH4 about 13-15 m/min; GR2 about 15 m/min; about 1.0 km/h on the 20-25 % upslope between columns 23 and 29; 0.7 km/h on the plateau (columns 29-33). After 20:00: 0.4 km/h falling to 0.1-0.15 km/h (2-2.5 m/min) overnight.",
+  "Flank and backing: length-to-breadth about 3.2 at 8 km/h mid-flame, so half-width grows about 0.12 km/h. Widened by roughly 30 % for the 260-285 deg wind swing, so cells one row off the axis burn 1.2-2 h after the head passes. Backing about 0.03 km/h.",
+  "Route: head runs east then east-south-east from [20,18], with the axis on row 20 to column 23 and drifting to row 21-22 by column 32. Head reaches column 20 at 1 h, column 26 at 3 h, column 28 at 3.6 h, column 31 at 4.6 h, and stalls near column 33 at about 6 h when the wind drops and turns.",
+  "Night phase: the south flank becomes the head under N-NE winds and advances about 0.7 km (rows 22, 23 and part of 24) between hours 5.5 and 12. The north flank only backs, so no rows north of 19 are added.",
+  "Non-fuel: column 17 (highway strip, NB1 with 2-4 tenths non-fuel) is treated as holding the backing fire, with no ember crossing against the wind. No built-up, water or bare cells lie in the head's path, so building-to-building spread is not used (it would be about 50-100 m/h if reached). Ember carry across non-burning cells: 0 cells.",
+  "No filling in: rear corner cells [19,18] and row 24 west of column 21 are left out as only partly burnt. Nothing east of column 33 is included because the night wind opposes spread there.",
+  "Area check (cells x 9 ha): 2 cells at 1 h (18 ha; ellipse estimate about 14 ha), 14 at 2.97 h (126 ha; estimate about 130), 22 at 3.57 h (198 ha; estimate about 200), 61 at 7.92 h (549 ha), 81 at 12 h (729 ha)."
+ ],
+ "uncertainty": "I do not recognise this as a specific historical fire; the forecast uses only the inputs. Fuel moistures are assumed, not measured, and the head rate is uncertain by about a factor of 2: the head at 5 h could be anywhere from column 25 to column 36, and the 12 h area anywhere from about 300 to 1500 ha. The 3 km model wind may miss terrain channelling in Long Valley. If the evening gusts of 25-30 km/h acted on the fire after 20:00, the southward and eastward growth would be larger, including a downslope run east of column 34. If night humidity recovery damps the grass, the night rows (23-24) would not burn in time. The ESE drift of the axis could be off by one row either way. Spotting across the highway in column 17 to the west is not included.",
+ "cells_as_answered": 81,
+ "grid": {
+  "cell_m": 300,
+  "rows": 60,
+  "cols": 60,
+  "row_0": "northern edge",
+  "col_0": "western edge",
+  "cell_centre": "east of ignition [m] = (col - 18) * 300; north of ignition [m] = (20 - row) * 300",
+  "west_edge_lon": -120.10006,
+  "east_edge_lon": -119.88959,
+  "south_edge_lat": 39.62026,
+  "north_edge_lat": 39.78214
+ },
+ "ignition_cell": [
+  20,
+  18
+ ],
+ "case": "bug-2026",
+ "weather": "hrrr",
+ "method": "grid",
+ "label": "final-b",
+ "model": "claude-fable-5-2",
+ "model_requested": "claude-fable-5-2",
+ "route": "GitHub Actions, anthropics/claude-code-action (Claude plan), no tools, inputs in the prompt",
+ "inputs": "validation/palisades/cases/bug-2026/inputs_grid_hrrr.json",
+ "generated": "2026-12-03T23:52:59Z",
+ "run": "https://github.com/kletterrn/Ignis/actions/runs/47230843886",
+ "checks": [
+  "ok"
+ ]
+}

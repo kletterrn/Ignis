@@ -1,0 +1,397 @@
+{
+ "perimeters": [
+  {
+   "hours": 1,
+   "area_ha": 23,
+   "polygon": [
+    [
+     -120.02538,
+     39.7255
+    ],
+    [
+     -120.02565,
+     39.72609
+    ],
+    [
+     -120.02668,
+     39.72671
+    ],
+    [
+     -120.02831,
+     39.72726
+    ],
+    [
+     -120.03029,
+     39.72763
+    ],
+    [
+     -120.03231,
+     39.72781
+    ],
+    [
+     -120.03409,
+     39.72772
+    ],
+    [
+     -120.03533,
+     39.72741
+    ],
+    [
+     -120.03586,
+     39.72692
+    ],
+    [
+     -120.03559,
+     39.72633
+    ],
+    [
+     -120.03456,
+     39.72572
+    ],
+    [
+     -120.03292,
+     39.72518
+    ],
+    [
+     -120.03094,
+     39.72479
+    ],
+    [
+     -120.02892,
+     39.72463
+    ],
+    [
+     -120.02714,
+     39.72471
+    ],
+    [
+     -120.0259,
+     39.72501
+    ],
+    [
+     -120.02538,
+     39.7255
+    ]
+   ]
+  },
+  {
+   "hours": 2.97,
+   "area_ha": 207,
+   "polygon": [
+    [
+     -120.00522,
+     39.72276
+    ],
+    [
+     -120.00603,
+     39.72455
+    ],
+    [
+     -120.00917,
+     39.7264
+    ],
+    [
+     -120.01408,
+     39.72802
+    ],
+    [
+     -120.02007,
+     39.72918
+    ],
+    [
+     -120.02622,
+     39.72968
+    ],
+    [
+     -120.03157,
+     39.72945
+    ],
+    [
+     -120.03532,
+     39.72854
+    ],
+    [
+     -120.0369,
+     39.72707
+    ],
+    [
+     -120.03607,
+     39.72527
+    ],
+    [
+     -120.03295,
+     39.72343
+    ],
+    [
+     -120.02802,
+     39.72181
+    ],
+    [
+     -120.02204,
+     39.72065
+    ],
+    [
+     -120.01588,
+     39.72015
+    ],
+    [
+     -120.01055,
+     39.72038
+    ],
+    [
+     -120.00678,
+     39.72129
+    ],
+    [
+     -120.00522,
+     39.72276
+    ]
+   ]
+  },
+  {
+   "hours": 3.57,
+   "area_ha": 308,
+   "polygon": [
+    [
+     -119.9983,
+     39.72182
+    ],
+    [
+     -119.99932,
+     39.72399
+    ],
+    [
+     -120.00318,
+     39.72623
+    ],
+    [
+     -120.00923,
+     39.72821
+    ],
+    [
+     -120.0166,
+     39.72961
+    ],
+    [
+     -120.02414,
+     39.73024
+    ],
+    [
+     -120.03071,
+     39.72998
+    ],
+    [
+     -120.03531,
+     39.72889
+    ],
+    [
+     -120.03724,
+     39.72711
+    ],
+    [
+     -120.03622,
+     39.72494
+    ],
+    [
+     -120.03237,
+     39.7227
+    ],
+    [
+     -120.02632,
+     39.72072
+    ],
+    [
+     -120.01896,
+     39.71932
+    ],
+    [
+     -120.0114,
+     39.7187
+    ],
+    [
+     -120.00484,
+     39.71895
+    ],
+    [
+     -120.00023,
+     39.72004
+    ],
+    [
+     -119.9983,
+     39.72182
+    ]
+   ]
+  },
+  {
+   "hours": 7.92,
+   "area_ha": 837,
+   "polygon": [
+    [
+     -119.97871,
+     39.71915
+    ],
+    [
+     -119.9803,
+     39.72253
+    ],
+    [
+     -119.9862,
+     39.72599
+    ],
+    [
+     -119.9955,
+     39.72905
+    ],
+    [
+     -120.00683,
+     39.73122
+    ],
+    [
+     -120.01846,
+     39.73218
+    ],
+    [
+     -120.02855,
+     39.73175
+    ],
+    [
+     -120.03564,
+     39.73006
+    ],
+    [
+     -120.03863,
+     39.7273
+    ],
+    [
+     -120.03724,
+     39.72309
+    ],
+    [
+     -120.0315,
+     39.7189
+    ],
+    [
+     -120.02232,
+     39.71536
+    ],
+    [
+     -120.01101,
+     39.71302
+    ],
+    [
+     -119.99936,
+     39.71223
+    ],
+    [
+     -119.98915,
+     39.71313
+    ],
+    [
+     -119.98391,
+     39.71556
+    ],
+    [
+     -119.97871,
+     39.71915
+    ]
+   ]
+  },
+  {
+   "hours": 12,
+   "area_ha": 1209,
+   "polygon": [
+    [
+     -119.97757,
+     39.719
+    ],
+    [
+     -119.97929,
+     39.72273
+    ],
+    [
+     -119.98574,
+     39.72657
+    ],
+    [
+     -119.99594,
+     39.72995
+    ],
+    [
+     -120.00836,
+     39.73234
+    ],
+    [
+     -120.0211,
+     39.73337
+    ],
+    [
+     -120.03218,
+     39.7329
+    ],
+    [
+     -120.03995,
+     39.73099
+    ],
+    [
+     -120.04324,
+     39.72793
+    ],
+    [
+     -120.04206,
+     39.72181
+    ],
+    [
+     -120.03606,
+     39.71596
+    ],
+    [
+     -120.02618,
+     39.71124
+    ],
+    [
+     -120.01386,
+     39.70837
+    ],
+    [
+     -120.00102,
+     39.70782
+    ],
+    [
+     -119.98963,
+     39.70964
+    ],
+    [
+     -119.98139,
+     39.71356
+    ],
+    [
+     -119.97757,
+     39.719
+    ]
+   ]
+  }
+ ],
+ "head_direction_deg": 100,
+ "key_assumptions": [
+  "Wind from 260-285 deg at 21-26 km/h (10 m) through about 20:00 gives a midflame wind near 8 km/h in grass and grass-shrub; head spread rate taken as about 0.85-0.9 km/h (between GR2 and GS2 Rothermel rates at 4% 1-h dead moisture).",
+  "Fire shape is a wind-driven ellipse with length-to-breadth near 3, backing spread about 0.05 km/h, heading about 100 deg.",
+  "Head run slows sharply after 20:00-21:00 as wind drops below 10 km/h and RH recovers slightly; the head has by then reached the rising slopes about 4.5-5 km east, where sparser fuels and loss of wind offset the slope effect.",
+  "Overnight the light wind turns N then NE (5-12 km/h), so the long southern flank and the heel become slow heading fire moving S and SW at about 0.1-0.2 km/h.",
+  "Fuel is treated as continuous; roads, developed patches (NB1) and bare ground are not assumed to stop spread. Spotting is short-range only in grass and sage and is folded into the spread rate.",
+  "No suppression."
+ ],
+ "uncertainty": "I do not recognise this as a specific historical fire; the prediction comes from the inputs only. Head spread rate is uncertain by roughly a factor of two: 0.5 km/h if GS1 or sparse fuels dominate, 1.5 km/h or more if cured grass is continuous and gusts are stronger than the 3 km model shows. Areas could plausibly range from half to three times the stated values. The actual direction of the head depends on terrain channelling in the valley, which a single model grid point does not capture, so the axis could be off by 20 degrees either way. Overnight behaviour (how much the flanks keep moving under the N to NE drainage wind, and whether the head keeps climbing the eastern slopes into timber-shrub) is the least certain part.",
+ "case": "bug-2026",
+ "weather": "hrrr",
+ "method": "blind",
+ "label": "final-b",
+ "model": "claude-fable-5-2",
+ "model_requested": "claude-fable-5-2",
+ "route": "GitHub Actions, anthropics/claude-code-action (Claude plan), no tools, inputs in the prompt",
+ "inputs": "validation/palisades/cases/bug-2026/inputs_blind_hrrr.json",
+ "generated": "2026-12-03T23:52:59Z",
+ "run": "https://github.com/kletterrn/Ignis/actions/runs/47230843886",
+ "checks": [
+  "ok"
+ ]
+}
