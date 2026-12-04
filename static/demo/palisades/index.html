@@ -11,7 +11,7 @@
    PICTURE: die Karte mit dem realen Brandumriss und den Modellflächen im Zeitverlauf.
    COLOUR and TYPE: Ignis-Farben (Waldnacht, Morgennebel, Flammenstufen), je Modell eine Farbe; DM Sans.
    LAYOUT: Karte links, Bedienung und Abgleich rechts; unter 900px gestapelt. */
-:root{--night:#14241f;--fog:#f5f6f2;--paper:#fbfbf8;--ink:#1d2a23;--ash:#57605a;--line:#dde2dc;--pine:#244d3b;--far:#4cc3ff;--base:#ffe65c;--worst:#f0a030;--claude:#c79bff;--real:#ffffff}
+:root{--night:#14241f;--fog:#f5f6f2;--paper:#fbfbf8;--ink:#1d2a23;--ash:#57605a;--line:#dde2dc;--pine:#244d3b;--far:#4cc3ff;--base:#ffe65c;--worst:#f0a030;--real:#ffffff}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--night);color:var(--ink);font:16px/1.45 "DM Sans",system-ui,sans-serif;overflow:hidden}
@@ -104,7 +104,6 @@ details{font-size:14px;color:var(--ash)}details summary{cursor:pointer;font-weig
 <p><b>Realer Brand:</b> Infrarot-Umrisse des Flugzeugs Intel 12 (Cal OES FIRIS) um 14:11, 15:17 und 18:17 Uhr, veröffentlicht von CAL FIRE. Danach flog bis zum nächsten Mittag kein Flugzeug; die Nacht ist nicht kartiert.</p>
 <p><b>FARSITE:</b> Ausbreitungsmodell des US Forest Service (Missoula Fire Lab), Kommandozeilenfassung, mit LANDFIRE-Bewuchs 2024 und Gelände 30 m. <b>Ignis:</b> unveränderter Modellcode der Ignis-Seite (Stand 3.12.2026) mit OpenStreetMap-Landbedeckung; Basis- und ungünstiges Szenario. Beide ohne Löschangriff, Zündpunkt laut CAL FIRE (34,0702° N, 118,5445° W) um 10:30 Uhr.</p>
 <p><b>Wetter:</b> „Wetterstationen“ = Wind der Station Malibu Hills (aus dem FSRI/UL-Bericht) und Temperatur und Feuchte am Flughafen Santa Monica; „Wettermodell“ = archivierte HRRR-Analyse am Zündpunkt. Annahmen für die Brennstofffeuchte: tot 2/3/5 %, lebend 30/60 %.</p>
-<p><b>Claude:</b> Vorhersage von Claude Fable 5.2 (Anthropic) aus denselben Eingaben, gerechnet am 3.12.2026 in GitHub Actions ohne jedes Werkzeug: kein Internet, keine Dateien. Claude schrieb selbst, dass es den Brand erkennt, und erklärte, nur aus den Eingaben gerechnet zu haben. Prüfen lässt sich das nicht; Claude wurde mit Daten nach Januar 2025 trainiert. Die gestrichelte Linie zeigt Claudes Umriss so, wie er geliefert wurde; er reicht teils ins Meer, diese Wasserfläche ist in der Tabelle nicht mitgezählt.</p>
 <p>Der reale Brand wurde bekämpft, die Modelle rechnen ohne Löschangriff. Funkenflug über große Distanzen hat das Feuer an diesem Tag stark vorangetrieben; kein Modell bildet das vollständig ab.</p>
 </details>
 </aside>

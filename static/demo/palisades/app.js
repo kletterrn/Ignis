@@ -5,14 +5,13 @@
     {key: 'real', name: 'Realer Brand', sub: 'Infrarot-Kartierung, CAL FIRE', colour: '#ffffff'},
     {key: 'farsite', name: 'FARSITE', sub: 'Modell des US Forest Service', colour: '#4cc3ff'},
     {key: 'ignis_base', name: 'Ignis, Basisszenario', sub: 'Ignis-Modell', colour: '#ffe65c'},
-    {key: 'ignis_worst', name: 'Ignis, ungünstiges Szenario', sub: 'Ignis-Modell', colour: '#f0a030'},
-    {key: 'claude', name: 'Claude', sub: 'KI-Vorhersage, kennt den Brand evtl. aus dem Training', colour: '#c79bff'}];
+    {key: 'ignis_worst', name: 'Ignis, ungünstiges Szenario', sub: 'Ignis-Modell', colour: '#f0a030'}];
   const COVER = {5: '#24412f', 4: '#2b4a34', 3: '#4a4630', 1: '#33463a', 2: '#474832', 6: '#2a4544'};
   const ROAD = {motorway: ['#d6dbd0', 2.6], trunk: ['#d6dbd0', 2.2], primary: ['#c9cfc4', 1.8], secondary: ['#aeb5aa', 1.4], tertiary: ['#9aa298', 1.1], minor: ['#6f786f', .6], river: ['#3d7fa6', 1.6], stream: ['#3d7fa6', .7]};
   const CHRON = [[0, 'Erster Notruf, Rauch oberhalb Skull Rock'], [16, 'Erste Lagemeldung: 10 Acres, Wind 40 mph Richtung Meer'], [20, 'Etwa 30 Acres'], [53, 'Etwa 200 Acres'], [90, 'Feuer springt über den Palisades Drive'], [221, 'Infrarot-Umriss: 770 Acres (312 ha)'], [287, 'Infrarot-Umriss: 1.308 Acres (529 ha)'], [467, 'Infrarot-Umriss: 2.920 Acres (1.182 ha)'], [525, 'Alle Luftfahrzeuge am Boden, Sturmböen'], [570, 'Schätzung: über 3.000 Acres']];
-  const state = {t: 467, wx: 'station', on: {real: true, farsite: true, ignis_base: true, ignis_worst: true, claude: true}, playing: false};
+  const state = {t: 467, wx: 'station', on: {real: true, farsite: true, ignis_base: true, ignis_worst: true}, playing: false};
   const view = {cx: -2500, cy: -500, mpp: 14};
-  let data, base, hill, claude = {}, W = 0, H = 0, dpr = 1, kx, ky;
+  let data, base, hill, W = 0, H = 0, dpr = 1, kx, ky;
   const canvas = $('map'), ctx = canvas.getContext('2d');
   const sx = x => W / 2 + (x - view.cx) / view.mpp, sy = y => H / 2 - (y - view.cy) / view.mpp;
   const clock = m => { const t = 10 * 60 + 30 + Math.round(m); return `${Math.floor(t / 60) % 24}:${String(t % 60).padStart(2, '0')}`; };
@@ -48,12 +47,6 @@
     ctx.imageSmoothingEnabled = false;
     for (const key of ['ignis_worst', 'farsite', 'ignis_base']) if (state.on[key] && fills[key]) ctx.drawImage(fills[key].c, sx(gx0), sy(gy1), gw, gh);
     ctx.imageSmoothingEnabled = true;
-    // Claude: polygon of the latest predicted hour not after t
-    const cl = claude[state.wx];
-    if (state.on.claude && cl) {
-      const p = cl.perimeters.filter(q => q.hours * 60 <= state.t + .5).pop();
-      if (p) { ctx.strokeStyle = '#c79bff'; ctx.lineWidth = 3; ctx.setLineDash([10, 6]); path([p.polygon.flatMap(([lo, la]) => [(lo - g.lon) * kx, (la - g.lat) * ky])]); ctx.closePath(); ctx.stroke(); ctx.setLineDash([]); }
-    }
     // real perimeter: the latest infrared map not after t
     const obs = data.observed.filter(o => o.minutes <= state.t).pop();
     if (state.on.real && obs) {
@@ -84,18 +77,16 @@
   }
   function score() {
     const c = data.compare, cols = [['farsite', 'FARSITE'], ['ignis_base', 'Ignis Basis'], ['ignis_worst', 'Ignis ungünstig']];
-    if (claude[state.wx]?.score) cols.push(['claude', 'Claude']);
     const head = `<tr><th>Uhrzeit</th><th>Real</th>${cols.map(([, n]) => `<th>${n}</th>`).join('')}</tr>`;
     const rows = Object.keys(c.observed).sort((a, b) => a - b).map(m => {
-      const cell = key => { const r = key === 'claude' ? claude[state.wx].score[m] : c.models[key === 'farsite' ? `farsite_${state.wx}` : `${key}_${state.wx}`][m]; return r ? `<td>${fmt.format(r.model_ha)}<small>${Math.round(r.covered_share * 100)} %</small></td>` : '<td>–</td>'; };
+      const cell = key => { const r = c.models[key === 'farsite' ? `farsite_${state.wx}` : `${key}_${state.wx}`][m]; return r ? `<td>${fmt.format(r.model_ha)}<small>${Math.round(r.covered_share * 100)} %</small></td>` : '<td>–</td>'; };
       return `<tr><td>${clock(Number(m))}</td><td>${fmt.format(c.observed[m].ha)}</td>${cols.map(([k]) => cell(k)).join('')}</tr>`;
     }).join('');
     $('score').innerHTML = head + rows;
   }
   function layers() {
     $('layers').innerHTML = LAYERS.map(l => {
-      const missing = l.key === 'claude' && !claude[state.wx];
-      return `<button class="layer" data-k="${l.key}" aria-pressed="${state.on[l.key] && !missing}" ${missing ? 'disabled' : ''}><span class="sw" style="background:${l.key === 'real' ? 'transparent;border:3px solid #1d2a23' : l.colour}"></span><span><b>${escape(l.name)}</b><span>${escape(missing ? 'noch nicht gerechnet' : l.sub)}</span></span></button>`;
+      return `<button class="layer" data-k="${l.key}" aria-pressed="${state.on[l.key]}"><span class="sw" style="background:${l.key === 'real' ? 'transparent;border:3px solid #1d2a23' : l.colour}"></span><span><b>${escape(l.name)}</b><span>${escape(l.sub)}</span></span></button>`;
     }).join('');
   }
   $('layers').onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; state.on[b.dataset.k] = !state.on[b.dataset.k]; layers(); draw(); };
@@ -116,10 +107,9 @@
   $('zin').onclick = () => zoomBy(1 / 1.4); $('zout').onclick = () => zoomBy(1.4);
   const resize = new ResizeObserver(() => { const r = $('mapwrap').getBoundingClientRect(); dpr = window.devicePixelRatio || 1; W = r.width; H = r.height; canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); draw(); });
   const image = src => new Promise((ok, fail) => { const i = new Image(); i.onload = () => ok(i); i.onerror = fail; i.src = src; });
-  Promise.all([fetch('data.json').then(r => r.json()), fetch('basemap.json').then(r => r.json()), image('hillshade.png'),
-    ...['station', 'hrrr'].map(w => fetch(`claude_${w}.json`).then(r => r.ok ? r.json() : null).catch(() => null))])
-    .then(([d, b, h, cs, ch]) => {
-      data = d; base = b; hill = h; if (cs) claude.station = cs; if (ch) claude.hrrr = ch;
+  Promise.all([fetch('data.json').then(r => r.json()), fetch('basemap.json').then(r => r.json()), image('hillshade.png')])
+    .then(([d, b, h]) => {
+      data = d; base = b; hill = h;
       kx = 6371008.8 * Math.cos(d.grid.lat * RAD) * RAD; ky = 6371008.8 * RAD;
       view.mpp = Math.max(8, Math.min(24, 15000 / Math.max(400, $('mapwrap').clientWidth)));
       $('loading').remove(); layers(); score(); resize.observe($('mapwrap')); update();
